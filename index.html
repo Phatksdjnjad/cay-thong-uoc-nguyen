@@ -88,6 +88,7 @@ async function connectCloud(){
   const localOnly=wishes.filter(w=>!String(w.id).startsWith('sample-')&&!remoteIds.has(w.id));
   wishes=[...samples,...remote,...localOnly];
   save();stats();drawTree();cloudReady=true;
+  const sharedId=decodeURIComponent(location.hash.replace(/^#wish=/,''));if(location.hash.startsWith('#wish=')&&sharedId)showWish(sharedId,false);
   cloudChannel=cloudClient.channel('shared-wishes')
    .on('postgres_changes',{event:'INSERT',schema:'public',table:'wishes'},payload=>{
     const w=fromCloud(payload.new);
