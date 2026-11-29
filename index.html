@@ -297,10 +297,11 @@ async function connectCloud(){
  }catch(error){cloudReady=false;console.warn('Chế độ lưu trực tuyến chưa sẵn sàng:',error.message);}
 }
 function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}function toast(s){$('toast').textContent=s;$('toast').classList.add('show');clearTimeout(toastTimer);toastTimer=setTimeout(()=>$('toast').classList.remove('show'),2400)}function open(id){$(id).classList.add('open');document.body.style.overflow='hidden';const f=$(id).querySelector('input,textarea,button');if(f)setTimeout(()=>f.focus(),80)}function close(id){$(id).classList.remove('open');if(id==='viewModal'&&location.hash.startsWith('#wish='))history.replaceState(null,'',location.pathname+location.search);if(!document.querySelector('.modal.open'))document.body.style.overflow=''}
-// Nhạc Noel không lời: tiết tấu nhanh, vui tươi như chuông Giáng Sinh.
+// Nhạc Noel không lời: giữ giai điệu Jingle Bells rõ ràng, nhịp vui tươi.
 let audioCtx=null, masterGain=null, musicTimer=null, musicStep=0;
 const melodies=[
- [659.25,659.25,659.25,659.25,659.25,659.25,659.25,783.99,523.25,587.33,659.25,698.46,698.46,698.46,698.46,659.25,659.25,659.25,659.25,587.33,587.33,659.25,587.33,783.99],
+ // Giai điệu mở đầu Jingle Bells (E E E, E E E, E G C D E...)
+ [659.25,659.25,659.25,659.25,659.25,659.25,659.25,783.99,523.25,587.33,659.25,698.46,698.46,698.46,698.46,698.46,659.25,659.25,659.25,659.25,587.33,587.33,659.25,587.33,783.99],
  [523.25,659.25,783.99,659.25,587.33,698.46,783.99,698.46,523.25,659.25,783.99,880,783.99,698.46,659.25,587.33,523.25,587.33,659.25,698.46,659.25,587.33,523.25,523.25],
  [392,523.25,659.25,783.99,698.46,659.25,587.33,523.25,440,523.25,659.25,698.46,659.25,587.33,523.25,493.88,392,493.88,587.33,659.25,587.33,523.25,493.88,392]
 ];let melody=melodies[0],trackIndex=0;
@@ -308,35 +309,27 @@ const chords=[
  [261.63,329.63,392.00], [196.00,246.94,293.66],
  [174.61,220.00,261.63], [196.00,246.94,293.66]
 ];
-function playTone(freq,duration,volume,type='sine',attack=.025){
+function playTone(freq,duration,volume,type='sine',attack=.012){
  const now=audioCtx.currentTime,osc=audioCtx.createOscillator(),gain=audioCtx.createGain();
  osc.type=type;osc.frequency.setValueAtTime(freq,now);
  gain.gain.setValueAtTime(.0001,now);
  gain.gain.linearRampToValueAtTime(volume,now+attack);
  gain.gain.exponentialRampToValueAtTime(.0001,now+duration);
- osc.connect(gain);gain.connect(masterGain);osc.start(now);osc.stop(now+duration+.04);
+ osc.connect(gain);gain.connect(masterGain);osc.start(now);osc.stop(now+duration+.05);
 }
 function playMusicNote(){
  const step=musicStep%melody.length;
  const chord=chords[Math.floor(musicStep/8)%chords.length];
 
- // Hợp âm đổi đều, tạo nền rộn ràng hơn.
+ // Hợp âm nền nhẹ, không lấn át giai điệu chính.
  if(musicStep%8===0){
-  chord.forEach((f,k)=>playTone(f,1.9,.035,k===0?'triangle':'sine',.08));
-  playTone(chord[0]/2,.75,.075,'triangle',.025);
+  chord.forEach((f,k)=>playTone(f,1.7,k===0?.022:.014,'sine',.08));
+  playTone(chord[0]/2,1.2,.035,'triangle',.04);
  }
 
- // Chuông chính ngắn, sáng và rõ nhịp.
- playTone(melody[step],.25,.19,'triangle',.012);
- playTone(melody[step]*2,.18,.045,'sine',.008);
-
- // Nốt móc kép và hòa âm tạo cảm giác vui tươi.
- if(musicStep%2===1){
-  playTone(chord[1]*2,.16,.045,'sine',.008);
- }
- if(musicStep%4===2){
-  playTone(melody[step]*1.25,.19,.035,'sine',.01);
- }
+ // Một tiếng chuông chính và một lớp ngân rất nhẹ để nghe rõ từng nốt.
+ playTone(melody[step],.255,.20,'sine',.008);
+ playTone(melody[step],.20,.055,'triangle',.008);
  musicStep++;
 }
 function musicUI(playing){
