@@ -418,7 +418,69 @@ $('likeBtn').onclick=async()=>{
  try{localStorage.setItem('wish-tree-liked-v1',JSON.stringify(liked))}catch{}
  $('viewLikes').textContent=w.likes;save();stats();if($('listModal').classList.contains('open'))renderList();toast('Đã gửi một trái tim ♡');
 };$('shareWish').onclick=()=>{let w=wishes.find(x=>x.id===currentId);if(!w)return;let text=`${w.message} — ${w.sender}`;const url=location.origin+location.pathname+location.search+'#wish='+encodeURIComponent(w.id);if(navigator.share)navigator.share({title:'Lời chúc Giáng Sinh',text,url}).catch(()=>{});else if(navigator.clipboard)navigator.clipboard.writeText(text+'\\n'+url).then(()=>toast('Đã sao chép lời chúc và liên kết'))};$('randomBtn').onclick=()=>{let pool=wishes.filter(w=>(w.roomId||'cong-dong')===currentRoom&&w.id!==currentId);if(!pool.length)pool=wishes.filter(w=>(w.roomId||'cong-dong')===currentRoom);if(pool.length)showWish(pool[Math.floor(Math.random()*pool.length)].id)};
-function makeWishCard(w){if(!w)return;let c=document.createElement('canvas');c.width=1200;c.height=1500;let x=c.getContext('2d'),g=x.createLinearGradient(0,0,1200,1500);g.addColorStop(0,'#0b382e');g.addColorStop(1,'#071a19');x.fillStyle=g;x.fillRect(0,0,1200,1500);x.strokeStyle='#e9c783';x.lineWidth=5;x.strokeRect(42,42,1116,1416);x.textAlign='center';x.fillStyle='#e9c783';x.font='90px serif';x.fillText('✦',600,180);x.fillStyle='#fff4df';x.font='bold 58px Georgia';x.fillText('MERRY CHRISTMAS',600,300);x.fillStyle='#e9c783';x.font='100px serif';x.fillText(w.symbol||'🎄',600,490);x.fillStyle='#fff4df';x.font='italic 48px Georgia';let words=String(w.message||'').split(/\s+/),lines=[],line='';for(let word of words){let test=line?line+' '+word:word;if(x.measureText(test).width>900&&line){lines.push(line);line=word}else line=test}if(line)lines.push(line);let yy=650;for(let l of lines.slice(0,7)){x.fillText(l,600,yy);yy+=76}x.fillStyle='#e9c783';x.font='36px Georgia';x.fillText('Gửi đến: '+(w.recipient||'Bạn'),600,yy+70);x.fillText('Thân gửi, '+(w.sender||'Một người bạn'),600,yy+135);x.fillStyle='#a9c0b1';x.font='26px Arial';x.fillText('CÂY THÔNG ƯỚC NGUYỆN · 2026',600,1370);let a=document.createElement('a');a.download='thiep-giang-sinh.png';a.href=c.toDataURL('image/png');a.click();toast('Đã tạo thiệp Giáng Sinh ✨')}
+async function makeWishCard(w){
+ if(!w)return;
+ await document.fonts.ready;
+ const c=document.createElement('canvas');c.width=1200;c.height=1500;
+ const x=c.getContext('2d');
+ const g=x.createLinearGradient(0,0,1200,1500);
+ g.addColorStop(0,'#123f30');g.addColorStop(.52,'#092b22');g.addColorStop(1,'#061c17');
+ x.fillStyle=g;x.fillRect(0,0,1200,1500);
+ // Khung kép và góc trang trí
+ x.strokeStyle='#e8c985';x.lineWidth=4;x.strokeRect(42,42,1116,1416);
+ x.strokeStyle='rgba(232,201,133,.42)';x.lineWidth=2;x.strokeRect(60,60,1080,1380);
+ function ornament(xp,yp,r,color){
+  const q=x.createRadialGradient(xp-r*.35,yp-r*.4,2,xp,yp,r);
+  q.addColorStop(0,'#fff8df');q.addColorStop(.22,color);q.addColorStop(1,'#563b28');
+  x.fillStyle=q;x.beginPath();x.arc(xp,yp,r,0,Math.PI*2);x.fill();
+  x.strokeStyle='#f2d99f';x.lineWidth=3;x.beginPath();x.moveTo(xp,yp-r-13);x.lineTo(xp,yp-r);x.stroke();
+  x.fillStyle='rgba(255,255,255,.7)';x.beginPath();x.ellipse(xp-r*.28,yp-r*.3,r*.12,r*.22,-.5,0,Math.PI*2);x.fill();
+ }
+ // Các quả châu hai bên
+ ornament(145,245,25,'#c85e53');ornament(1055,245,25,'#d9b15f');
+ ornament(145,1210,20,'#d9b15f');ornament(1055,1210,20,'#c85e53');
+ x.textAlign='center';x.textBaseline='middle';
+ x.fillStyle='#f2d99f';x.font='48px Georgia,serif';x.fillText('✦',600,145);
+ x.fillStyle='#fff4dc';x.font='bold 64px Georgia,serif';x.fillText('MERRY CHRISTMAS',600,245);
+ x.fillStyle='#e8c985';x.font='26px Arial,sans-serif';x.fillText('MÙA GIÁNG SINH 2026',600,315);
+ // Minh họa cây thông vẽ bằng Canvas, không dùng emoji nhỏ
+ x.save();x.translate(600,500);
+ const layers=[{y:-115,w:65,h:105},{y:-45,w:105,h:125},{y:35,w:150,h:140}];
+ layers.forEach((a,i)=>{
+  const gr=x.createLinearGradient(-a.w,a.y,a.w,a.y+a.h);
+  gr.addColorStop(0,'#1d7650');gr.addColorStop(1,'#0a3c2b');
+  x.fillStyle=gr;x.beginPath();x.moveTo(0,a.y-30);x.lineTo(a.w,a.y+a.h);x.lineTo(-a.w,a.y+a.h);x.closePath();x.fill();
+ });
+ x.fillStyle='#9b7044';x.fillRect(-13,175,26,34);
+ x.fillStyle='#f2d99f';x.shadowColor='#f2d99f';x.shadowBlur=28;
+ x.beginPath();for(let i=0;i<10;i++){const r=i%2?12:31,a=-Math.PI/2+i*Math.PI/5;x.lineTo(Math.cos(a)*r,Math.sin(a)*r)}x.closePath();x.fill();x.shadowBlur=0;
+ [[-45,5,'#e8c985'],[42,42,'#d76f61'],[-78,78,'#d76f61'],[75,115,'#e8c985'],[0,140,'#e8c985']].forEach(([a,b,col])=>{x.fillStyle=col;x.beginPath();x.arc(a,b,8,0,Math.PI*2);x.fill()});
+ x.restore();
+ // Dải phân cách
+ x.strokeStyle='rgba(232,201,133,.65)';x.lineWidth=2;x.beginPath();x.moveTo(260,760);x.lineTo(940,760);x.stroke();
+ x.fillStyle='#e8c985';x.font='34px Georgia,serif';x.fillText('❧',600,760);
+ // Lời chúc: font không chân, hỗ trợ dấu tiếng Việt rõ và dễ đọc
+ const message=String(w.message||'Chúc bạn một mùa Giáng Sinh an lành!');
+ x.fillStyle='#fff5e3';x.font='italic 42px Arial,sans-serif';
+ const words=message.split(/\s+/),lines=[];let line='';
+ for(const word of words){
+  const test=line?line+' '+word:word;
+  if(x.measureText(test).width>850&&line){lines.push(line);line=word}else line=test;
+ }
+ if(line)lines.push(line);
+ const shown=lines.slice(0,5),lineH=62;
+ let yy=845-(shown.length*lineH)/2;
+ shown.forEach(t=>{x.fillText(t,600,yy);yy+=lineH});
+ x.fillStyle='#e8c985';x.font='28px Arial,sans-serif';
+ x.fillText('Gửi đến: '+(w.recipient||'Bạn'),600,yy+45);
+ x.fillStyle='#fff0d0';x.font='bold 30px Arial,sans-serif';
+ x.fillText('Thân gửi, '+(w.sender||'Một người bạn'),600,yy+105);
+ x.strokeStyle='rgba(232,201,133,.35)';x.beginPath();x.moveTo(360,yy+160);x.lineTo(840,yy+160);x.stroke();
+ x.fillStyle='#c5d5c8';x.font='22px Arial,sans-serif';x.fillText('CÂY THÔNG ƯỚC NGUYỆN  ·  2026',600,1370);
+ x.fillStyle='#e8c985';x.font='24px Georgia,serif';x.fillText('✧  MERRY & BRIGHT  ✧',600,1420);
+ const a=document.createElement('a');a.download='thiep-giang-sinh.png';a.href=c.toDataURL('image/png');a.click();
+ toast('Đã tạo thiệp Giáng Sinh mới ✨');
+}
 $('cardBtn').onclick=()=>makeWishCard({sender:'Bạn',recipient:'Những người bạn',message:'Chúc bạn một mùa Giáng Sinh an lành, ấm áp và tràn đầy niềm vui!',symbol:'🎄'});
 $('wishCard').onclick=()=>makeWishCard(wishes.find(w=>w.id===currentId));
 $('reportWish').onclick=async()=>{let w=wishes.find(x=>x.id===currentId);if(!w||!cloudClient){toast('Chức năng báo cáo hiện chưa kết nối.');return}let reason=prompt('Bạn muốn báo cáo lời chúc này vì lý do gì?');if(!reason||reason.trim().length<3)return;let {error}=await cloudClient.from('wish_reports').insert({wish_client_id:String(w.id),reason:reason.trim().slice(0,240)});toast(error?'Chưa gửi được báo cáo. Bạn thử lại sau nhé.':'Cảm ơn bạn đã giúp giữ cây thông an toàn.');};
