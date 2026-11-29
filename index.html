@@ -45,7 +45,7 @@ main{max-width:1240px;margin:auto;padding:12px 28px 40px}.intro{text-align:cente
 <div class="music-dock" role="group" aria-label="Điều khiển nhạc nền">
  <button class="music-toggle" id="musicToggle" type="button" aria-label="Phát nhạc nền" aria-pressed="false"><span id="musicIcon">▶</span></button>
  <div class="music-info"><strong>Giai điệu mùa đông</strong><span id="musicStatus">Nhạc nền · Đang tắt</span></div>
- <label class="volume-wrap" title="Âm lượng"><span aria-hidden="true">♪</span><input id="musicVolume" type="range" min="0" max="1" step="0.05" value="0.35" aria-label="Âm lượng nhạc nền"></label>
+ <label class="volume-wrap" title="Âm lượng"><span aria-hidden="true">♪</span><input id="musicVolume" type="range" min="0" max="1" step="0.05" value="0.7" aria-label="Âm lượng nhạc nền"></label>
 </div>
 <!-- Nhạc nền không lời được tạo trực tiếp bằng Web Audio API; không cần tải thêm tệp âm thanh. -->
 <footer class="footer">MADE WITH ✦ FOR A WARMER CHRISTMAS · Lời chúc hiện được lưu trên trình duyệt của bạn</footer>
@@ -67,15 +67,16 @@ const melody=[523.25,659.25,783.99,659.25,587.33,698.46,880,698.46,523.25,659.25
 function playTone(freq,duration,volume,type='sine'){
  const now=audioCtx.currentTime,osc=audioCtx.createOscillator(),gain=audioCtx.createGain();
  osc.type=type;osc.frequency.setValueAtTime(freq,now);
- gain.gain.setValueAtTime(.001,now);gain.gain.linearRampToValueAtTime(volume,now+.045);
- gain.gain.exponentialRampToValueAtTime(.001,now+duration);
- osc.connect(gain);gain.connect(masterGain);osc.start(now);osc.stop(now+duration+.03);
+ gain.gain.setValueAtTime(.0001,now);
+ gain.gain.linearRampToValueAtTime(volume,now+.06);
+ gain.gain.exponentialRampToValueAtTime(.0001,now+duration);
+ osc.connect(gain);gain.connect(masterGain);osc.start(now);osc.stop(now+duration+.04);
 }
 function playMusicNote(){
- const i=musicStep%melody.length,now=audioCtx.currentTime;
- playTone(melody[i],.52,.13,'sine');
- if(i%4===0){const bass=[130.81,146.83,110,98][Math.floor(i/4)];playTone(bass,1.35,.055,'triangle');}
- if(i%4===2)playTone(melody[i]*.5,.8,.035,'sine');
+ const i=musicStep%melody.length;
+ playTone(melody[i],.58,.28,'sine');
+ if(i%4===0){const bass=[130.81,146.83,110,98][Math.floor(i/4)];playTone(bass,1.35,.12,'triangle');}
+ if(i%4===2)playTone(melody[i]*.5,.82,.08,'sine');
  musicStep++;
 }
 function musicUI(playing){
@@ -89,22 +90,42 @@ async function startMusic(){
  try{
   const AudioEngine=window.AudioContext||window.webkitAudioContext;
   if(!AudioEngine){$('musicStatus').textContent='Trình duyệt chưa hỗ trợ âm thanh';return;}
-  if(!audioCtx){audioCtx=new AudioEngine();masterGain=audioCtx.createGain();masterGain.gain.value=Number($('musicVolume').value)*.55;masterGain.connect(audioCtx.destination);}
-  await audioCtx.resume();
-  masterGain.gain.setTargetAtTime(Number($('musicVolume').value)*.55,audioCtx.currentTime,.08);
+  if(!audioCtx){
+   audioCtx=new AudioEngine();
+   masterGain=audioCtx.createGain();
+   masterGain.gain.value=0;
+   masterGain.connect(audioCtx.destination);
+  }
+  if(audioCtx.state!=='running')await audioCtx.resume();
+  if(audioCtx.state!=='running')throw new Error('AudioContext chưa chạy');
+  masterGain.gain.cancelScheduledValues(audioCtx.currentTime);
+  masterGain.gain.setTargetAtTime(Number($('musicVolume').value)*.9,audioCtx.currentTime,.12);
   if(musicTimer)return;
-  musicStep=0;playMusicNote();musicTimer=setInterval(playMusicNote,650);musicUI(true);
- }catch{$('musicStatus').textContent='Không thể phát nhạc · Thử lại nhé';}
+  musicStep=0;playMusicNote();musicTimer=setInterval(()=>{
+   if(audioCtx&&audioCtx.state==='running')playMusicNote();
+  },650);
+  musicUI(true);
+ }catch(error){
+  console.error('Music playback error:',error);
+  $('musicStatus').textContent='Chưa phát được · Nhấn thử lại';
+  musicUI(false);
+ }
 }
 function stopMusic(){
  if(musicTimer){clearInterval(musicTimer);musicTimer=null;}
- if(audioCtx&&masterGain)masterGain.gain.setTargetAtTime(0,audioCtx.currentTime,.08);
+ if(audioCtx&&masterGain){
+  masterGain.gain.cancelScheduledValues(audioCtx.currentTime);
+  masterGain.gain.setTargetAtTime(0,audioCtx.currentTime,.08);
+ }
  musicUI(false);
 }
 $('musicToggle').addEventListener('click',()=>musicTimer?stopMusic():startMusic());
 $('musicVolume').addEventListener('input',e=>{
- if(masterGain&&audioCtx)masterGain.gain.setTargetAtTime(Number(e.target.value)*.55,audioCtx.currentTime,.05);
- if(Number(e.target.value)===0&&musicTimer)stopMusic();
+ const v=Number(e.target.value);
+ if(masterGain&&audioCtx&&musicTimer){
+  masterGain.gain.setTargetAtTime(v*.9,audioCtx.currentTime,.05);
+ }
+ if(v===0&&musicTimer)stopMusic();
 });
 document.querySelectorAll('[data-close]').forEach(b=>b.addEventListener('click',()=>close(b.dataset.close)));document.querySelectorAll('.modal').forEach(m=>m.addEventListener('click',e=>{if(e.target===m)close(m.id)}));document.addEventListener('keydown',e=>{if(e.key==='Escape')document.querySelectorAll('.modal.open').forEach(m=>close(m.id))});
 function stats(){const total=wishes.length,likes=wishes.reduce((a,w)=>a+(Number(w.likes)||0),0);$('wishCount').textContent=total;$('navCount').textContent=total;$('ornamentCount').textContent=total;$('heartCount').textContent=likes}
