@@ -28,6 +28,178 @@ main{max-width:1240px;margin:auto;padding:12px 28px 40px}.intro{text-align:cente
 
 .room-bar{max-width:1050px;margin:0 auto 18px;display:flex;align-items:center;justify-content:center;gap:12px;flex-wrap:wrap;color:#c5d9bf;font-size:11px}.room-bar label{letter-spacing:.08em;text-transform:uppercase}.room-bar select,.search-wrap select{border:1px solid #e9c78344;border-radius:999px;background:#102d26;color:#f8e9c8;padding:9px 14px;font:inherit}.room-bar span{color:#8eaa99;font-size:10px}#sortWish{margin-top:8px;width:100%;border:1px solid #ffffff1c;border-radius:12px;background:#061b18;color:#fff;padding:10px}.view-actions{flex-wrap:wrap}.view-actions .btn{font-size:10px}.bottom-actions #cardBtn{border-color:#e9c78366;color:#f0d99e}
 @media(max-width:560px){.room-bar{gap:7px}.room-bar span{width:100%;text-align:center}.room-bar select{font-size:11px}.view-actions .btn{padding:9px 10px}}
+
+/* ===== Premium winter editorial redesign ===== */
+:root{
+ --bg:#061713;--bg2:#0a241d;--panel:rgba(10,34,27,.82);
+ --line:rgba(232,211,159,.18);--gold:#e7c783;--cream:#fff8e9;
+ --muted:#b2c4b7;--mint:#b6dfc3;--shadow:0 28px 90px rgba(0,0,0,.38)
+}
+body{
+ background:
+  radial-gradient(ellipse at 50% 20%,rgba(41,111,78,.32),transparent 43%),
+  radial-gradient(ellipse at 8% 72%,rgba(169,126,65,.10),transparent 35%),
+  linear-gradient(145deg,#071b16 0%,#0b2a20 48%,#061510 100%);
+}
+.ambient:before{background:#d4ae6a;opacity:.10;filter:blur(110px)}
+.ambient:after{background:#2c986b;opacity:.16;filter:blur(120px)}
+header{
+ max-width:1320px;padding:25px 34px 18px;
+ border-bottom:1px solid rgba(232,211,159,.10)
+}
+.brand-icon{
+ border-radius:50%;width:46px;height:46px;
+ background:radial-gradient(circle at 35% 28%,#fff0c7,#d4ad69 65%,#8a663b);
+ box-shadow:0 0 0 5px rgba(231,199,131,.08),0 10px 34px rgba(216,177,101,.20)
+}
+.brand-name{font-size:22px;letter-spacing:.015em}
+.brand-sub{letter-spacing:.22em;color:#c2b58e}
+.btn{border-color:rgba(231,199,131,.22);background:rgba(255,255,255,.045);backdrop-filter:blur(12px)}
+.btn:hover{border-color:rgba(231,199,131,.55);background:rgba(231,199,131,.10)}
+.btn.primary{
+ color:#17271e;background:linear-gradient(135deg,#f6e4b7 0%,#dfbd7b 48%,#bd9253 100%);
+ box-shadow:0 9px 28px rgba(194,151,78,.22),inset 0 1px rgba(255,255,255,.55)
+}
+main{max-width:1320px;padding:30px 34px 46px}
+.intro{max-width:780px;margin:20px auto 22px}
+.eyebrow{color:#d8c99f;font-size:10px;letter-spacing:.34em}
+.eyebrow:before,.eyebrow:after{width:34px;background:linear-gradient(90deg,transparent,#c9a96b)}
+.intro h1{
+ font-size:clamp(48px,6vw,78px);line-height:1.02;letter-spacing:-.045em;
+ text-shadow:0 8px 45px rgba(232,202,139,.13);margin:19px 0 16px
+}
+.intro h1 span{
+ background:linear-gradient(110deg,#fff0c7 5%,#e7c783 48%,#b6d8b9 95%);
+ -webkit-background-clip:text;background-clip:text;color:transparent
+}
+.intro p{font-size:14px;line-height:1.95;color:#c6d5c9;max-width:610px}
+.stats{margin:27px auto 25px;gap:10px}
+.stat{
+ padding:10px 17px;border-radius:999px;
+ background:linear-gradient(135deg,rgba(255,255,255,.075),rgba(255,255,255,.025));
+ border-color:rgba(231,199,131,.16);box-shadow:inset 0 1px rgba(255,255,255,.05)
+}
+.stat strong{color:#f0d69b}
+.room-bar{
+ margin:0 auto 24px;padding:11px 17px;width:max-content;max-width:100%;
+ border:1px solid rgba(231,199,131,.16);border-radius:999px;
+ background:rgba(4,19,14,.42);backdrop-filter:blur(14px)
+}
+.room-bar label{color:#e1d1a9;letter-spacing:.13em}
+.room-bar select{
+ background:#102c21;border-color:rgba(231,199,131,.3);
+ box-shadow:inset 0 1px rgba(255,255,255,.06)
+}
+.stage{
+ max-width:1160px;grid-template-columns:minmax(0,1fr) 340px;gap:34px;
+ align-items:center
+}
+.tree-panel{
+ min-height:650px;border-radius:34px;overflow:hidden;
+ background:
+  radial-gradient(ellipse at 50% 48%,rgba(43,119,79,.18),transparent 54%),
+  linear-gradient(145deg,rgba(255,255,255,.035),rgba(255,255,255,0) 58%);
+ border:1px solid rgba(231,199,131,.12);
+ box-shadow:inset 0 1px rgba(255,255,255,.06),0 30px 85px rgba(0,0,0,.15)
+}
+.tree-panel:before{
+ width:90%;height:80%;bottom:2%;
+ background:radial-gradient(ellipse,rgba(82,184,125,.23),rgba(207,173,103,.055) 40%,transparent 72%);
+ filter:blur(25px)
+}
+.tree-panel:after{bottom:5%;width:68%;background:#020b07;filter:blur(22px)}
+.tree-scene{
+ width:min(100%,710px);filter:drop-shadow(0 30px 38px rgba(0,0,0,.45));
+ transform:perspective(1400px) rotateY(-3deg)
+}
+.tree-caption{bottom:0;color:#e5d2a4;font-size:15px;letter-spacing:.16em}
+.tree-hint{
+ bottom:7%;padding:8px 15px;border:1px solid rgba(231,199,131,.18);
+ border-radius:999px;background:rgba(4,19,14,.55);backdrop-filter:blur(10px);
+ color:#d5c59c;font-size:9px;letter-spacing:.18em
+}
+.side{gap:15px}
+.glass{
+ border-radius:27px;padding:24px;
+ background:linear-gradient(145deg,rgba(24,62,45,.82),rgba(7,29,21,.86));
+ border:1px solid rgba(231,199,131,.20);
+ box-shadow:0 24px 65px rgba(0,0,0,.24),inset 0 1px rgba(255,255,255,.07);
+ backdrop-filter:blur(22px)
+}
+.owner{padding-bottom:19px;border-color:rgba(231,199,131,.16)}
+.avatar{
+ width:46px;height:46px;border:1px solid rgba(255,244,210,.35);
+ box-shadow:0 0 0 5px rgba(231,199,131,.08)
+}
+.owner small{letter-spacing:.18em;color:#c0c9b4}
+.owner strong{font-size:20px}
+.side h2{font-size:25px;line-height:1.2;margin:21px 0 10px}
+.side p{font-size:12px;line-height:1.9;color:#c2d0c4}
+.main-action{padding:15px 18px;border-radius:15px;font-size:12px;letter-spacing:.02em}
+.mini{border-radius:17px;background:rgba(255,255,255,.045);border-color:rgba(231,199,131,.12);padding:14px}
+.mini strong{font-size:24px}
+.mini span{font-size:10px;letter-spacing:.03em}
+.side-links{margin-top:15px}
+.side-links .btn{border-radius:13px}
+.feature-row{margin-top:17px}
+.feature-icon{border:1px solid rgba(231,199,131,.13);background:rgba(231,199,131,.09);width:39px;height:39px}
+.feature-row strong{font-size:11px;letter-spacing:.02em}
+.feature-row span{line-height:1.5}
+.bottom{
+ max-width:1160px;margin-top:28px;padding:18px 21px;border-radius:22px;
+ background:linear-gradient(120deg,rgba(255,255,255,.06),rgba(255,255,255,.018));
+ border-color:rgba(231,199,131,.15);box-shadow:0 15px 45px rgba(0,0,0,.12)
+}
+.bottom-text{font-size:12px;line-height:1.8}
+.bottom-actions .btn{border-radius:13px}
+.footer{padding:34px 15px 12px;color:#a2b5a5;letter-spacing:.16em}
+.music-dock{
+ right:25px;bottom:24px;padding:10px 16px 10px 10px;
+ border-color:rgba(231,199,131,.35);
+ background:linear-gradient(135deg,rgba(21,61,44,.97),rgba(5,23,17,.97));
+ box-shadow:0 18px 48px rgba(0,0,0,.42),inset 0 1px rgba(255,255,255,.07)
+}
+.music-toggle{box-shadow:0 4px 15px rgba(231,199,131,.22)}
+.dialog{
+ border-color:rgba(231,199,131,.26);
+ background:radial-gradient(ellipse at 80% 0%,rgba(205,166,95,.12),transparent 45%),linear-gradient(155deg,#194431,#081e17 78%)
+}
+.dialog-head{border-color:rgba(231,199,131,.16)}
+.dialog-head h3{font-size:25px}
+.field input,.field textarea,.search-wrap input,.wish-list select,#sortWish{
+ border-color:rgba(231,199,131,.19);background:rgba(3,19,13,.68)
+}
+.wish-item{border-radius:17px;background:rgba(255,255,255,.045);border-color:rgba(231,199,131,.12)}
+.wish-item:hover{border-color:rgba(231,199,131,.38);background:rgba(231,199,131,.07)}
+.wish-item .symbol{box-shadow:inset 0 1px rgba(255,255,255,.5)}
+@media(max-width:900px){
+ .stage{grid-template-columns:1fr;gap:18px}
+ .tree-panel{min-height:590px}
+ .tree-scene{max-width:670px}
+ .side{grid-template-columns:1fr 1fr}
+ .side .glass:first-child{grid-column:1/-1}
+}
+@media(max-width:560px){
+ header{padding:13px 14px}
+ .brand-name{font-size:17px}.brand-sub{letter-spacing:.13em;font-size:7px}
+ main{padding:15px 12px 28px}
+ .intro{margin:18px auto 18px}
+ .intro h1{font-size:43px;line-height:1.04}
+ .intro p{font-size:12px;line-height:1.8}
+ .stats{margin:17px auto 15px}
+ .room-bar{width:100%;border-radius:17px;padding:10px}
+ .tree-panel{min-height:405px;border-radius:24px}
+ .tree-scene{width:112%;margin-left:-6%}
+ .tree-caption{font-size:11px;letter-spacing:.1em}
+ .tree-hint{font-size:8px;letter-spacing:.12em;padding:7px 10px}
+ .side{grid-template-columns:1fr}
+ .side .glass:first-child{grid-column:auto}
+ .glass{border-radius:22px;padding:19px}
+ .side h2{font-size:23px}
+ .bottom{border-radius:18px;padding:15px}
+ .music-dock{right:12px;bottom:12px}
+}
+
 </style>
 </head>
 <body>
