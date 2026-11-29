@@ -240,7 +240,6 @@ const KEY='wish-tree-premium-v3';
 let currentRoom=new URLSearchParams(location.search).get('room')||'cong-dong';
 const roomNames={'cong-dong':'Cộng đồng','lop-hoc':'Lớp học','gia-dinh':'Gia đình','ban-be':'Bạn bè'};const ornaments=['🎁','🔔','⭐','❤️','❄️','🍬','🧸','🦌','🎀','☃️','🕯️','🍪','🧦','🌟','🍭','🪽','🌲','🧤','🛷','✨'];
 const colors=['#d94e4e','#e7c36e','#5d9d8b','#8e9ed0','#e4a4a2','#c9d7b1','#b78bce','#f0a66a'];
-const samples=[];
 const reduceMotion=window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 if(!['cong-dong','lop-hoc','gia-dinh','ban-be'].includes(currentRoom))currentRoom='cong-dong';
 let wishes=load(),selected=0,currentId=null,lightMode=0,snowOn=!reduceMotion,particles=[],ctx,treeCanvas,treeCtx,raf,snowRaf,toastTimer,ornamentPoints=[];
