@@ -32,7 +32,7 @@ main{max-width:1240px;margin:auto;padding:12px 28px 40px}.intro{text-align:cente
 @keyframes ornamentArrival{0%{filter:brightness(1)}35%{filter:brightness(1.42) drop-shadow(0 0 30px #e8c98599)}100%{filter:brightness(1)}}
 .star-counter{display:flex;align-items:center;justify-content:center;gap:8px;margin:5px auto 0;color:#f0d99e;font-size:11px;letter-spacing:.08em}
 .star-counter strong{font:600 20px 'Playfair Display',serif}
-#treeCanvas{touch-action:manipulation}
+#treeCanvas{touch-action:none;cursor:grab}#treeCanvas:active{cursor:grabbing}
 @media(prefers-reduced-motion:reduce){*,*:before,*:after{animation-duration:.01ms!important;animation-iteration-count:1!important;scroll-behavior:auto!important;transition:none!important}}
 
 .room-bar{max-width:1050px;margin:0 auto 18px;display:flex;align-items:center;justify-content:center;gap:12px;flex-wrap:wrap;color:#c5d9bf;font-size:11px}.room-bar label{letter-spacing:.08em;text-transform:uppercase}.room-bar select,.search-wrap select{border:1px solid #e9c78344;border-radius:999px;background:#102d26;color:#f8e9c8;padding:9px 14px;font:inherit}.room-bar span{color:#8eaa99;font-size:10px}#sortWish{margin-top:8px;width:100%;border:1px solid #ffffff1c;border-radius:12px;background:#061b18;color:#fff;padding:10px}.view-actions{flex-wrap:wrap}.view-actions .btn{font-size:10px}.bottom-actions #cardBtn{border-color:#e9c78366;color:#f0d99e}
@@ -230,7 +230,7 @@ main{max-width:1320px;padding:30px 34px 46px}
  <div class="star-counter">✦ <strong id="starWishCount">0</strong> lời chúc đang thắp sáng ngôi sao</div>
 <div class="room-bar"><label for="roomSelect">Không gian lời chúc</label><select id="roomSelect"><option value="cong-dong">🌟 Cộng đồng</option><option value="lop-hoc">📚 Lớp học</option><option value="gia-dinh">🏡 Gia đình</option><option value="ban-be">🎁 Bạn bè</option></select><span id="roomHint">Mọi người đều có thể tham gia không gian này.</span></div>
  <section class="stage">
-  <div class="tree-panel"><div class="tree-scene"><canvas id="treeCanvas" width="760" height="790" role="img" aria-label="Cây thông Noel với hiệu ứng chiều sâu và các quả châu lời chúc. Chọn một quả châu để mở lời nhắn."></canvas><div class="tree-caption">Merry Christmas · 2026</div><div class="tree-hint">CÂY ĐANG XOAY · CHẠM VÀO VẬT TRANG TRÍ ĐỂ MỞ LỜI CHÚC</div></div></div>
+  <div class="tree-panel"><div class="tree-scene"><canvas id="treeCanvas" width="760" height="790" role="img" aria-label="Cây thông Noel với hiệu ứng chiều sâu và các quả châu lời chúc. Chọn một quả châu để mở lời nhắn."></canvas><div class="tree-caption">Merry Christmas · 2026</div><div class="tree-hint">KÉO ĐỂ XOAY CÂY · CHẠM VÀO VẬT TRANG TRÍ ĐỂ MỞ LỜI CHÚC</div></div></div>
   <aside class="side">
    <div class="glass"><div class="owner"><div class="avatar">✧</div><div><small>Cây thông của</small><strong id="treeOwner">Những người bạn</strong></div></div><h2>Một mùa lễ hội thật dịu dàng</h2><p>Gửi một lời chúc chân thành và treo nó lên cây. Có thể đó là lời cảm ơn, một lời động viên, hay đơn giản là mong ai đó luôn vui vẻ.</p><button class="btn primary main-action" id="addMain">✦ Treo lời chúc lên cây</button><div class="mini-stats"><div class="mini"><strong id="ornamentCount">0</strong><span>Quả châu kỷ niệm</span></div><div class="mini"><strong id="daysLeft">26</strong><span>Ngày đến Giáng Sinh</span></div></div><div class="side-links"><button class="btn" id="viewAll">Xem tất cả</button><button class="btn" id="randomBtn">✧ Bất ngờ</button></div></div>
    <div class="glass"><div class="feature-row"><div class="feature-icon">🎁</div><div><strong>Những lời nhắn đáng yêu</strong><span>Mỗi lời chúc là một món quà nhỏ.</span></div></div><div class="feature-row"><div class="feature-icon">✨</div><div><strong>Ánh sáng của riêng bạn</strong><span>Chạm vào quả châu để khám phá.</span></div></div><div class="feature-row"><div class="feature-icon">❄️</div><div><strong>Không khí Giáng Sinh</strong><span>Tuyết rơi nhẹ nhàng quanh cây thông.</span></div></div></div>
@@ -250,6 +250,7 @@ main{max-width:1320px;padding:30px 34px 46px}
 <div class="modal" id="viewModal" role="dialog" aria-modal="true" aria-labelledby="viewTitle"><div class="dialog"><div class="dialog-head"><div><h3 id="viewTitle">Một lời chúc dành cho bạn</h3><p>Món quà nhỏ trên cây thông.</p></div><button class="close" data-close="viewModal" aria-label="Đóng">×</button></div><div class="wish-view"><div class="wish-symbol" id="viewSymbol">🎁</div><div class="wish-to" id="viewTo">GỬI ĐẾN BẠN</div><div class="wish-message" id="viewMessage"></div><div class="wish-from" id="viewFrom"></div><div class="wish-meta" id="viewDate"></div><div class="view-actions"><button class="btn" id="likeBtn">♡ Gửi một trái tim <span id="viewLikes">0</span></button><button class="btn" id="shareWish">⧉ Chia sẻ</button><button class="btn" id="reportWish">⚑ Báo cáo</button><button class="btn" id="wishCard">🎁 Tạo thiệp</button></div></div></div></div>
 <div class="modal" id="listModal" role="dialog" aria-modal="true" aria-labelledby="listTitle"><div class="dialog wide"><div class="dialog-head"><div><h3 id="listTitle">Những lời chúc</h3><p>Tất cả những điều dễ thương được gửi đến cây thông.</p></div><button class="close" data-close="listModal" aria-label="Đóng">×</button></div><div class="search-wrap"><input id="search" type="search" placeholder="Tìm theo tên hoặc nội dung lời chúc..."><select id="sortWish" aria-label="Sắp xếp lời chúc"><option value="new">Mới nhất</option><option value="likes">Được yêu thích</option><option value="old">Cũ nhất</option></select></div><div class="wish-list" id="wishList"></div></div></div>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
+<script src="https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
 (()=>{'use strict';
@@ -387,49 +388,73 @@ $('musicVolume').addEventListener('input',e=>{
 document.querySelectorAll('[data-close]').forEach(b=>b.addEventListener('click',()=>close(b.dataset.close)));document.querySelectorAll('.modal').forEach(m=>m.addEventListener('click',e=>{if(e.target===m)close(m.id)}));document.addEventListener('keydown',e=>{if(e.key==='Escape')document.querySelectorAll('.modal.open').forEach(m=>close(m.id))});
 function stats(){const list=wishes.filter(w=>(w.roomId||'cong-dong')===currentRoom),total=list.length,likes=list.reduce((a,w)=>a+(Number(w.likes)||0),0);$('wishCount').textContent=total;$('navCount').textContent=total;$('ornamentCount').textContent=total;$('heartCount').textContent=likes;$('treeOwner').textContent=roomNames[currentRoom]||'Không gian riêng';const star=$('starWishCount');if(star)star.textContent=total;}
 function roundedPath(c,x,y,w,h,r){c.beginPath();c.moveTo(x+r,y);c.arcTo(x+w,y,x+w,y+h,r);c.arcTo(x+w,y+h,x,y+h,r);c.arcTo(x,y+h,x,y,r);c.arcTo(x,y,x+w,y,r);c.closePath()}
-function drawTree(){const c=treeCtx,w=treeCanvas.width,h=treeCanvas.height;c.clearRect(0,0,w,h);c.save();c.translate(w/2,0);const spinAngle=Date.now()/10000*Math.PI*2,spinScale=Math.cos(spinAngle);c.scale(Math.max(.12,Math.abs(spinScale))*Math.sign(spinScale||1),1);
- // soft ground glow
- let glow=c.createRadialGradient(0,690,15,0,690,260);glow.addColorStop(0,'rgba(70,177,126,.26)');glow.addColorStop(1,'rgba(70,177,126,0)');c.fillStyle=glow;c.beginPath();c.ellipse(0,690,260,65,0,0,Math.PI*2);c.fill();
- // trunk
- let trunk=c.createLinearGradient(-28,0,28,0);trunk.addColorStop(0,'#4a2c1b');trunk.addColorStop(.45,'#95613a');trunk.addColorStop(1,'#392318');c.fillStyle=trunk;roundedPath(c,-24,580,48,112,12);c.fill();
- // layered branches create volume
- const layers=[{y:105,wide:65,high:120},{y:185,wide:115,high:145},{y:285,wide:170,high:160},{y:390,wide:225,high:165},{y:505,wide:270,high:170}];
- layers.forEach((a,i)=>{let g=c.createLinearGradient(-a.wide,a.y, a.wide,a.y+a.high);g.addColorStop(0,'#0d4938');g.addColorStop(.28,'#1b7650');g.addColorStop(.58,'#145b40');g.addColorStop(1,'#082f27');c.fillStyle=g;c.beginPath();c.moveTo(0,a.y-45);c.bezierCurveTo(a.wide*.28,a.y+a.high*.15,a.wide*.75,a.y+a.high*.48,a.wide,a.y+a.high);c.quadraticCurveTo(0,a.y+a.high*.78,-a.wide,a.y+a.high);c.bezierCurveTo(-a.wide*.75,a.y+a.high*.48,-a.wide*.28,a.y+a.high*.15,0,a.y-45);c.closePath();c.fill();c.strokeStyle='rgba(130,207,151,.13)';c.lineWidth=3;c.stroke();
- // branch highlight
- c.strokeStyle='rgba(165,221,170,.16)';c.lineWidth=4;c.beginPath();c.moveTo(-a.wide*.72,a.y+a.high*.73);c.quadraticCurveTo(0,a.y+a.high*.55,a.wide*.72,a.y+a.high*.73);c.stroke();
- // needles texture
- for(let k=0;k<28;k++){let px=(Math.sin(k*12.989+i*5.17)) * a.wide*.72,py=a.y+20+((k*37+i*19)%100)/100*a.high*.65;c.strokeStyle=k%2?'rgba(132,203,147,.18)':'rgba(3,35,27,.23)';c.lineWidth=2;c.beginPath();c.moveTo(px,py);c.lineTo(px+Math.sin(k*4.1)*11,py+12);c.stroke()}
- });
- // garland spirals
- c.strokeStyle='rgba(235,198,119,.68)';c.lineWidth=3;c.shadowColor='#f5d58a';c.shadowBlur=9;c.beginPath();for(let y=160;y<650;y+=2){let t=(y-160)/490,ww=55+t*205,x=Math.sin(t*5.4*Math.PI)*ww;if(y===160)c.moveTo(x,y);else c.lineTo(x,y)}c.stroke();c.shadowBlur=0;
- // top star
- c.save();c.translate(0,76);c.rotate(Math.sin(Date.now()/1200)*.05);let sg=c.createRadialGradient(0,0,3,0,0,48);sg.addColorStop(0,'#fff9d8');sg.addColorStop(.25,'#ffe59b');sg.addColorStop(1,'rgba(244,194,91,0)');c.fillStyle=sg;c.beginPath();c.arc(0,0,48,0,Math.PI*2);c.fill();c.fillStyle='#ffe8a6';c.shadowColor='#ffe6a0';c.shadowBlur=25;c.beginPath();for(let i=0;i<10;i++){let r=i%2?13:34,a=-Math.PI/2+i*Math.PI/5;c.lineTo(Math.cos(a)*r,Math.sin(a)*r)}c.closePath();c.fill();c.restore();
- // lights
- for(let i=0;i<42;i++){let t=(i*0.618)%1,y=155+t*475,wide=45+t*205,x=Math.sin(i*2.17)*wide*.78;let palettes=[['#ffdf8c','#f9a7a1','#9fe0be','#b9d8ff'],['#ffe6a3','#ffe6a3','#ffe6a3','#ffe6a3'],['#b8e6ff','#d7b5ff','#a9f0d0','#ffd0d0']];let col=palettes[lightMode][i%4];c.fillStyle=col;c.shadowColor=col;c.shadowBlur=10+Math.sin(Date.now()/250+i)*5;c.beginPath();c.arc(x,y,3.8,0,Math.PI*2);c.fill()}c.shadowBlur=0;
- // Vật trang trí đúng theo lựa chọn của từng lời chúc.
- const roomWishes=wishes.filter(w=>(w.roomId||'cong-dong')===currentRoom);
- ornamentPoints=[];
- roomWishes.forEach((wish,i)=>{
-  const t=(i+.5)/Math.max(roomWishes.length,1),y=205+t*415,wide=65+t*195;
-  const x=Math.sin(i*2.399)*wide*.7+(i%2?13:-10),r=17+(i%3)*2;
-  ornamentPoints.push({x:w/2+x*Math.max(.12,Math.abs(spinScale))*Math.sign(spinScale||1),y,r:r+8,id:wish.id});
-  // Dây treo và móc nhỏ
-  c.strokeStyle='rgba(242,216,157,.82)';c.lineWidth=2;
-  c.beginPath();c.moveTo(x,y-30);c.lineTo(x,y-13);c.stroke();
-  c.fillStyle='#e8c985';c.beginPath();c.arc(x,y-30,3,0,Math.PI*2);c.fill();
-  // Quầng sáng dịu phía sau biểu tượng
-  const glow=c.createRadialGradient(x,y,2,x,y,r+15);
-  glow.addColorStop(0,'rgba(244,211,137,.25)');glow.addColorStop(1,'rgba(244,211,137,0)');
-  c.fillStyle=glow;c.beginPath();c.arc(x,y,r+15,0,Math.PI*2);c.fill();
-  // Emoji được vẽ trực tiếp, không thay tất cả thành quả cầu giống nhau
-  c.save();c.textAlign='center';c.textBaseline='middle';
-  c.shadowColor='rgba(0,0,0,.45)';c.shadowBlur=5;c.font=(r+12)+'px "Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif';
-  c.fillText(wish.symbol||'🎄',x,y);c.restore();
- });
- c.restore();
+let treeRenderer=null,treeScene=null,treeCamera=null,treeRoot=null,treeRaycaster=null,treePointer=null,treeWishMeshes=[],treeDrag=null,treeAutoRotate=true;
+function makeEmojiSprite(symbol){
+ const cv=document.createElement('canvas');cv.width=128;cv.height=128;const cx=cv.getContext('2d');
+ cx.font='88px "Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif';cx.textAlign='center';cx.textBaseline='middle';cx.shadowColor='#f5d58a';cx.shadowBlur=18;cx.fillText(symbol||'🎄',64,68);
+ const tex=new THREE.CanvasTexture(cv);tex.colorSpace=THREE.SRGBColorSpace;
+ const mat=new THREE.SpriteMaterial({map:tex,transparent:true,depthWrite:false});
+ return new THREE.Sprite(mat);
 }
+function init3DTree(){
+ if(!window.THREE){$('treeHint')?.replaceChildren(document.createTextNode('Không tải được thư viện 3D'));return false}
+ treeScene=new THREE.Scene();
+ treeCamera=new THREE.PerspectiveCamera(34,treeCanvas.clientWidth/treeCanvas.clientHeight,.1,100);
+ treeCamera.position.set(0,4.2,14.5);treeCamera.lookAt(0,3.7,0);
+ treeRenderer=new THREE.WebGLRenderer({canvas:treeCanvas,alpha:true,antialias:true});
+ treeRenderer.setPixelRatio(Math.min(devicePixelRatio,2));
+ treeRenderer.setSize(treeCanvas.clientWidth,treeCanvas.clientHeight,false);
+ treeRenderer.outputColorSpace=THREE.SRGBColorSpace;
+ treeRenderer.toneMapping=THREE.ACESFilmicToneMapping;treeRenderer.toneMappingExposure=1.25;
+ treeScene.add(new THREE.HemisphereLight(0xdfffea,0x183126,2.1));
+ const key=new THREE.DirectionalLight(0xffe5b2,3.2);key.position.set(-5,9,8);treeScene.add(key);
+ const rim=new THREE.PointLight(0x6ed6a0,24,20);rim.position.set(4,5,-5);treeScene.add(rim);
+ treeRoot=new THREE.Group();treeScene.add(treeRoot);
+ const floor=new THREE.Mesh(new THREE.CircleGeometry(3.3,64),new THREE.MeshBasicMaterial({color:0x1b5940,transparent:true,opacity:.18,side:THREE.DoubleSide}));
+ floor.rotation.x=-Math.PI/2;floor.position.y=-.12;treeRoot.add(floor);
+ const trunk=new THREE.Mesh(new THREE.CylinderGeometry(.28,.4,1.3,16),new THREE.MeshStandardMaterial({color:0x795035,roughness:.85}));trunk.position.y=.62;treeRoot.add(trunk);
+ const tiers=[{y:1.15,h:2.1,r:1.25},{y:2.05,h:2.15,r:1.72},{y:3.0,h:2.15,r:2.18},{y:4.0,h:2.1,r:2.55}];
+ tiers.forEach((t,i)=>{
+  const mesh=new THREE.Mesh(new THREE.ConeGeometry(t.r,t.h,48,1),new THREE.MeshStandardMaterial({color:[0x176b49,0x145c3f,0x0f5038,0x0b432f][i],roughness:.82,metalness:.04}));
+  mesh.position.y=t.y+t.h*.38;treeRoot.add(mesh);
+  const edge=new THREE.Mesh(new THREE.TorusGeometry(t.r*.84,.035,6,64),new THREE.MeshStandardMaterial({color:0x4e9a68,metalness:.25,roughness:.5}));
+  edge.rotation.x=Math.PI/2;edge.position.y=t.y-.03;treeRoot.add(edge);
+ });
+ const star=new THREE.Mesh(new THREE.OctahedronGeometry(.38,0),new THREE.MeshStandardMaterial({color:0xffdf8c,emissive:0xffc34f,emissiveIntensity:2.4,metalness:.4,roughness:.2}));
+ star.position.y=5.25;treeRoot.add(star);
+ const starLight=new THREE.PointLight(0xffd77a,15,7);starLight.position.y=5.2;treeRoot.add(starLight);
+ // Garland spirals around the whole tree.
+ const pts=[];for(let i=0;i<=240;i++){const t=i/240,y=.55+t*4.35,r=.55+t*1.85,a=t*Math.PI*9;pts.push(new THREE.Vector3(Math.cos(a)*r,y,Math.sin(a)*r))}
+ const garland=new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts),320,.025,6,false),new THREE.MeshStandardMaterial({color:0xe7c77d,emissive:0x8a5c20,emissiveIntensity:.65,metalness:.55,roughness:.35}));treeRoot.add(garland);
+ const lights=[];for(let i=0;i<72;i++){const t=(i+.5)/72,a=i*2.399,r=.65+t*1.72,y=.55+t*4.2;
+  const m=new THREE.Mesh(new THREE.SphereGeometry(.055,8,8),new THREE.MeshStandardMaterial({color:i%3===0?0xffd77a:i%3===1?0xa6e6c0:0xffa8a0,emissive:i%3===0?0xffb83d:0x367c62,emissiveIntensity:1.5}));
+  m.position.set(Math.cos(a)*r,y,Math.sin(a)*r);treeRoot.add(m);lights.push(m);
+ }
+ treeRoot.userData.lights=lights;
+ treeRaycaster=new THREE.Raycaster();treePointer=new THREE.Vector2();
+ treeCanvas.addEventListener('pointerdown',e=>{treeDrag={x:e.clientX,y:e.clientY,moved:false};treeCanvas.setPointerCapture(e.pointerId);treeAutoRotate=false});
+ treeCanvas.addEventListener('pointermove',e=>{if(!treeDrag)return;const dx=e.clientX-treeDrag.x,dy=e.clientY-treeDrag.y;if(Math.abs(dx)+Math.abs(dy)>3)treeDrag.moved=true;treeRoot.rotation.y+=dx*.009;treeCamera.position.y=Math.max(2.6,Math.min(6.2,treeCamera.position.y+dy*.012));treeCamera.lookAt(0,3.2,0);treeDrag.x=e.clientX;treeDrag.y=e.clientY});
+ treeCanvas.addEventListener('pointerup',e=>{if(treeDrag&&!treeDrag.moved){const rect=treeCanvas.getBoundingClientRect();treePointer.x=((e.clientX-rect.left)/rect.width)*2-1;treePointer.y=-((e.clientY-rect.top)/rect.height)*2+1;treeRaycaster.setFromCamera(treePointer,treeCamera);const hits=treeRaycaster.intersectObjects(treeWishMeshes,true);if(hits.length&&hits[0].object.userData.wishId)showWish(hits[0].object.userData.wishId);else treeAutoRotate=true;}treeDrag=null});
+ treeCanvas.addEventListener('pointercancel',()=>{treeDrag=null});
+ return true;
+}
+function drawTree(){
+ if(!treeRoot)return;
+ treeWishMeshes.forEach(o=>{treeRoot.remove(o);if(o.material?.map)o.material.map.dispose();o.material?.dispose()});treeWishMeshes=[];
+ const list=wishes.filter(w=>(w.roomId||'cong-dong')===currentRoom),n=list.length;
+ list.forEach((wish,i)=>{
+  const t=(i+.5)/Math.max(n,1),a=i*2.399,rad=.72+t*1.62,y=.72+t*4.05;
+  const x=Math.cos(a)*rad,z=Math.sin(a)*rad;
+  const bead=new THREE.Mesh(new THREE.SphereGeometry(.16,16,12),new THREE.MeshStandardMaterial({color:colors[i%colors.length],metalness:.55,roughness:.25,emissive:0x6a4015,emissiveIntensity:.25}));
+  bead.position.set(x,y,z);bead.userData.wishId=wish.id;treeRoot.add(bead);treeWishMeshes.push(bead);
+  const sprite=makeEmojiSprite(wish.symbol||'🎄');sprite.position.set(x,y+.25,z);sprite.scale.set(.48,.48,1);sprite.userData.wishId=wish.id;treeRoot.add(sprite);treeWishMeshes.push(sprite);
+  const hook=new THREE.Mesh(new THREE.CylinderGeometry(.012,.012,.17,6),new THREE.MeshStandardMaterial({color:0xe8c985,metalness:.5,roughness:.4}));
+  hook.position.set(x,y+.1,z);treeRoot.add(hook);
+ });
+}
+function resize3DTree(){if(!treeRenderer||!treeCamera)return;const w=treeCanvas.clientWidth||600,h=treeCanvas.clientHeight||600;treeRenderer.setSize(w,h,false);treeCamera.aspect=w/h;treeCamera.updateProjectionMatrix()}
 function pulseTree(){const scene=document.querySelector('.tree-scene');if(!scene)return;scene.classList.remove('arriving');void scene.offsetWidth;scene.classList.add('arriving');setTimeout(()=>scene.classList.remove('arriving'),950);}
-let lastTreeFrame=0;function animateTree(now=0){if(document.hidden){raf=requestAnimationFrame(animateTree);return}if(now-lastTreeFrame>=33){drawTree();lastTreeFrame=now}if(!reduceMotion)raf=requestAnimationFrame(animateTree)}
+let lastTreeFrame=0;function animateTree(now=0){if(document.hidden){raf=requestAnimationFrame(animateTree);return}if(treeRenderer&&treeScene){if(treeAutoRotate&&!treeDrag)treeRoot.rotation.y+=.0035;const ls=treeRoot.userData.lights||[];ls.forEach((o,i)=>{o.material.emissiveIntensity=1.1+Math.sin(now*.003+i)*.6});treeRenderer.render(treeScene,treeCamera)}if(!reduceMotion)raf=requestAnimationFrame(animateTree)}
 document.addEventListener('visibilitychange',()=>{if(document.hidden){cancelAnimationFrame(raf);cancelAnimationFrame(snowRaf)}else if(!reduceMotion){raf=requestAnimationFrame(animateTree);if(snowOn)snowFrame()}});
 const ornamentGroups={
  christmas:['🎁','🔔','⭐','❄️','🦌','🎀','☃️','🕯️','🧦','🌟','🪽','🌲','🛷','✨','🎄','🎅','🤶','🧑‍🎄','⛄','🌨️','🌠','🎊','🎉','🧧','🏮','🪔','🎐','🎍','🎋','🎎'],
@@ -543,8 +568,8 @@ $('copyBtn').onclick=()=>{if(navigator.clipboard){navigator.clipboard.writeText(
 // Snow particles
 let snowCanvas=$('snow'),snowCtx=snowCanvas.getContext('2d');function resizeSnow(){snowCanvas.width=innerWidth*devicePixelRatio;snowCanvas.height=innerHeight*devicePixelRatio;snowCtx.setTransform(devicePixelRatio,0,0,devicePixelRatio,0,0);particles=Array.from({length:Math.min(135,Math.floor(innerWidth/7))},()=>{const depth=Math.random();return{x:Math.random()*innerWidth,y:Math.random()*innerHeight,r:.45+depth*2.2,v:.22+depth*.9,a:.12+depth*.42,drift:.08+depth*.24}})}function snowFrame(){if(!snowOn)return;snowCtx.clearRect(0,0,innerWidth,innerHeight);for(let p of particles){snowCtx.beginPath();snowCtx.arc(p.x,p.y,p.r,0,Math.PI*2);snowCtx.fillStyle=`rgba(255,255,255,${p.a})`;snowCtx.fill();p.y+=p.v;p.x+=Math.sin(p.y*.008+performance.now()*.00025)*p.drift;if(p.y>innerHeight+4){p.y=-4;p.x=Math.random()*innerWidth}}snowRaf=requestAnimationFrame(snowFrame)}addEventListener('resize',resizeSnow);
 // Canvas hit-testing: select a hanging ornament.
-treeCanvas=$('treeCanvas');treeCtx=treeCanvas.getContext('2d');treeCanvas.addEventListener('click',e=>{let r=treeCanvas.getBoundingClientRect(),x=(e.clientX-r.left)*treeCanvas.width/r.width,y=(e.clientY-r.top)*treeCanvas.height/r.height;let hit=ornamentPoints.find(p=>Math.hypot(p.x-x,p.y-y)<p.r+9);if(hit)showWish(hit.id);else toast('Hãy chạm vào một quả châu nhé ✨')});
-resizeSnow();if(snowOn)snowFrame();renderPicker();stats();updateCountdown();setInterval(updateCountdown,60000);if(reduceMotion)drawTree();else animateTree();
+treeCanvas=$('treeCanvas');treeCanvas.style.touchAction='none';init3DTree();drawTree();addEventListener('resize',resize3DTree);
+resizeSnow();if(snowOn)snowFrame();renderPicker();stats();updateCountdown();setInterval(updateCountdown,60000);animateTree();
 const sharedWish=decodeURIComponent(location.hash.replace(/^#wish=/,''));if(location.hash.startsWith('#wish=')&&sharedWish)showWish(sharedWish,false);
 })();
 </script>
