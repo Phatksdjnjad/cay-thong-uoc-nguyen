@@ -205,6 +205,8 @@ main{max-width:1320px;padding:30px 34px 46px}
 .ornament-picker{max-height:260px;overflow-y:auto;padding:7px;border:1px solid rgba(231,199,131,.14);border-radius:15px;background:rgba(3,19,13,.28);grid-template-columns:repeat(8,minmax(0,1fr));scrollbar-width:thin;scrollbar-color:#b99556 #10271e}
 .ornament-choice{min-width:0;font-size:23px;border-radius:12px}
 @media(max-width:560px){.ornament-picker{grid-template-columns:repeat(6,minmax(0,1fr));max-height:230px}.ornament-choice{font-size:21px}}
+
+#ornamentSearch,#ornamentCategory{width:100%;margin:0 0 8px;border:1px solid rgba(231,199,131,.2);border-radius:12px;background:#061b18;color:#fff4df;padding:10px 12px;font:inherit;font-size:12px}#ornamentSearch::placeholder{color:#819b8b}
 </style>
 </head>
 <body>
@@ -234,7 +236,7 @@ main{max-width:1320px;padding:30px 34px 46px}
 <!-- Nhạc nền không lời được tạo trực tiếp bằng Web Audio API; không cần tải thêm tệp âm thanh. -->
 <footer class="footer">MADE WITH ✦ FOR A WARMER CHRISTMAS · Lời chúc được chia sẻ trong các không gian cộng đồng</footer>
 
-<div class="modal" id="addModal" role="dialog" aria-modal="true" aria-labelledby="addTitle"><div class="dialog"><div class="dialog-head"><div><h3 id="addTitle">Treo một lời chúc</h3><p>Chọn quả châu và gửi đi điều tốt đẹp.</p></div><button class="close" data-close="addModal" aria-label="Đóng">×</button></div><form class="form" id="wishForm"><div class="field"><label for="sender">Tên của bạn</label><input id="sender" maxlength="32" placeholder="Ví dụ: Minh Anh" required></div><div class="field"><label for="recipient">Gửi đến (không bắt buộc)</label><input id="recipient" maxlength="45" placeholder="Ví dụ: Cả lớp 10 Tin"></div><div class="field"><label>Chọn vật trang trí bạn muốn treo</label><div class="ornament-picker" id="ornamentPicker"></div><div class="hint"><span>Có rất nhiều biểu tượng để bạn lựa chọn.</span><span id="ornamentCountHint">0 lựa chọn</span></div></div><div class="field"><label for="message">Lời chúc của bạn</label><textarea id="message" maxlength="240" placeholder="Viết điều bạn muốn gửi gắm..." required></textarea><div class="hint"><span>Hãy viết bằng sự chân thành nhé.</span><span id="charCount">0/240</span></div></div><label class="switchline"><span><strong>Gửi ẩn danh</strong><span>Tên của bạn sẽ hiển thị là Người bạn bí mật.</span></span><input class="switch" type="checkbox" id="anonymous"></label><div class="form-foot"><button type="button" class="btn" data-close="addModal">Để sau</button><button type="submit" class="btn primary">Treo lên cây ✦</button></div></form></div></div>
+<div class="modal" id="addModal" role="dialog" aria-modal="true" aria-labelledby="addTitle"><div class="dialog"><div class="dialog-head"><div><h3 id="addTitle">Treo một lời chúc</h3><p>Chọn quả châu và gửi đi điều tốt đẹp.</p></div><button class="close" data-close="addModal" aria-label="Đóng">×</button></div><form class="form" id="wishForm"><div class="field"><label for="sender">Tên của bạn</label><input id="sender" maxlength="32" placeholder="Ví dụ: Minh Anh" required></div><div class="field"><label for="recipient">Gửi đến (không bắt buộc)</label><input id="recipient" maxlength="45" placeholder="Ví dụ: Cả lớp 10 Tin"></div><div class="field"><label>Chọn vật trang trí bạn muốn treo</label><input id="ornamentSearch" type="search" placeholder="Tìm vật trang trí..." aria-label="Tìm vật trang trí"><select id="ornamentCategory" aria-label="Nhóm vật trang trí"><option value="all">Tất cả vật trang trí</option><option value="christmas">Giáng Sinh</option><option value="animals">Động vật</option><option value="food">Bánh kẹo & đồ uống</option><option value="nature">Hoa lá & thiên nhiên</option><option value="hearts">Trái tim & cảm xúc</option><option value="objects">Đồ vật & đồ chơi</option></select><div class="ornament-picker" id="ornamentPicker"></div><div class="hint"><span>Chọn biểu tượng bạn thích để treo lên cây.</span><span id="ornamentCountHint">0 lựa chọn</span></div></div><div class="field"><label for="message">Lời chúc của bạn</label><textarea id="message" maxlength="240" placeholder="Viết điều bạn muốn gửi gắm..." required></textarea><div class="hint"><span>Hãy viết bằng sự chân thành nhé.</span><span id="charCount">0/240</span></div></div><label class="switchline"><span><strong>Gửi ẩn danh</strong><span>Tên của bạn sẽ hiển thị là Người bạn bí mật.</span></span><input class="switch" type="checkbox" id="anonymous"></label><div class="form-foot"><button type="button" class="btn" data-close="addModal">Để sau</button><button type="submit" class="btn primary">Treo lên cây ✦</button></div></form></div></div>
 <div class="modal" id="viewModal" role="dialog" aria-modal="true" aria-labelledby="viewTitle"><div class="dialog"><div class="dialog-head"><div><h3 id="viewTitle">Một lời chúc dành cho bạn</h3><p>Món quà nhỏ trên cây thông.</p></div><button class="close" data-close="viewModal" aria-label="Đóng">×</button></div><div class="wish-view"><div class="wish-symbol" id="viewSymbol">🎁</div><div class="wish-to" id="viewTo">GỬI ĐẾN BẠN</div><div class="wish-message" id="viewMessage"></div><div class="wish-from" id="viewFrom"></div><div class="wish-meta" id="viewDate"></div><div class="view-actions"><button class="btn" id="likeBtn">♡ Gửi một trái tim <span id="viewLikes">0</span></button><button class="btn" id="shareWish">⧉ Chia sẻ</button><button class="btn" id="reportWish">⚑ Báo cáo</button><button class="btn" id="wishCard">🎁 Tạo thiệp</button></div></div></div></div>
 <div class="modal" id="listModal" role="dialog" aria-modal="true" aria-labelledby="listTitle"><div class="dialog wide"><div class="dialog-head"><div><h3 id="listTitle">Những lời chúc</h3><p>Tất cả những điều dễ thương được gửi đến cây thông.</p></div><button class="close" data-close="listModal" aria-label="Đóng">×</button></div><div class="search-wrap"><input id="search" type="search" placeholder="Tìm theo tên hoặc nội dung lời chúc..."><select id="sortWish" aria-label="Sắp xếp lời chúc"><option value="new">Mới nhất</option><option value="likes">Được yêu thích</option><option value="old">Cũ nhất</option></select></div><div class="wish-list" id="wishList"></div></div></div>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
@@ -396,13 +398,53 @@ function drawTree(){const c=treeCtx,w=treeCanvas.width,h=treeCanvas.height;c.cle
  c.save();c.translate(0,76);c.rotate(Math.sin(Date.now()/1200)*.05);let sg=c.createRadialGradient(0,0,3,0,0,48);sg.addColorStop(0,'#fff9d8');sg.addColorStop(.25,'#ffe59b');sg.addColorStop(1,'rgba(244,194,91,0)');c.fillStyle=sg;c.beginPath();c.arc(0,0,48,0,Math.PI*2);c.fill();c.fillStyle='#ffe8a6';c.shadowColor='#ffe6a0';c.shadowBlur=25;c.beginPath();for(let i=0;i<10;i++){let r=i%2?13:34,a=-Math.PI/2+i*Math.PI/5;c.lineTo(Math.cos(a)*r,Math.sin(a)*r)}c.closePath();c.fill();c.restore();
  // lights
  for(let i=0;i<42;i++){let t=(i*0.618)%1,y=155+t*475,wide=45+t*205,x=Math.sin(i*2.17)*wide*.78;let palettes=[['#ffdf8c','#f9a7a1','#9fe0be','#b9d8ff'],['#ffe6a3','#ffe6a3','#ffe6a3','#ffe6a3'],['#b8e6ff','#d7b5ff','#a9f0d0','#ffd0d0']];let col=palettes[lightMode][i%4];c.fillStyle=col;c.shadowColor=col;c.shadowBlur=10+Math.sin(Date.now()/250+i)*5;c.beginPath();c.arc(x,y,3.8,0,Math.PI*2);c.fill()}c.shadowBlur=0;
- // ornaments on branches
- ornamentPoints=[];let count=Math.max(wishes.length,4);wishes.filter(w=>(w.roomId||'cong-dong')===currentRoom).forEach((wish,i)=>{let t=(i+.5)/Math.max(count,1),y=205+t*415,wide=65+t*195,x=Math.sin(i*2.399)*wide*.7+(i%2?13:-10);let radius=13+(i%3===0?2:0);ornamentPoints.push({x:x+w/2,y,r:radius,id:wish.id});let color=colors[i%colors.length];let ball=c.createRadialGradient(x-5,y-7,2,x,y,radius+7);ball.addColorStop(0,'#fff5d6');ball.addColorStop(.2,color);ball.addColorStop(1,'#4a2b28');c.fillStyle=ball;c.shadowColor=color;c.shadowBlur=13;c.beginPath();c.arc(x,y,radius,0,Math.PI*2);c.fill();c.shadowBlur=0;c.strokeStyle='#f5d99c';c.lineWidth=2;c.beginPath();c.moveTo(x,y-radius-9);c.lineTo(x,y-radius);c.stroke();c.fillStyle='rgba(255,255,255,.65)';c.beginPath();c.ellipse(x-4,y-5,3,5,-.5,0,Math.PI*2);c.fill();});
+ // Vật trang trí đúng theo lựa chọn của từng lời chúc.
+ const roomWishes=wishes.filter(w=>(w.roomId||'cong-dong')===currentRoom);
+ ornamentPoints=[];
+ roomWishes.forEach((wish,i)=>{
+  const t=(i+.5)/Math.max(roomWishes.length,1),y=205+t*415,wide=65+t*195;
+  const x=Math.sin(i*2.399)*wide*.7+(i%2?13:-10),r=17+(i%3)*2;
+  ornamentPoints.push({x:x+w/2,y,r:r+8,id:wish.id});
+  // Dây treo và móc nhỏ
+  c.strokeStyle='rgba(242,216,157,.82)';c.lineWidth=2;
+  c.beginPath();c.moveTo(x,y-30);c.lineTo(x,y-13);c.stroke();
+  c.fillStyle='#e8c985';c.beginPath();c.arc(x,y-30,3,0,Math.PI*2);c.fill();
+  // Quầng sáng dịu phía sau biểu tượng
+  const glow=c.createRadialGradient(x,y,2,x,y,r+15);
+  glow.addColorStop(0,'rgba(244,211,137,.25)');glow.addColorStop(1,'rgba(244,211,137,0)');
+  c.fillStyle=glow;c.beginPath();c.arc(x,y,r+15,0,Math.PI*2);c.fill();
+  // Emoji được vẽ trực tiếp, không thay tất cả thành quả cầu giống nhau
+  c.save();c.textAlign='center';c.textBaseline='middle';
+  c.shadowColor='rgba(0,0,0,.45)';c.shadowBlur=5;c.font=(r+12)+'px "Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif';
+  c.fillText(wish.symbol||'🎄',x,y);c.restore();
+ });
  c.restore();
 }
 let lastTreeFrame=0;function animateTree(now=0){if(document.hidden){raf=requestAnimationFrame(animateTree);return}if(now-lastTreeFrame>=33){drawTree();lastTreeFrame=now}if(!reduceMotion)raf=requestAnimationFrame(animateTree)}
 document.addEventListener('visibilitychange',()=>{if(document.hidden){cancelAnimationFrame(raf);cancelAnimationFrame(snowRaf)}else if(!reduceMotion){raf=requestAnimationFrame(animateTree);if(snowOn)snowFrame()}});
-function renderPicker(){let box=$('ornamentPicker');box.replaceChildren();$('ornamentCountHint').textContent=ornaments.length+' lựa chọn';ornaments.forEach((o,i)=>{let b=document.createElement('button');b.type='button';b.className='ornament-choice'+(i===selected?' selected':'');b.textContent=o;b.setAttribute('aria-label','Vật trang trí '+o);b.setAttribute('title','Chọn '+o);b.setAttribute('aria-pressed',String(i===selected));b.onclick=()=>{selected=i;renderPicker()};box.append(b)})}
+const ornamentGroups={
+ christmas:['🎁','🔔','⭐','❄️','🦌','🎀','☃️','🕯️','🧦','🌟','🪽','🌲','🛷','✨','🎄','🎅','🤶','🧑‍🎄','⛄','🌨️','🌠','🎊','🎉','🧧','🏮','🪔','🎐','🎍','🎋','🎎'],
+ animals:['🧸','🐻','🐼','🐧','🦊','🐰','🐱','🐶','🐨','🦉','🦢','🦔','🐿️','🦋','🦌'],
+ food:['🍬','🍪','🍭','🍫','🍩','🧁','🍰','🍡','☕','🫖','🥛','🍎','🍊','🍒','🍓','🌰','🥜'],
+ nature:['🌹','🌷','🌼','🍀','🌿','🌱','🌳','🌵','🍁','🍂','🌾','🪷','💐','🌻','🪻','🪴','🌙','☀️','🌈'],
+ hearts:['❤️','💖','💕','💝','💗','💛','💚','💙','💜','🤍','🩷','🩵','🧡','🤎','🩶','🖤','❣️','💟','💌'],
+ objects:['🧤','🧣','🧥','🥾','🏠','🏡','🏰','🪄','🪅','🧵','🪡','🧶','🪆','🪩','🪇','🥁','🎶','🎵','🧳','💎','🔮','🪞','🕰️','🎠','🎡','🎢','🚂','🚗','🚀','✈️','⛸️','🎿','🏂','⚽','🏀','🎾','🏸','🎮','🎲','🧩','📚','✉️','📯','🔑','🗝️','🪙','🧿','🪬','🪶','🪸','🪼','🐚','⚡','🔥']
+};
+function renderPicker(){
+ const box=$('ornamentPicker');box.replaceChildren();
+ const q=$('ornamentSearch').value.trim().toLocaleLowerCase('vi'),cat=$('ornamentCategory').value;
+ const list=ornaments.filter(o=>(cat==='all'||(ornamentGroups[cat]||[]).includes(o))&&(!q||o.includes(q)));
+ $('ornamentCountHint').textContent=list.length+' / '+ornaments.length+' lựa chọn';
+ list.forEach(o=>{
+  const i=ornaments.indexOf(o),b=document.createElement('button');
+  b.type='button';b.className='ornament-choice'+(i===selected?' selected':'');
+  b.textContent=o;b.setAttribute('aria-label','Vật trang trí '+o);b.setAttribute('title','Chọn '+o);
+  b.setAttribute('aria-pressed',String(i===selected));b.onclick=()=>{selected=i;renderPicker()};box.append(b);
+ });
+ if(!list.length){const empty=document.createElement('div');empty.className='empty';empty.textContent='Không tìm thấy vật trang trí phù hợp.';box.append(empty);}
+}
+$('ornamentSearch').addEventListener('input',renderPicker);
+$('ornamentCategory').addEventListener('change',renderPicker);
 function renderList(){let q=$('search').value.trim().toLocaleLowerCase('vi'),box=$('wishList');box.replaceChildren();let arr=[...wishes].filter(w=>(w.roomId||'cong-dong')===currentRoom).sort((a,b)=>{let mode=$('sortWish')?.value||'new';return mode==='likes'?(b.likes||0)-(a.likes||0):mode==='old'?(a.time||0)-(b.time||0):(b.time||0)-(a.time||0)}).filter(w=>[w.sender,w.recipient,w.message].some(v=>String(v||'').toLocaleLowerCase('vi').includes(q)));if(!arr.length){let d=document.createElement('div');d.className='empty';d.textContent='Chưa tìm thấy lời chúc phù hợp.';box.append(d);return}arr.forEach(w=>{let b=document.createElement('button');b.className='wish-item';b.type='button';let s=document.createElement('span');s.className='symbol';s.textContent=w.symbol;let d=document.createElement('span');d.className='desc';let name=document.createElement('strong');name.textContent=w.sender;let msg=document.createElement('p');msg.textContent=w.message;d.append(name,msg);let t=document.createElement('time');t.textContent=new Date(w.time).toLocaleDateString('vi-VN');b.append(s,d,t);b.onclick=()=>{close('listModal');showWish(w.id)};box.append(b)})}
 function showWish(id,updateUrl=true){let w=wishes.find(x=>x.id===id);if(!w)return;currentId=id;if(updateUrl)history.replaceState(null,'',location.pathname+location.search+'#wish='+encodeURIComponent(id));$('viewSymbol').textContent=w.symbol;$('viewTo').textContent='GỬI ĐẾN '+(w.recipient||'BẠN');$('viewMessage').textContent=w.message;$('viewFrom').textContent='Thân gửi, '+w.sender;$('viewDate').textContent=new Date(w.time).toLocaleString('vi-VN');$('viewLikes').textContent=w.likes||0;open('viewModal')}
 function updateCountdown(){let now=new Date(),target=new Date(now.getFullYear(),11,25);if(now>=target)target=new Date(now.getFullYear()+1,11,25);let days=Math.ceil((target-now)/86400000);$('daysLeft').textContent=days;$('countdown').textContent=days===0?'✧ Hôm nay là Giáng Sinh!':`✧ Còn ${days} ngày đến Giáng Sinh`}
