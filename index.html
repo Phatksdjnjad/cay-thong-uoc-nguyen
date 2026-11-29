@@ -63,7 +63,8 @@ let wishes=load(),selected=0,currentId=null,lightMode=0,snowOn=true,particles=[]
 const $=id=>document.getElementById(id);const musicDock=document.querySelector('.music-dock');function load(){try{let x=JSON.parse(localStorage.getItem(KEY));return Array.isArray(x)?[...samples,...x.filter(w=>!String(w.id).startsWith('sample-'))]:[...samples]}catch{return [...samples]}}function save(){try{localStorage.setItem(KEY,JSON.stringify(wishes.filter(w=>!String(w.id).startsWith('sample-'))))}catch{toast('Trình duyệt không cho phép lưu dữ liệu.')}}function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}function toast(s){$('toast').textContent=s;$('toast').classList.add('show');clearTimeout(toastTimer);toastTimer=setTimeout(()=>$('toast').classList.remove('show'),2400)}function open(id){$(id).classList.add('open');document.body.style.overflow='hidden';const f=$(id).querySelector('input,textarea,button');if(f)setTimeout(()=>f.focus(),80)}function close(id){$(id).classList.remove('open');if(!document.querySelector('.modal.open'))document.body.style.overflow=''}
 // Nhạc nền không lời được tạo trực tiếp bằng Web Audio API.
 let audioCtx=null, masterGain=null, musicTimer=null, musicStep=0;
-// Giai điệu Noel nguyên bản, vui tươi với âm sắc chuông ngân.\nconst melody=[659.25,659.25,659.25,659.25,659.25,659.25,659.25,783.99,523.25,587.33,659.25,698.46,698.46,698.46,698.46,659.25,659.25,659.25,659.25,587.33,587.33,659.25,587.33,783.99];
+// Giai điệu Noel nguyên bản, vui tươi với âm sắc chuông ngân.
+const melody=[659.25,659.25,659.25,659.25,659.25,659.25,659.25,783.99,523.25,587.33,659.25,698.46,698.46,698.46,698.46,659.25,659.25,659.25,659.25,587.33,587.33,659.25,587.33,783.99];
 function playTone(freq,duration,volume,type='sine'){
  const now=audioCtx.currentTime,osc=audioCtx.createOscillator(),gain=audioCtx.createGain();
  osc.type=type;osc.frequency.setValueAtTime(freq,now);
