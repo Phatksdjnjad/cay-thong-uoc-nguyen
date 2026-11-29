@@ -200,6 +200,11 @@ main{max-width:1320px;padding:30px 34px 46px}
  .music-dock{right:12px;bottom:12px}
 }
 
+
+/* Large decoration library: keep the picker compact and scrollable. */
+.ornament-picker{max-height:260px;overflow-y:auto;padding:7px;border:1px solid rgba(231,199,131,.14);border-radius:15px;background:rgba(3,19,13,.28);grid-template-columns:repeat(8,minmax(0,1fr));scrollbar-width:thin;scrollbar-color:#b99556 #10271e}
+.ornament-choice{min-width:0;font-size:23px;border-radius:12px}
+@media(max-width:560px){.ornament-picker{grid-template-columns:repeat(6,minmax(0,1fr));max-height:230px}.ornament-choice{font-size:21px}}
 </style>
 </head>
 <body>
