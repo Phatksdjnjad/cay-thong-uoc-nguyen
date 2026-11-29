@@ -230,7 +230,7 @@ main{max-width:1320px;padding:30px 34px 46px}
  <div class="star-counter">✦ <strong id="starWishCount">0</strong> lời chúc đang thắp sáng ngôi sao</div>
 <div class="room-bar"><label for="roomSelect">Không gian lời chúc</label><select id="roomSelect"><option value="cong-dong">🌟 Cộng đồng</option><option value="lop-hoc">📚 Lớp học</option><option value="gia-dinh">🏡 Gia đình</option><option value="ban-be">🎁 Bạn bè</option></select><span id="roomHint">Mọi người đều có thể tham gia không gian này.</span></div>
  <section class="stage">
-  <div class="tree-panel"><div class="tree-scene"><canvas id="treeCanvas" width="760" height="790" role="img" aria-label="Cây thông Noel với hiệu ứng chiều sâu và các quả châu lời chúc. Chọn một quả châu để mở lời nhắn."></canvas><div class="tree-caption">Merry Christmas · 2026</div><div class="tree-hint">CHẠM VÀO QUẢ CHÂU ĐỂ MỞ LỜI CHÚC</div></div></div>
+  <div class="tree-panel"><div class="tree-scene"><canvas id="treeCanvas" width="760" height="790" role="img" aria-label="Cây thông Noel với hiệu ứng chiều sâu và các quả châu lời chúc. Chọn một quả châu để mở lời nhắn."></canvas><div class="tree-caption">Merry Christmas · 2026</div><div class="tree-hint">CÂY ĐANG XOAY · CHẠM VÀO VẬT TRANG TRÍ ĐỂ MỞ LỜI CHÚC</div></div></div>
   <aside class="side">
    <div class="glass"><div class="owner"><div class="avatar">✧</div><div><small>Cây thông của</small><strong id="treeOwner">Những người bạn</strong></div></div><h2>Một mùa lễ hội thật dịu dàng</h2><p>Gửi một lời chúc chân thành và treo nó lên cây. Có thể đó là lời cảm ơn, một lời động viên, hay đơn giản là mong ai đó luôn vui vẻ.</p><button class="btn primary main-action" id="addMain">✦ Treo lời chúc lên cây</button><div class="mini-stats"><div class="mini"><strong id="ornamentCount">0</strong><span>Quả châu kỷ niệm</span></div><div class="mini"><strong id="daysLeft">26</strong><span>Ngày đến Giáng Sinh</span></div></div><div class="side-links"><button class="btn" id="viewAll">Xem tất cả</button><button class="btn" id="randomBtn">✧ Bất ngờ</button></div></div>
    <div class="glass"><div class="feature-row"><div class="feature-icon">🎁</div><div><strong>Những lời nhắn đáng yêu</strong><span>Mỗi lời chúc là một món quà nhỏ.</span></div></div><div class="feature-row"><div class="feature-icon">✨</div><div><strong>Ánh sáng của riêng bạn</strong><span>Chạm vào quả châu để khám phá.</span></div></div><div class="feature-row"><div class="feature-icon">❄️</div><div><strong>Không khí Giáng Sinh</strong><span>Tuyết rơi nhẹ nhàng quanh cây thông.</span></div></div></div>
@@ -387,7 +387,7 @@ $('musicVolume').addEventListener('input',e=>{
 document.querySelectorAll('[data-close]').forEach(b=>b.addEventListener('click',()=>close(b.dataset.close)));document.querySelectorAll('.modal').forEach(m=>m.addEventListener('click',e=>{if(e.target===m)close(m.id)}));document.addEventListener('keydown',e=>{if(e.key==='Escape')document.querySelectorAll('.modal.open').forEach(m=>close(m.id))});
 function stats(){const list=wishes.filter(w=>(w.roomId||'cong-dong')===currentRoom),total=list.length,likes=list.reduce((a,w)=>a+(Number(w.likes)||0),0);$('wishCount').textContent=total;$('navCount').textContent=total;$('ornamentCount').textContent=total;$('heartCount').textContent=likes;$('treeOwner').textContent=roomNames[currentRoom]||'Không gian riêng';const star=$('starWishCount');if(star)star.textContent=total;}
 function roundedPath(c,x,y,w,h,r){c.beginPath();c.moveTo(x+r,y);c.arcTo(x+w,y,x+w,y+h,r);c.arcTo(x+w,y+h,x,y+h,r);c.arcTo(x,y+h,x,y,r);c.arcTo(x,y,x+w,y,r);c.closePath()}
-function drawTree(){const c=treeCtx,w=treeCanvas.width,h=treeCanvas.height;c.clearRect(0,0,w,h);c.save();c.translate(w/2,0);
+function drawTree(){const c=treeCtx,w=treeCanvas.width,h=treeCanvas.height;c.clearRect(0,0,w,h);c.save();c.translate(w/2,0);const spinAngle=Date.now()/10000*Math.PI*2,spinScale=Math.cos(spinAngle);c.scale(Math.max(.12,Math.abs(spinScale))*Math.sign(spinScale||1),1);
  // soft ground glow
  let glow=c.createRadialGradient(0,690,15,0,690,260);glow.addColorStop(0,'rgba(70,177,126,.26)');glow.addColorStop(1,'rgba(70,177,126,0)');c.fillStyle=glow;c.beginPath();c.ellipse(0,690,260,65,0,0,Math.PI*2);c.fill();
  // trunk
@@ -412,7 +412,7 @@ function drawTree(){const c=treeCtx,w=treeCanvas.width,h=treeCanvas.height;c.cle
  roomWishes.forEach((wish,i)=>{
   const t=(i+.5)/Math.max(roomWishes.length,1),y=205+t*415,wide=65+t*195;
   const x=Math.sin(i*2.399)*wide*.7+(i%2?13:-10),r=17+(i%3)*2;
-  ornamentPoints.push({x:x+w/2,y,r:r+8,id:wish.id});
+  ornamentPoints.push({x:w/2+x*Math.max(.12,Math.abs(spinScale))*Math.sign(spinScale||1),y,r:r+8,id:wish.id});
   // Dây treo và móc nhỏ
   c.strokeStyle='rgba(242,216,157,.82)';c.lineWidth=2;
   c.beginPath();c.moveTo(x,y-30);c.lineTo(x,y-13);c.stroke();
