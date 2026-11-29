@@ -297,7 +297,7 @@ async function connectCloud(){
  }catch(error){cloudReady=false;console.warn('Chế độ lưu trực tuyến chưa sẵn sàng:',error.message);}
 }
 function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}function toast(s){$('toast').textContent=s;$('toast').classList.add('show');clearTimeout(toastTimer);toastTimer=setTimeout(()=>$('toast').classList.remove('show'),2400)}function open(id){$(id).classList.add('open');document.body.style.overflow='hidden';const f=$(id).querySelector('input,textarea,button');if(f)setTimeout(()=>f.focus(),80)}function close(id){$(id).classList.remove('open');if(id==='viewModal'&&location.hash.startsWith('#wish='))history.replaceState(null,'',location.pathname+location.search);if(!document.querySelector('.modal.open'))document.body.style.overflow=''}
-// Nhạc Noel không lời: giai điệu chuông, hợp âm nền và bass êm.
+// Nhạc Noel không lời: tiết tấu nhanh, vui tươi như chuông Giáng Sinh.
 let audioCtx=null, masterGain=null, musicTimer=null, musicStep=0;
 const melodies=[
  [659.25,659.25,659.25,659.25,659.25,659.25,659.25,783.99,523.25,587.33,659.25,698.46,698.46,698.46,698.46,659.25,659.25,659.25,659.25,587.33,587.33,659.25,587.33,783.99],
@@ -308,29 +308,34 @@ const chords=[
  [261.63,329.63,392.00], [196.00,246.94,293.66],
  [174.61,220.00,261.63], [196.00,246.94,293.66]
 ];
-function playTone(freq,duration,volume,type='sine',attack=.12){
+function playTone(freq,duration,volume,type='sine',attack=.025){
  const now=audioCtx.currentTime,osc=audioCtx.createOscillator(),gain=audioCtx.createGain();
  osc.type=type;osc.frequency.setValueAtTime(freq,now);
  gain.gain.setValueAtTime(.0001,now);
  gain.gain.linearRampToValueAtTime(volume,now+attack);
- gain.gain.setTargetAtTime(.0001,now+duration,.18);
- osc.connect(gain);gain.connect(masterGain);osc.start(now);osc.stop(now+duration+1);
+ gain.gain.exponentialRampToValueAtTime(.0001,now+duration);
+ osc.connect(gain);gain.connect(masterGain);osc.start(now);osc.stop(now+duration+.04);
 }
 function playMusicNote(){
  const step=musicStep%melody.length;
- // Hợp âm kéo dài tạo nền hòa âm liên tục, thay vì chỉ nghe từng nốt đơn.
- if(step%6===0){
-  const chord=chords[Math.floor(step/6)%chords.length];
-  chord.forEach((f,k)=>playTone(f,3.0,.045,k===0?'triangle':'sine',.45));
-  playTone(chord[0]/2,2.8,.09,'sine',.2);
+ const chord=chords[Math.floor(musicStep/8)%chords.length];
+
+ // Hợp âm đổi đều, tạo nền rộn ràng hơn.
+ if(musicStep%8===0){
+  chord.forEach((f,k)=>playTone(f,1.9,.035,k===0?'triangle':'sine',.08));
+  playTone(chord[0]/2,.75,.075,'triangle',.025);
  }
- // Giai điệu chuông Noel ở phía trước.
- playTone(melody[step],.72,.17,'sine',.025);
- playTone(melody[step]*2,.48,.035,'sine',.02);
- // Nốt đệm nhẹ giữa các nhịp để tạo cảm giác chuyển động.
- if(step%2===1){
-  const chord=chords[Math.floor(step/6)%chords.length];
-  playTone(chord[1]*2,.34,.025,'triangle',.04);
+
+ // Chuông chính ngắn, sáng và rõ nhịp.
+ playTone(melody[step],.25,.19,'triangle',.012);
+ playTone(melody[step]*2,.18,.045,'sine',.008);
+
+ // Nốt móc kép và hòa âm tạo cảm giác vui tươi.
+ if(musicStep%2===1){
+  playTone(chord[1]*2,.16,.045,'sine',.008);
+ }
+ if(musicStep%4===2){
+  playTone(melody[step]*1.25,.19,.035,'sine',.01);
  }
  musicStep++;
 }
@@ -358,7 +363,7 @@ async function startMusic(){
   if(musicTimer)return;
   musicStep=0;playMusicNote();musicTimer=setInterval(()=>{
    if(audioCtx&&audioCtx.state==='running')playMusicNote();
-  },650);
+  },320);
   musicUI(true);
  }catch(error){
   console.error('Music playback error:',error);
