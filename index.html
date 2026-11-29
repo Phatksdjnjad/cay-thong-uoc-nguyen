@@ -240,11 +240,11 @@ const KEY='wish-tree-premium-v3';
 let currentRoom=new URLSearchParams(location.search).get('room')||'cong-dong';
 const roomNames={'cong-dong':'Cộng đồng','lop-hoc':'Lớp học','gia-dinh':'Gia đình','ban-be':'Bạn bè'};const ornaments=['🎁','🔔','⭐','❤️','❄️','🍬','🧸','🦌','🎀','☃️','🕯️','🍪','🧦','🌟','🍭','🪽','🌲','🧤','🛷','✨'];
 const colors=['#d94e4e','#e7c36e','#5d9d8b','#8e9ed0','#e4a4a2','#c9d7b1','#b78bce','#f0a66a'];
-const samples=[{id:'sample-1',sender:'Mai Anh',recipient:'Những người bạn',message:'Chúc mọi người có một mùa Giáng Sinh thật ấm áp, luôn vui vẻ và gặp nhiều điều may mắn nhé!',symbol:'🎁',likes:4,time:Date.now()-3600000},{id:'sample-2',sender:'Người bạn bí mật',recipient:'Bạn thân',message:'Cảm ơn vì đã luôn ở bên cạnh và làm cho những ngày bình thường trở nên đặc biệt. Mong chúng ta sẽ có thêm thật nhiều kỷ niệm đẹp.',symbol:'🔔',likes:8,time:Date.now()-7200000},{id:'sample-3',sender:'Hoàng',recipient:'Cả lớp',message:'Chúc tập thể lớp mình luôn đoàn kết, học tập thật tốt và có một năm mới tràn đầy năng lượng!',symbol:'⭐',likes:3,time:Date.now()-86400000},{id:'sample-4',sender:'Linh',recipient:'Tất cả mọi người',message:'Mong rằng những điều chưa kịp thực hiện trong năm nay sẽ trở thành những điều tuyệt vời trong năm tới.',symbol:'❤️',likes:6,time:Date.now()-172800000},{id:'sample-5',sender:'Tuấn',recipient:'Gia đình',message:'Chúc cả nhà luôn mạnh khỏe, bình an và có thật nhiều bữa cơm sum vầy.',symbol:'🕯️',likes:2,time:Date.now()-259200000},{id:'sample-6',sender:'Ngọc',recipient:'Bạn đặc biệt',message:'Mong bạn luôn giữ được nụ cười và sự tự tin để bước qua mọi thử thách nhé!',symbol:'🌟',likes:5,time:Date.now()-345600000},{id:'sample-7',sender:'Một người bạn',recipient:'Thầy cô',message:'Cảm ơn thầy cô vì đã kiên nhẫn chỉ bảo và truyền cảm hứng cho chúng em.',symbol:'🪽',likes:7,time:Date.now()-432000000},{id:'sample-8',sender:'Bảo',recipient:'Mọi người',message:'Chúc năm mới có thêm nhiều cơ hội, nhiều trải nghiệm đẹp và những khởi đầu thật tốt.',symbol:'❄️',likes:1,time:Date.now()-518400000}];
+const samples=[];
 const reduceMotion=window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 if(!['cong-dong','lop-hoc','gia-dinh','ban-be'].includes(currentRoom))currentRoom='cong-dong';
 let wishes=load(),selected=0,currentId=null,lightMode=0,snowOn=!reduceMotion,particles=[],ctx,treeCanvas,treeCtx,raf,snowRaf,toastTimer,ornamentPoints=[];
-const $=id=>document.getElementById(id);const musicDock=document.querySelector('.music-dock');function load(){try{let x=JSON.parse(localStorage.getItem(KEY));return Array.isArray(x)?[...samples,...x.filter(w=>!String(w.id).startsWith('sample-'))]:[...samples]}catch{return [...samples]}}function save(){try{localStorage.setItem(KEY,JSON.stringify(wishes.filter(w=>!String(w.id).startsWith('sample-'))))}catch{toast('Trình duyệt không cho phép lưu dữ liệu.')}}
+const $=id=>document.getElementById(id);const musicDock=document.querySelector('.music-dock');function load(){try{let x=JSON.parse(localStorage.getItem(KEY));return Array.isArray(x)?x:[]}catch{return []}}function save(){try{localStorage.setItem(KEY,JSON.stringify(wishes))}catch{toast('Trình duyệt không cho phép lưu dữ liệu.')}}
 let cloudClient=null,cloudChannel=null,cloudReady=false;
 const CLOUD_URL='https://zdknwexdfcntvjycargk.supabase.co';
 const CLOUD_KEY='sb_publishable_hSDPaniv1dwg0e4eB80jww_l-tQGV3q';
@@ -256,7 +256,7 @@ async function connectCloud(){
   const {data:known,error:knownError}=await cloudClient.from('wishes').select('client_id');
   if(knownError)throw knownError;
   const ids=new Set((known||[]).map(x=>x.client_id).filter(Boolean));
-  const local=wishes.filter(w=>!String(w.id).startsWith('sample-')&&!ids.has(w.id));
+  const local=wishes.filter(w=>!ids.has(w.id));
   for(const w of local){
    const {error}=await cloudClient.from('wishes').insert({client_id:w.id,sender:w.sender,recipient:w.recipient||'Bạn',message:w.message,symbol:w.symbol||'🎄',room_id:w.roomId||'cong-dong'});
    if(error&&error.code!=='23505')console.warn('Không đồng bộ được lời chúc cũ:',error.message);
@@ -264,8 +264,8 @@ async function connectCloud(){
   const {data,error}=await cloudClient.from('wishes').select('*').order('created_at',{ascending:false}).limit(500);
   if(error)throw error;
   const remote=(data||[]).map(fromCloud),remoteIds=new Set(remote.map(w=>w.id));
-  const localOnly=wishes.filter(w=>!String(w.id).startsWith('sample-')&&!remoteIds.has(w.id));
-  wishes=[...samples,...remote,...localOnly];
+  const localOnly=wishes.filter(w=>!remoteIds.has(w.id));
+  wishes=[...remote,...localOnly];
   save();stats();drawTree();cloudReady=true;
   const sharedId=decodeURIComponent(location.hash.replace(/^#wish=/,''));if(location.hash.startsWith('#wish=')&&sharedId)showWish(sharedId,false);
   cloudChannel=cloudClient.channel('shared-wishes')
@@ -407,7 +407,7 @@ let lastWishAt=Number(localStorage.getItem('wish-tree-last-send')||0);
 $('wishForm').onsubmit=async e=>{e.preventDefault();let sender=$('anonymous').checked?'Người bạn bí mật':$('sender').value.trim(),message=$('message').value.trim();if(!message||!sender)return;if(Date.now()-lastWishAt<30000){toast('Bạn chờ một chút rồi gửi lời chúc tiếp nhé.');return;}if(wishes.some(w=>(w.roomId||'cong-dong')===currentRoom&&String(w.message).trim().toLocaleLowerCase('vi')===message.toLocaleLowerCase('vi'))){toast('Lời chúc này đã có rồi. Bạn thử viết một lời khác nhé.');return;}let w={id:'wish-'+Date.now()+'-'+Math.random().toString(36).slice(2,7),sender,recipient:$('recipient').value.trim()||'Bạn',message,symbol:ornaments[selected],likes:0,roomId:currentRoom,time:Date.now()};wishes.push(w);lastWishAt=Date.now();try{localStorage.setItem('wish-tree-last-send',String(lastWishAt))}catch{}save();stats();drawTree();close('addModal');$('wishForm').reset();$('charCount').textContent='0/240';renderPicker();if(cloudClient){const {data,error}=await cloudClient.from('wishes').insert({client_id:w.id,sender:w.sender,recipient:w.recipient,message:w.message,symbol:w.symbol,room_id:w.roomId}).select().single();if(!error){const saved=fromCloud(data);wishes=wishes.map(x=>x.id===w.id?saved:x);save();stats();drawTree();toast('Lời chúc đã được chia sẻ với mọi người ✨');return;}console.warn('Cloud insert failed:',error.message);}toast('Lời chúc đã lưu trên thiết bị này. Chưa đồng bộ được lên cây chung.')};
 $('likeBtn').onclick=async()=>{
  let w=wishes.find(x=>x.id===currentId);if(!w)return;
- if(String(w.id).startsWith('sample-')||!cloudClient){w.likes=(w.likes||0)+1;save();$('viewLikes').textContent=w.likes;stats();toast('Đã gửi một trái tim ♡');return;}
+ if(!cloudClient){w.likes=(w.likes||0)+1;save();$('viewLikes').textContent=w.likes;stats();toast('Đã gửi một trái tim ♡');return;}
  let liked=[];try{liked=JSON.parse(localStorage.getItem('wish-tree-liked-v1')||'[]')}catch{}
  if(liked.includes(w.id)){toast('Bạn đã thích lời chúc này trên thiết bị này rồi ♡');return;}
  $('likeBtn').disabled=true;
