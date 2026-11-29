@@ -45,7 +45,7 @@ main{max-width:1240px;margin:auto;padding:12px 28px 40px}.intro{text-align:cente
 <div class="music-dock" role="group" aria-label="Điều khiển nhạc nền">
  <button class="music-toggle" id="musicToggle" type="button" aria-label="Phát nhạc nền" aria-pressed="false"><span id="musicIcon">▶</span></button>
  <div class="music-info"><strong>Giai điệu mùa đông</strong><span id="musicStatus">Nhạc nền · Đang tắt</span></div>
- <label class="volume-wrap" title="Âm lượng"><span aria-hidden="true">♪</span><input id="musicVolume" type="range" min="0" max="1" step="0.05" value="0.7" aria-label="Âm lượng nhạc nền"></label>
+ <label class="volume-wrap" title="Âm lượng"><span aria-hidden="true">♪</span><input id="musicVolume" type="range" min="0" max="1" step="0.05" value="1" aria-label="Âm lượng nhạc nền"></label>
 </div>
 <!-- Nhạc nền không lời được tạo trực tiếp bằng Web Audio API; không cần tải thêm tệp âm thanh. -->
 <footer class="footer">MADE WITH ✦ FOR A WARMER CHRISTMAS · Lời chúc hiện được lưu trên trình duyệt của bạn</footer>
@@ -99,7 +99,7 @@ async function startMusic(){
   if(audioCtx.state!=='running')await audioCtx.resume();
   if(audioCtx.state!=='running')throw new Error('AudioContext chưa chạy');
   masterGain.gain.cancelScheduledValues(audioCtx.currentTime);
-  masterGain.gain.setTargetAtTime(Number($('musicVolume').value)*.9,audioCtx.currentTime,.12);
+  masterGain.gain.setTargetAtTime(Number($('musicVolume').value),audioCtx.currentTime,.12);
   if(musicTimer)return;
   musicStep=0;playMusicNote();musicTimer=setInterval(()=>{
    if(audioCtx&&audioCtx.state==='running')playMusicNote();
@@ -123,7 +123,7 @@ $('musicToggle').addEventListener('click',()=>musicTimer?stopMusic():startMusic(
 $('musicVolume').addEventListener('input',e=>{
  const v=Number(e.target.value);
  if(masterGain&&audioCtx&&musicTimer){
-  masterGain.gain.setTargetAtTime(v*.9,audioCtx.currentTime,.05);
+  masterGain.gain.setTargetAtTime(v,audioCtx.currentTime,.05);
  }
  if(v===0&&musicTimer)stopMusic();
 });
