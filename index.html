@@ -497,6 +497,12 @@ function init3DTree(){
   trainBox(wagon,-.03,.49,0,.17,.08,.17,trainRed);
   for(const x of [-.15,.15])for(const z of [-.115,.115])trainWheel(wagon,x,z);
  }
+ // Visible couplers bridge the small gaps between each carriage.
+ for(const offset of [-.36,-1.06]){
+  const link=new THREE.Group();link.userData.trackOffset=offset;train.add(link);
+  trainBox(link,0,.205,0,.25,.055,.065,trainDark);
+  const pin=new THREE.Mesh(new THREE.SphereGeometry(.055,10,8),trainGold);pin.position.set(0,.205,0);link.add(pin);
+ }
  // Tiny snowman and warm lanterns decorate the open spaces around the track.
  const snowMat=tm(0xfff7e9),scarfMat=tm(0xb52b35),coalMat=tm(0x282b30);
  const snowman=new THREE.Group();snowman.position.set(-1.78,.08,1.78);treeRoot.add(snowman);
