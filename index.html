@@ -339,15 +339,25 @@ const chordBars=[
 ];
 function playBell(freq,dur){
  const now=audioCtx.currentTime;
- [[1,.105,1],[2.01,.026,.48],[3.9,.012,.23]].forEach(([ratio,vol,tail])=>{
+ // Âm chuông có tiếng gõ nhanh và các họa âm tắt dần tự nhiên.
+ [[1,.095,1],[2.01,.024,.52],[3.92,.011,.27],[5.43,.005,.18]].forEach(([ratio,vol,tail])=>{
   const osc=audioCtx.createOscillator(),gain=audioCtx.createGain();
   osc.type='sine';osc.frequency.setValueAtTime(freq*ratio,now);
   gain.gain.setValueAtTime(.0001,now);
-  gain.gain.exponentialRampToValueAtTime(vol,now+.008);
+  gain.gain.exponentialRampToValueAtTime(vol,now+.006);
   gain.gain.exponentialRampToValueAtTime(.0001,now+dur*tail);
   osc.connect(gain);gain.connect(masterGain);
-  osc.start(now);osc.stop(now+dur*tail+.03);
+  osc.start(now);osc.stop(now+dur*tail+.025);
  });
+}
+function playBass(freq,dur){
+ const now=audioCtx.currentTime,osc=audioCtx.createOscillator(),gain=audioCtx.createGain();
+ osc.type='triangle';osc.frequency.setValueAtTime(freq,now);
+ gain.gain.setValueAtTime(.0001,now);
+ gain.gain.linearRampToValueAtTime(.045,now+.025);
+ gain.gain.exponentialRampToValueAtTime(.0001,now+dur*.82);
+ osc.connect(gain);gain.connect(masterGain);
+ osc.start(now);osc.stop(now+dur);
 }
 function playMusicNote(){
  let note,beats;
@@ -358,12 +368,16 @@ function playMusicNote(){
   beats=1;
  }
  const dur=beatTime*beats;
- // Hợp âm đổi theo ô nhịp 4 phách, đệm êm và không che giai điệu.
+ const bar=Math.floor(musicStep/4)%chordBars.length;
+ const chord=chordBars[bar];
+ // Đệm kiểu nhịp Noel: bass ở phách mạnh, hợp âm ngắn ở phách nhẹ.
  if(musicStep%4===0){
-  const bar=Math.floor(musicStep/4)%chordBars.length;
-  const chord=chordBars[bar];
-  chord.forEach((f,k)=>playTone(f,dur*3.8,k===0?.009:.006,'sine',.2));
-  playTone(chord[0]/2,dur*3.6,.018,'triangle',.12);
+  playTone(chord[0],dur*3.7,.007,'sine',.16);
+  playBass(chord[0]/2,dur*.95);
+ }
+ if(musicStep%4===2){
+  chord.forEach((f,k)=>playTone(f*2,dur*.58,k===0?.009:.006,'triangle',.018));
+  playBass(chord[0]/2,dur*.72);
  }
  if(note>0)playBell(note,Math.max(.16,dur*.9));
  musicStep++;
