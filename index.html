@@ -627,10 +627,39 @@ function init3DTree(){
   const back=new THREE.Mesh(new THREE.BoxGeometry(.65,.28,.07),woodLight);back.position.set(0,.52,-.09);bench.add(back);
  }
  treeRaycaster=new THREE.Raycaster();treePointer=new THREE.Vector2();treeAutoRotate=!reduceMotion;
- treeCanvas.addEventListener('pointerdown',e=>{treeDrag={x:e.clientX,y:e.clientY,moved:false};treeCanvas.setPointerCapture(e.pointerId);treeAutoRotate=false});
- treeCanvas.addEventListener('pointermove',e=>{if(!treeDrag)return;const dx=e.clientX-treeDrag.x,dy=e.clientY-treeDrag.y;if(Math.abs(dx)+Math.abs(dy)>3)treeDrag.moved=true;treeRoot.rotation.y+=dx*.009;treeCamera.position.y=Math.max(2.6,Math.min(6.2,treeCamera.position.y+dy*.012));treeCamera.lookAt(0,3.2,0);treeDrag.x=e.clientX;treeDrag.y=e.clientY});
- treeCanvas.addEventListener('pointerup',e=>{if(treeDrag&&!treeDrag.moved){const rect=treeCanvas.getBoundingClientRect();treePointer.x=((e.clientX-rect.left)/rect.width)*2-1;treePointer.y=-((e.clientY-rect.top)/rect.height)*2+1;treeRaycaster.setFromCamera(treePointer,treeCamera);const hits=treeRaycaster.intersectObjects(treeWishMeshes,true);if(hits.length&&hits[0].object.userData.wishId){showWish(hits[0].object.userData.wishId);treeAutoRotate=true}else treeAutoRotate=true;}treeDrag=null});
- treeCanvas.addEventListener('pointercancel',()=>{treeDrag=null});treeCanvas.addEventListener('keydown',e=>{if(!treeRoot)return;if(['ArrowLeft','ArrowRight','ArrowUp','ArrowDown'].includes(e.key)){e.preventDefault();treeRoot.rotation.y+=(e.key==='ArrowLeft'?.18:e.key==='ArrowRight'?-.18:0);if(treeCamera){treeCamera.position.y=Math.max(2.6,Math.min(6.2,treeCamera.position.y+(e.key==='ArrowUp'?.25:e.key==='ArrowDown'?-.25:0)));treeCamera.lookAt(0,3.2,0)}if(treeRenderer&&treeScene)treeRenderer.render(treeScene,treeCamera)}else if(e.key==='Enter'){e.preventDefault();$('randomBtn').click()}});
+ // Zoom keeps the tree centered; wheel on desktop and pinch on touch screens.
+ let cameraDist=19.2;const cameraTarget=new THREE.Vector3(0,2.45,0);
+ const setTreeZoom=(d)=>{cameraDist=Math.max(12.5,Math.min(23,d));treeCamera.position.set(0,cameraTarget.y+cameraDist*(2.95/19.2),cameraDist);treeCamera.lookAt(cameraTarget)};
+ treeCanvas.addEventListener('wheel',e=>{e.preventDefault();setTreeZoom(cameraDist+e.deltaY*.012)},{passive:false});
+ const activePointers=new Map();let pinchStart=0,pinchDist=cameraDist;
+ const getPinchDist=()=>{const p=[...activePointers.values()];return p.length<2?0:Math.hypot(p[0].x-p[1].x,p[0].y-p[1].y)};
+ treeCanvas.addEventListener('pointerdown',e=>{
+  activePointers.set(e.pointerId,{x:e.clientX,y:e.clientY});treeCanvas.setPointerCapture(e.pointerId);
+  if(activePointers.size===2){pinchStart=getPinchDist();pinchDist=cameraDist;treeDrag=null;treeAutoRotate=false;return}
+  treeDrag={x:e.clientX,y:e.clientY,moved:false};treeAutoRotate=false;
+ });
+ treeCanvas.addEventListener('pointermove',e=>{
+  if(!activePointers.has(e.pointerId))return;
+  activePointers.set(e.pointerId,{x:e.clientX,y:e.clientY});
+  if(activePointers.size>=2){const now=getPinchDist();if(pinchStart>0)setTreeZoom(pinchDist+(pinchStart-now)*.025);if(treeRenderer&&treeScene)treeRenderer.render(treeScene,treeCamera);return}
+  if(!treeDrag)return;
+  const dx=e.clientX-treeDrag.x,dy=e.clientY-treeDrag.y;if(Math.abs(dx)+Math.abs(dy)>3)treeDrag.moved=true;
+  treeRoot.rotation.y+=dx*.009;treeCamera.position.y=Math.max(2.6,Math.min(6.2,treeCamera.position.y+dy*.012));treeCamera.lookAt(0,3.2,0);treeDrag.x=e.clientX;treeDrag.y=e.clientY;
+ });
+ const finishTreePointer=e=>{
+  const multi=activePointers.size>1;
+  if(!multi&&treeDrag&&!treeDrag.moved){
+   const rect=treeCanvas.getBoundingClientRect();treePointer.x=((e.clientX-rect.left)/rect.width)*2-1;treePointer.y=-((e.clientY-rect.top)/rect.height)*2+1;
+   treeRaycaster.setFromCamera(treePointer,treeCamera);const hits=treeRaycaster.intersectObjects(treeWishMeshes,true);
+   if(hits.length){let obj=hits[0].object,id=null;while(obj&&!id){id=obj.userData.wishId;obj=obj.parent}if(id)showWish(id)}
+  }
+  activePointers.delete(e.pointerId);treeDrag=null;
+  if(activePointers.size===1){const p=[...activePointers.values()][0];treeDrag={x:p.x,y:p.y,moved:true};treeAutoRotate=false}
+  else if(activePointers.size===0){treeAutoRotate=true;pinchStart=0}
+ };
+ treeCanvas.addEventListener('pointerup',finishTreePointer);
+ treeCanvas.addEventListener('pointercancel',finishTreePointer);
+ treeCanvas.addEventListener('keydown',e=>{if(!treeRoot)return;if(['ArrowLeft','ArrowRight','ArrowUp','ArrowDown'].includes(e.key)){e.preventDefault();treeRoot.rotation.y+=(e.key==='ArrowLeft'?.18:e.key==='ArrowRight'?-.18:0);if(treeCamera){treeCamera.position.y=Math.max(2.6,Math.min(6.2,treeCamera.position.y+(e.key==='ArrowUp'?.25:e.key==='ArrowDown'?-.25:0)));treeCamera.lookAt(0,3.2,0)}if(treeRenderer&&treeScene)treeRenderer.render(treeScene,treeCamera)}else if(e.key==='Enter'){e.preventDefault();$('randomBtn').click()}});
  return true;
 }
 function drawTree(){
