@@ -897,7 +897,7 @@ function init3DTree(){
   'lunar-15-1':{sky:['#171b42','#464d82','#e2a56d'],ground:0x687d51,tree:[0x24533d,0x4c8752,0x9cbd72,0xe9c36d,0xffe7a0],accent:0xffd36d,kind:'lanterns'}
  };
  const scenePreset=scenePresets[occasionId]||null;
- const followsClock=activeSeason==='neutral'&&!occasion;
+ const followsClock=!occasion&&(activeSeason==='neutral'||activeSeason==='christmas');
  const skyStops=scenePreset?.sky||(activeSeason==='tet'?['#310e20','#812b31','#d46a42']:activeSeason==='newyear'?['#08172f','#243b70','#536b91']:activeSeason==='neutral'?['#75b9d8','#b8d9d0','#e4d9b5']:['#071b25','#103c39','#24483a']);
  skyGrad.addColorStop(0,skyStops[0]);skyGrad.addColorStop(.42,skyStops[1]);skyGrad.addColorStop(1,skyStops[2]);
  skyCtx.fillStyle=skyGrad;skyCtx.fillRect(0,0,8,256);
