@@ -927,6 +927,9 @@ function init3DTree(){
    skyCtx.clearRect(0,0,8,256);skyCtx.fillStyle=grad;skyCtx.fillRect(0,0,8,256);skyTex.needsUpdate=true;
   }
   sun.visible=isDay;sunGlow.visible=isDay;moon.visible=!isDay;moonGlow.visible=!isDay;moonShade.visible=!isDay;skyStars.visible=!isDay;auroraGroup.visible=!isDay;
+  const villageNight=followsClock&&hour>=18;
+  if(villageWindowMaterial)villageWindowMaterial.emissiveIntensity=villageNight?1.35:.18;
+  villageLanterns.forEach(({light})=>{light.intensity=villageNight?2.8:0.18;});
  };
  refreshDailySky();
  villageRoot=new THREE.Group();treeScene.add(villageRoot);treeRoot=new THREE.Group();treeScene.add(treeRoot);
@@ -1234,6 +1237,7 @@ function init3DTree(){
   villageLanterns.push({light,phase:villageLanterns.length*1.9});
  }
  if(activeSeason!=='neutral')[[-3.15,.65],[3.15,.65],[-4.2,-1.65],[4.2,-1.65]].forEach(p=>makeLantern(p[0],p[1]));
+ refreshDailySky();
  // Curved fence sections and a little snowy walkway leading to the tree.
  const fenceMat=villageMat(0x805334,.9);
  for(let n=0;n<28;n++){
