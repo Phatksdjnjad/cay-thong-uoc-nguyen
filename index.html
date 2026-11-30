@@ -254,7 +254,7 @@ body[data-season="neutral"] .season-label{color:#c8dfc9}
 body[data-season="neutral"] .bottom-text strong{color:#d5e5d1}
 
 
-.theme-select{max-width:150px;border:1px solid var(--line);border-radius:999px;background:#ffffff0b;color:var(--cream);padding:10px 12px;font:600 11px 'DM Sans',sans-serif;cursor:pointer;outline-offset:3px}.theme-select option{background:#18352b;color:#fff}.theme-select[hidden]{display:none}@media(max-width:760px){header{align-items:flex-start;flex-wrap:wrap}.nav{flex-wrap:wrap;justify-content:flex-end}.theme-select{max-width:125px;padding:9px 10px;font-size:10px}}
+.calendar-occasion{max-width:980px;margin:18px auto 0;padding:14px 20px;display:flex;align-items:center;gap:14px;border:1px solid color-mix(in srgb,var(--occasion-color,#e9c783) 42%,transparent);border-radius:18px;background:linear-gradient(110deg,color-mix(in srgb,var(--occasion-color,#e9c783) 13%,transparent),#ffffff08);color:var(--cream)}.calendar-occasion[hidden]{display:none}.calendar-occasion>span:first-child{font-size:30px}.calendar-occasion div{display:grid;gap:3px;min-width:0}.calendar-occasion strong{font-size:14px;color:var(--occasion-color,#e9c783)}.calendar-occasion small{font-size:12px;color:var(--muted)}.occasion-date{margin-left:auto;font-size:11px;color:var(--muted);white-space:nowrap}@media(max-width:600px){.calendar-occasion{padding:12px;gap:10px}.calendar-occasion small{font-size:11px}.occasion-date{font-size:10px}}\n.theme-select{max-width:150px;border:1px solid var(--line);border-radius:999px;background:#ffffff0b;color:var(--cream);padding:10px 12px;font:600 11px 'DM Sans',sans-serif;cursor:pointer;outline-offset:3px}.theme-select option{background:#18352b;color:#fff}.theme-select[hidden]{display:none}@media(max-width:760px){header{align-items:flex-start;flex-wrap:wrap}.nav{flex-wrap:wrap;justify-content:flex-end}.theme-select{max-width:125px;padding:9px 10px;font-size:10px}}
 </style>
 </head>
 <body>
@@ -265,7 +265,7 @@ body[data-season="neutral"] .bottom-text strong{color:#d5e5d1}
 </header>
 <main>
  <section class="intro"><div class="eyebrow">Mùa của yêu thương · 2026</div><h1>Điều ước nhỏ,<br><span>ánh sáng diệu kỳ.</span></h1><p>Mỗi quả châu là một lời nhắn, mỗi ánh đèn là một niềm vui. Hãy để cây thông này lưu giữ những điều ấm áp nhất của mùa Giáng Sinh.</p></section>
- <div class="stats"><div class="stat"><strong id="wishCount">0</strong> lời chúc được gửi</div><div class="stat" id="countdown">✧ Đang đếm ngược đến Giáng Sinh</div><div class="stat"><strong id="heartCount">0</strong> trái tim được trao</div></div>
+ <div class="calendar-occasion" id="calendarOccasion" hidden aria-live="polite"><span id="occasionIcon"></span><div><strong id="occasionName"></strong><small id="occasionMessage"></small></div><span class="occasion-date" id="occasionDate"></span></div>\n <div class="stats"><div class="stat"><strong id="wishCount">0</strong> lời chúc được gửi</div><div class="stat" id="countdown">✧ Đang đếm ngược đến Giáng Sinh</div><div class="stat"><strong id="heartCount">0</strong> trái tim được trao</div></div>
  <div class="star-counter">✦ <strong id="starWishCount">0</strong> lời chúc đang thắp sáng ngôi sao</div>
 <div class="room-bar"><label for="roomSelect">Không gian lời chúc</label><select id="roomSelect"><option value="cong-dong">🌟 Cộng đồng</option><option value="lop-hoc">📚 Lớp học</option><option value="gia-dinh">🏡 Gia đình</option><option value="ban-be">🎁 Bạn bè</option></select><span id="roomHint">Mọi người đều có thể tham gia không gian này.</span></div>
  <section class="stage">
@@ -329,6 +329,87 @@ function newMoonDay(k){
  C1+=0.0010*Math.sin((2*F-Mp)*rad)+0.0005*Math.sin((2*Mp+M)*rad);
  const deltaT=T<-11?0.001+0.000839*T+0.0002261*T*T-0.00000845*T*T*T-0.000000081*T*T*T*T:-0.000278+0.000265*T+0.000262*T*T;
  return Math.floor(jd+C1-deltaT+0.5+7/24);
+}
+function getSunLongitude(jdn){
+ const T=(jdn-2451545)/36525,T2=T*T,rad=Math.PI/180;
+ const M=357.52910+35999.05030*T-0.0001559*T2-0.00000048*T*T2;
+ const L0=280.46645+36000.76983*T+0.0003032*T2;
+ const C=(1.914600-0.004817*T-0.000014*T2)*Math.sin(M*rad)+(0.019993-0.000101*T)*Math.sin(2*M*rad)+0.000290*Math.sin(3*M*rad);
+ return Math.floor(((L0+C)*rad%(2*Math.PI))/(Math.PI/6));
+}
+function getLunarMonth11(y){
+ const off=jdFromDate(31,12,y)-2415021;
+ let k=Math.floor(off/29.530588853),nm=newMoonDay(k);
+ if(getSunLongitude(nm)>=9)nm=newMoonDay(k-1);
+ return nm;
+}
+function getLeapMonthOffset(a11){
+ const k=Math.floor((a11-2415021.076998695)/29.530588853);
+ let last=0,i=1,arc=getSunLongitude(newMoonDay(k+i));
+ do{last=arc;i++;arc=getSunLongitude(newMoonDay(k+i))}while(arc!==last&&i<14);
+ return i-1;
+}
+function getLunarDate(date){
+ const dd=date.getDate(),mm=date.getMonth()+1,yy=date.getFullYear(),dayNumber=jdFromDate(dd,mm,yy);
+ let k=Math.floor((dayNumber-2415021.076998695)/29.530588853),monthStart=newMoonDay(k+1);
+ if(monthStart>dayNumber)monthStart=newMoonDay(k);
+ let a11=getLunarMonth11(yy),b11=a11,lunarYear=yy;
+ if(a11>=monthStart){a11=getLunarMonth11(yy-1);b11=getLunarMonth11(yy)}
+ else b11=getLunarMonth11(yy+1);
+ const lunarDay=dayNumber-monthStart+1, diff=Math.floor((monthStart-a11)/29);
+ let lunarMonth=diff+11,leap=0;
+ if(b11-a11>365){const leapDiff=getLeapMonthOffset(a11);if(diff>=leapDiff){lunarMonth=diff+10;if(diff===leapDiff)leap=1}}
+ if(lunarMonth>12)lunarMonth-=12;
+ if(lunarMonth>=11&&diff<4)lunarYear--;
+ return {day:lunarDay,month:lunarMonth,year:lunarYear,leap};
+}
+function getEasterDate(year){
+ const a=year%19,b=Math.floor(year/100),c=year%100,d=Math.floor(b/4),e=b%4,f=Math.floor((b+8)/25),g=Math.floor((b-f+1)/3),h=(19*a+b-d-g+15)%30,i=Math.floor(c/4),k=c%4,l=(32+2*e+2*i-h-k)%7,m=Math.floor((a+11*h+22*l)/451),month=Math.floor((h+l-7*m+114)/31),day=(h+l-7*m+114)%31+1;
+ return new Date(year,month-1,day);
+}
+function getCalendarOccasion(now=new Date()){
+ const y=now.getFullYear(),m=now.getMonth()+1,d=now.getDate(),key=String(m).padStart(2,'0')+'-'+String(d).padStart(2,'0');
+ const fixed={
+ '01-01':['Tết Dương lịch','🎆','Khởi đầu mới, hy vọng mới.','#e8c978'],
+ '02-03':['Ngày thành lập Đảng Cộng sản Việt Nam','⭐','Ghi nhớ dấu mốc lịch sử của đất nước.','#e5c56e'],
+ '02-14':['Ngày Valentine','💝','Trao gửi sự quan tâm và những lời chúc chân thành.','#e58aa3'],
+ '03-08':['Ngày Quốc tế Phụ nữ','🌷','Tôn vinh và trân trọng những người phụ nữ.','#df91a9'],
+ '03-26':['Ngày thành lập Đoàn TNCS Hồ Chí Minh','🎗️','Tuổi trẻ nhiệt huyết, sáng tạo và cống hiến.','#54a879'],
+ '04-22':['Ngày Trái Đất','🌎','Cùng yêu thương và gìn giữ hành tinh xanh.','#65a77c'],
+ '04-30':['Ngày Giải phóng miền Nam, thống nhất đất nước','🇻🇳','Tự hào về ngày non sông liền một dải.','#e2c36c'],
+ '05-01':['Ngày Quốc tế Lao động','🛠️','Trân trọng những đóng góp của người lao động.','#e2c36c'],
+ '05-07':['Ngày Chiến thắng Điện Biên Phủ','🌟','Nhớ về một dấu mốc hào hùng trong lịch sử.','#d9b96c'],
+ '05-19':['Ngày sinh Chủ tịch Hồ Chí Minh','🌼','Tưởng nhớ và biết ơn vị lãnh tụ kính yêu.','#d9b96c'],
+ '06-01':['Ngày Quốc tế Thiếu nhi','🎈','Chúc các em nhỏ luôn vui tươi và hồn nhiên.','#78b9d7'],
+ '07-27':['Ngày Thương binh - Liệt sĩ','🕯️','Tri ân những người đã hy sinh vì Tổ quốc.','#d8bd83'],
+ '07-30':['Ngày Quốc tế Hữu nghị','🤝','Trân trọng tình bạn và sự sẻ chia.','#76b6c7'],
+ '08-19':['Ngày Cách mạng tháng Tám thành công','🇻🇳','Nhớ về mùa thu lịch sử của dân tộc.','#d9b96c'],
+ '09-02':['Quốc khánh Việt Nam','🇻🇳','Tự hào là người Việt Nam.','#e4c46d'],
+ '10-20':['Ngày Phụ nữ Việt Nam','🌺','Gửi lời yêu thương và trân trọng đến phụ nữ Việt Nam.','#df91a9'],
+ '10-31':['Halloween','🎃','Một ngày hội hóa trang vui nhộn.','#d98a53'],
+ '11-20':['Ngày Nhà giáo Việt Nam','📚','Tri ân thầy cô và những người truyền cảm hứng.','#d8b875'],
+ '11-24':['Ngày Văn hóa Việt Nam','🎭','Tôn vinh bản sắc và những giá trị văn hóa Việt.','#c99d63'],
+ '12-22':['Ngày thành lập Quân đội nhân dân Việt Nam','⭐','Ghi nhớ truyền thống vẻ vang của quân đội.','#d9b96c'],
+ '12-25':['Lễ Giáng Sinh','🎄','Chúc một mùa Giáng Sinh an lành và ấm áp.','#65b98b']
+ };
+ if(fixed[key]){const [name,icon,message,color]=fixed[key];return {id:'fixed-'+key,name,icon,message,color,date:now}}
+ const lunar=getLunarDate(now);
+ const lunarEvents={
+ '1-1':['Tết Nguyên Đán','🧧','Chúc năm mới bình an, may mắn và sum vầy.','#e8bd60'],
+ '15-1':['Tết Nguyên Tiêu – Rằm tháng Giêng','🏮','Gửi nhau những điều an lành đầu năm.','#e8bd60'],
+ '10-3':['Giỗ Tổ Hùng Vương','🛕','Hướng về cội nguồn và nhớ ơn các Vua Hùng.','#e8bd60'],
+ '15-4':['Đại lễ Phật Đản','🪷','Lan tỏa lòng từ bi và sự bình an.','#d9c48c'],
+ '5-5':['Tết Đoan Ngọ','🍊','Mừng Tết Đoan Ngọ với những điều tốt lành.','#80ad70'],
+ '15-7':['Lễ Vu Lan','🪷','Nhắc nhớ lòng hiếu thảo và tình yêu thương gia đình.','#d9b98c'],
+ '15-8':['Tết Trung Thu','🏮','Chúc một mùa trăng đoàn viên và ấm áp.','#e6b967'],
+ '23-12':['Ngày tiễn ông Công ông Táo','🐟','Tiễn năm cũ và đón chờ mùa xuân mới.','#d9a86b']
+ };
+ const lunarItem=lunarEvents[lunar.month+'-'+lunar.day];
+ if(lunarItem){const [name,icon,message,color]=lunarItem;return {id:'lunar-'+lunar.month+'-'+lunar.day,name,icon,message,color,date:now,lunar:true}}
+ const easter=getEasterDate(y);
+ if(+now===+easter)return {id:'easter-'+y,name:'Lễ Phục Sinh',icon:'🐣',message:'Chúc một mùa Phục Sinh an lành và hy vọng. ',color:'#a6b8d6',date:now};
+ if(m===11&&now.getDay()===4&&Math.ceil(d/7)===4)return {id:'thanksgiving-'+y,name:'Lễ Tạ Ơn',icon:'🧡',message:'Dành một chút thời gian để biết ơn những điều tốt đẹp. ',color:'#d9a66b',date:now};
+ return null;
 }
 function getTetSeasonWindow(now=new Date()){
  const today=Date.UTC(now.getFullYear(),now.getMonth(),now.getDate());
@@ -406,7 +487,7 @@ function applyFestivalSeason(){
   const cardBtn=document.getElementById('cardBtn');if(cardBtn)cardBtn.textContent=season.id==='tet'?'🧧 Tạo thiệp chúc Tết':season.id==='newyear'?'🎆 Tạo thiệp năm mới':'🎄 Tạo thiệp Giáng Sinh';
  }
 }
-applyFestivalSeason();
+applyFestivalSeason();\nfunction applyCalendarOccasion(){const event=getCalendarOccasion();const box=document.getElementById('calendarOccasion');if(!box)return;if(!event){box.hidden=true;return}box.hidden=false;box.style.setProperty('--occasion-color',event.color);document.getElementById('occasionIcon').textContent=event.icon;document.getElementById('occasionName').textContent=event.name;document.getElementById('occasionMessage').textContent=event.message;document.getElementById('occasionDate').textContent=event.lunar?'Âm lịch '+getLunarDate(new Date()).day+'/'+getLunarDate(new Date()).month:' '+new Date().toLocaleDateString('vi-VN');}\napplyCalendarOccasion();
 const KEY='wish-tree-premium-v3';
 let currentRoom=new URLSearchParams(location.search).get('room')||'cong-dong';
 const roomNames={'cong-dong':'Cộng đồng','lop-hoc':'Lớp học','gia-dinh':'Gia đình','ban-be':'Bạn bè'};const ornaments=['🎁','🔔','⭐','❤️','❄️','🍬','🧸','🦌','🎀','☃️','🕯️','🍪','🧦','🌟','🍭','🪽','🌲','🧤','🛷','✨','🎄','🎅','🤶','🧑‍🎄','⛄','🌨️','🌠','💫','🪄','🪅','🧵','🪡','🧶','🪆','🎊','🎉','🎈','🪩','🪇','🥁','🎶','🎵','🍫','🍩','🧁','🍰','🍭','🍡','☕','🫖','🥛','🍎','🍊','🍒','🍓','🌰','🥜','🧣','🧥','🥾','🧳','🏠','🏡','🏰','🕊️','🪽','🦋','🐻','🐼','🐧','🦊','🐰','🐱','🐶','🐨','🦉','🦢','🦔','🦌','🐿️','🌹','🌷','🌼','🍀','🌿','🌱','🌳','🌵','🍁','🍂','🌾','🪷','💐','🌻','🪻','🪴','🪺','🪹','🪵','🪨','💎','🔮','🪞','🪟','🕰️','🧸','🎠','🎡','🎢','🚂','🚗','🚀','✈️','⛸️','🎿','🛷','🏂','⚽','🏀','🎾','🏸','🎮','🎲','🧩','📚','✉️','💌','📯','🔑','🗝️','🪙','🪄','🧿','🪬','🪭','🪮','🧧','🏮','🪔','🕯️','🫧','🪶','🪸','🪼','🐚','🌙','☀️','🌈','⚡','🔥','💖','💕','💝','💗','💛','💚','💙','💜','🤍','🩷','🩵','🧡','🤎','🩶','🖤','❣️','💟','💌','🎐','🎏','🎑','🎍','🎋','🎎','🎏','🎀','🎗️','🏵️','🥇','🥈','🥉','👑','💍','💐','🪻','🌟'];
