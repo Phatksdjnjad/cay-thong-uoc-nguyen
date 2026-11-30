@@ -1,0 +1,72 @@
+name: Validate website
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Check HTML IDs and JavaScript syntax
+        run: |
+          python - <<'PY'
+          from html.parser import HTMLParser
+          from pathlib import Path
+          import subprocess
+
+          source = Path("index.html").read_text(encoding="utf-8")
+
+          class AuditParser(HTMLParser):
+              def __init__(self):
+                  super().__init__()
+                  self.ids = []
+                  self.module_depth = 0
+                  self.module_source = []
+
+              def handle_starttag(self, tag, attrs):
+                  attrs = dict(attrs)
+                  if "id" in attrs:
+                      self.ids.append(attrs["id"])
+                  if tag == "script" and attrs.get("type") == "module":
+                      self.module_depth += 1
+
+              def handle_endtag(self, tag):
+                  if tag == "script" and self.module_depth:
+                      self.module_depth -= 1
+
+              def handle_data(self, data):
+                  if self.module_depth:
+                      self.module_source.append(data)
+
+          parser = AuditParser()
+          parser.feed(source)
+          duplicates = sorted({item for item in parser.ids if parser.ids.count(item) > 1})
+          if duplicates:
+              raise SystemExit("Duplicate HTML id values: " + ", ".join(duplicates))
+          if not parser.module_source:
+              raise SystemExit("No inline JavaScript module found")
+
+          result = subprocess.run(
+              ["node", "--check", "--input-type=module"],
+              input="".join(parser.module_source),
+              text=True,
+              capture_output=True,
+          )
+          if result.returncode:
+              print(result.stderr)
+              raise SystemExit(result.returncode)
+
+          print(f"Passed: {len(parser.ids)} HTML ids are unique; module JavaScript syntax is valid.")
+          PY
