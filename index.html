@@ -319,20 +319,7 @@ body,.glass,.stat,.bottom,.brand-icon,.btn,.tree-caption,.intro h1 span{transiti
 #reportModal .form-foot .btn{min-width:112px}
 .backup-actions{display:flex;gap:9px;flex-wrap:wrap;padding:0 18px 12px}.backup-actions .btn{flex:1;min-width:140px}.backup-note{padding:0 18px 10px;color:var(--muted);font-size:11px}
 </style>
-<style>
-@media (min-width: 1200px){
- main{max-width:none;width:100%;padding-left:clamp(24px,3vw,56px);padding-right:clamp(24px,3vw,56px)}
- .stage{display:block;width:100%;max-width:none;margin:0}
- .tree-panel{position:fixed;inset:0;width:100vw;height:100vh;min-height:0;z-index:0;pointer-events:none}
- .tree-panel:before,.tree-panel:after{display:none}
- .tree-scene{width:100vw;max-width:none;height:100vh;transform:none;filter:none;pointer-events:auto}
- .tree-scene:hover{transform:none}
- #treeCanvas{width:100%;height:100%;pointer-events:auto}
- .side{position:fixed;right:clamp(24px,4vw,72px);top:50%;transform:translateY(-50%);width:clamp(310px,22vw,390px);max-height:calc(100vh - 40px);overflow-y:auto;z-index:12;scrollbar-width:thin}
- header{position:relative;z-index:15}
- .intro,.calendar-occasion,.stats,.room-bar,.bottom{position:relative;z-index:2}
-}
-</style>
+
 </head>
 <body>
 <a class="skip-link" href="#mainContent">Bỏ qua đến nội dung chính</a>
@@ -870,7 +857,7 @@ function init3DTree(){
  if(!THREE){$('treeHint')?.replaceChildren(document.createTextNode('Không tải được thư viện 3D'));return false}
  treeScene=new THREE.Scene();
  treeCamera=new THREE.PerspectiveCamera(34,treeCanvas.clientWidth/treeCanvas.clientHeight,.1,100);
- treeCamera.position.set(3.1,5.4,19.2);treeCamera.lookAt(3.1,2.45,0);
+ treeCamera.position.set(0,5.4,19.2);treeCamera.lookAt(0,2.45,0);
  treeRenderer=new THREE.WebGLRenderer({canvas:treeCanvas,alpha:true,antialias:true});
  treeRenderer.setPixelRatio(Math.min(devicePixelRatio,2));
  treeRenderer.setSize(treeCanvas.clientWidth,treeCanvas.clientHeight,false);
@@ -1323,7 +1310,7 @@ function init3DTree(){
  }
  treeRaycaster=new THREE.Raycaster();treePointer=new THREE.Vector2();treeAutoRotate=!reduceMotion;
  // Zoom keeps the tree centered; wheel on desktop and pinch on touch screens.
- let cameraDist=19.2;const cameraTarget=new THREE.Vector3(3.1,2.45,0);
+ let cameraDist=19.2;const cameraTarget=new THREE.Vector3(0,2.45,0);
  const setTreeZoom=(d)=>{cameraDist=Math.max(12.5,Math.min(23,d));treeCamera.position.set(0,cameraTarget.y+cameraDist*(2.95/19.2),cameraDist);treeCamera.lookAt(cameraTarget)};
  treeCanvas.addEventListener('wheel',e=>{e.preventDefault();setTreeZoom(cameraDist+e.deltaY*.012)},{passive:false});
  const activePointers=new Map();let pinchStart=0,pinchDist=cameraDist;
