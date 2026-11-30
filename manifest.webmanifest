@@ -1,0 +1,14 @@
+{
+  "id": "./",
+  "name": "Cây Thông Ước Nguyện",
+  "short_name": "Cây Ước Nguyện",
+  "description": "Gửi lời chúc và nhận thông báo vào những ngày lễ đặc biệt.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#071a19",
+  "theme_color": "#071a19",
+  "icons": [
+    { "src": "./icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any maskable" }
+  ]
+}
