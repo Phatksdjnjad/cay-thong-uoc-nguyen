@@ -412,6 +412,13 @@ function init3DTree(){
  treeRoot=new THREE.Group();treeScene.add(treeRoot);
  const floor=new THREE.Mesh(new THREE.CircleGeometry(3.25,72),new THREE.MeshBasicMaterial({color:0x163c34,transparent:true,opacity:.24,side:THREE.DoubleSide}));
  floor.rotation.x=-Math.PI/2;floor.position.y=-.12;treeRoot.add(floor);
+ // Clearly visible brown trunk beneath the particle canopy.
+ const bark=new THREE.MeshStandardMaterial({color:0x79502f,roughness:1});
+ const trunk=new THREE.Mesh(new THREE.CylinderGeometry(.14,.23,1.12,16),bark);
+ trunk.position.set(0,.53,.12);treeRoot.add(trunk);
+ const rootBase=new THREE.Mesh(new THREE.CylinderGeometry(.23,.29,.2,16),bark);
+ rootBase.position.set(0,.12,.12);treeRoot.add(rootBase);
+
  // Particle-based evergreen: thousands of colored points form layered, feathery branches.
  const particlePositions=[],particleColors=[],particleSizes=[];
  const colorTop=new THREE.Color(0xf28a48),colorGold=new THREE.Color(0xffd45d),colorGreen=new THREE.Color(0x8bdc87),colorBlue=new THREE.Color(0x79c9ed),colorViolet=new THREE.Color(0xb9a4f2);
