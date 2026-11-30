@@ -463,6 +463,7 @@ function getFestivalSeason(now=new Date()){
 }
 function applyFestivalSeason(){
  const season=getFestivalSeason();
+ const occasion=getCalendarOccasion();
  const themeSelect=document.getElementById('themeSelect');
  if(themeSelect){
   const available=getAvailableFestivalThemes();
@@ -478,14 +479,15 @@ function applyFestivalSeason(){
  document.body.dataset.season=season.id;
  document.documentElement.style.setProperty('--season-accent',season.id==='tet'?'#ffd36d':season.id==='newyear'?'#f5d27b':season.id==='neutral'?'#b9d8c2':'#e9c783');
  const meta=document.querySelector('meta[name="theme-color"]');if(meta)meta.content=season.id==='tet'?'#681b20':season.id==='newyear'?'#1b2850':season.id==='neutral'?'#14231f':'#071a19';
- document.title='Cây Thông Ước Nguyện — '+season.label;
- const pageDescription=season.id==='tet'?'Gửi lời chúc Tết, trao nhau may mắn và lưu giữ những điều ước đầu xuân.':season.id==='newyear'?'Gửi lời chúc năm mới, chia sẻ hy vọng và khởi đầu tốt đẹp.':season.id==='christmas'?'Gửi lời chúc Giáng Sinh, treo quả châu và lan tỏa yêu thương.':'Gửi lời chúc mỗi ngày, chia sẻ niềm vui và lưu giữ những điều ý nghĩa.';
+ const baseDescription=season.id==='tet'?'Gửi lời chúc Tết, trao nhau may mắn và lưu giữ những điều ước đầu xuân.':season.id==='newyear'?'Gửi lời chúc năm mới, chia sẻ hy vọng và khởi đầu tốt đẹp.':season.id==='christmas'?'Gửi lời chúc Giáng Sinh, treo quả châu và lan tỏa yêu thương.':'Gửi lời chúc mỗi ngày, chia sẻ niềm vui và lưu giữ những điều ý nghĩa.';
+ const pageDescription=occasion?occasion.message+' Cùng gửi lời chúc và lan tỏa yêu thương trên Cây Thông Ước Nguyện.':baseDescription;
+ document.title='Cây Thông Ước Nguyện — '+(occasion?occasion.name:season.label);
  const desc=document.querySelector('meta[name="description"]'),ogTitle=document.querySelector('meta[property="og:title"]'),ogDesc=document.querySelector('meta[property="og:description"]');
  if(desc)desc.content=pageDescription;if(ogTitle)ogTitle.content=document.title;if(ogDesc)ogDesc.content=pageDescription;
  const sub=document.querySelector('.brand-sub');if(sub){sub.textContent=season.icon+' '+season.label;sub.insertAdjacentHTML('afterend','<div class="season-label">'+season.icon+' '+season.label+'</div>')}
- const caption=document.querySelector('.tree-caption');if(caption)caption.textContent=season.caption;
- const heading=document.querySelector('.side .glass h2');if(heading)heading.textContent=season.title;
- const intro=document.querySelector('.side .glass p');if(intro)intro.textContent=season.message;
+ const caption=document.querySelector('.tree-caption');if(caption)caption.textContent=occasion?(occasion.icon+' '+occasion.name):season.caption;
+ const heading=document.querySelector('.side .glass h2');if(heading)heading.textContent=occasion?occasion.name:season.title;
+ const intro=document.querySelector('.side .glass p');if(intro)intro.textContent=occasion?occasion.message:season.message;
  const eyebrow=document.querySelector('.intro .eyebrow'),title=document.querySelector('.intro h1'),description=document.querySelector('.intro p');
  if(season.id==='neutral'){
   if(eyebrow)eyebrow.textContent='Một góc nhỏ cho những điều tốt đẹp';
