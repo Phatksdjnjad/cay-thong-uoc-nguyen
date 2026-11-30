@@ -473,6 +473,44 @@ function init3DTree(){
  const railMat=new THREE.MeshStandardMaterial({color:0x9a642d,metalness:.55,roughness:.38});
  for(const rr of [2.55,2.78]){const rail=new THREE.Mesh(new THREE.TorusGeometry(rr,.035,8,120),railMat);rail.rotation.x=Math.PI/2;rail.position.y=.02;treeRoot.add(rail)}
  for(let n=0;n<42;n++){const a=n*Math.PI*2/42,sl=new THREE.Mesh(new THREE.BoxGeometry(.28,.045,.11),new THREE.MeshStandardMaterial({color:0x68452d,roughness:.8}));sl.position.set(Math.cos(a)*2.665,.015,Math.sin(a)*2.665);sl.rotation.y=-a;treeRoot.add(sl)}
+ // A tiny Christmas express train running around the circular track.
+ const train=new THREE.Group();train.position.set(0,.12,2.665);train.rotation.y=Math.PI/2;treeRoot.add(train);
+ const tm=c=>new THREE.MeshStandardMaterial({color:c,roughness:.55,metalness:.18});
+ const trainRed=tm(0xb92732),trainGreen=tm(0x176344),trainGold=tm(0xf2c45b),trainDark=tm(0x292a2a),trainGlass=tm(0x9bd8e8);
+ function trainBox(parent,x,y,z,w,h,d,mat){const o=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),mat);o.position.set(x,y,z);parent.add(o);return o}
+ function trainWheel(parent,x,z){const o=new THREE.Mesh(new THREE.CylinderGeometry(.085,.085,.055,16),trainDark);o.rotation.z=Math.PI/2;o.position.set(x,.09,z);parent.add(o);const hub=new THREE.Mesh(new THREE.CylinderGeometry(.033,.033,.06,12),trainGold);hub.rotation.z=Math.PI/2;hub.position.copy(o.position);parent.add(hub)}
+ // Locomotive.
+ const engine=new THREE.Group();train.add(engine);
+ trainBox(engine,0,.24,0,.58,.25,.32,trainRed);
+ trainBox(engine,.06,.43,0,.32,.22,.28,trainGreen);
+ trainBox(engine,.12,.46,.15,.19,.15,.025,trainGlass);
+ const boiler=new THREE.Mesh(new THREE.CylinderGeometry(.12,.12,.34,18),trainRed);boiler.rotation.z=Math.PI/2;boiler.position.set(.28,.42,0);engine.add(boiler);
+ const chimney=new THREE.Mesh(new THREE.CylinderGeometry(.055,.075,.19,12),trainDark);chimney.position.set(.38,.59,0);engine.add(chimney);
+ const chimneyTop=new THREE.Mesh(new THREE.CylinderGeometry(.09,.07,.045,12),trainGold);chimneyTop.position.set(.38,.69,0);engine.add(chimneyTop);
+ const frontLamp=new THREE.Mesh(new THREE.SphereGeometry(.07,12,10),new THREE.MeshStandardMaterial({color:0xffe6a0,emissive:0xffc34d,emissiveIntensity:1.1}));frontLamp.position.set(.34,.35,.19);engine.add(frontLamp);
+ for(const x of [-.19,.22])for(const z of [-.19,.19])trainWheel(engine,x,z);
+ // Two colorful little wagons carrying presents.
+ for(let n=0;n<2;n++){
+  const wagon=new THREE.Group();wagon.position.x=-.72-n*.68;train.add(wagon);
+  trainBox(wagon,0,.23,0,.48,.13,.34,n?trainGreen:trainRed);
+  trainBox(wagon,0,.37,0,.39,.18,.27,trainGold);
+  trainBox(wagon,-.03,.49,0,.17,.08,.17,trainRed);
+  for(const x of [-.15,.15])for(const z of [-.19,.19])trainWheel(wagon,x,z);
+ }
+ // Tiny snowman and warm lanterns decorate the open spaces around the track.
+ const snowMat=tm(0xfff7e9),scarfMat=tm(0xb52b35),coalMat=tm(0x282b30);
+ const snowman=new THREE.Group();snowman.position.set(-1.78,.08,1.78);treeRoot.add(snowman);
+ const snowball=(y,r)=>{const o=new THREE.Mesh(new THREE.SphereGeometry(r,16,12),snowMat);o.position.y=y;snowman.add(o)};
+ snowball(.19,.19);snowball(.46,.14);snowball(.68,.105);
+ const scarf=new THREE.Mesh(new THREE.TorusGeometry(.12,.035,8,20),scarfMat);scarf.position.y=.54;snowman.add(scarf);
+ const nose=new THREE.Mesh(new THREE.ConeGeometry(.045,.17,10),tm(0xe78b38));nose.rotation.x=Math.PI/2;nose.position.set(0,.68,.11);snowman.add(nose);
+ for(const x of [-.04,.04]){const eye=new THREE.Mesh(new THREE.SphereGeometry(.014,8,6),coalMat);eye.position.set(x,.72,.09);snowman.add(eye)}
+ const hatSnow=new THREE.Mesh(new THREE.CylinderGeometry(.09,.12,.12,12),trainDark);hatSnow.position.y=.88;snowman.add(hatSnow);
+ for(const x of [-2.15,2.15]){
+  const pole=new THREE.Mesh(new THREE.CylinderGeometry(.025,.035,.48,10),trainGold);pole.position.set(x,.25,1.55);treeRoot.add(pole);
+  const lamp=new THREE.Mesh(new THREE.SphereGeometry(.09,12,10),new THREE.MeshStandardMaterial({color:0xffe7a6,emissive:0xffc85a,emissiveIntensity:1.5}));lamp.position.set(x,.52,1.55);treeRoot.add(lamp);
+ }
+
  // Small wrapped gifts beside the trunk.
  const giftColors=[0xb52e37,0x236b50,0xd8a63f];
  for(let n=0;n<3;n++){const a=n*Math.PI*2/3+.3,r=.62,box=new THREE.Mesh(new THREE.BoxGeometry(.38,.34,.34),new THREE.MeshStandardMaterial({color:giftColors[n],roughness:.65}));box.position.set(Math.cos(a)*r,.22,Math.sin(a)*r);box.rotation.y=a;treeRoot.add(box);const ribbon=new THREE.Mesh(new THREE.BoxGeometry(.07,.36,.36),new THREE.MeshStandardMaterial({color:0xf4d58a,metalness:.2}));ribbon.position.copy(box.position);ribbon.rotation.y=a;treeRoot.add(ribbon)}
