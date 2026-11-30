@@ -267,6 +267,10 @@ body[data-has-occasion="true"] .stat strong,body[data-has-occasion="true"] .side
 body[data-has-occasion="true"] .brand-sub{color:var(--occasion-accent)}
 body[data-has-occasion="true"] .glass{border-color:color-mix(in srgb,var(--occasion-accent) 28%,transparent)}
 body[data-has-occasion="true"] .btn.primary{background:linear-gradient(135deg,color-mix(in srgb,var(--occasion-accent) 72%,#fff),var(--occasion-accent));}
+
+/* Christmas bell audio: visible only during the Christmas season. */
+.christmas-audio-toggle{position:fixed;right:18px;bottom:18px;z-index:1000;border:1px solid rgba(255,255,255,.2);border-radius:999px;padding:11px 16px;background:rgba(12,38,29,.92);color:#f7e8bd;font:600 13px inherit;box-shadow:0 8px 28px #0005;backdrop-filter:blur(12px);cursor:pointer}
+.christmas-audio-toggle[hidden]{display:none}
 </style>
 </head>
 <body>
@@ -1635,6 +1639,25 @@ let snowCanvas=$('snow'),snowCtx=snowCanvas.getContext('2d');function resizeSnow
 treeCanvas=$('treeCanvas');treeCanvas.style.touchAction='none';try{init3DTree()}catch(error){console.warn('Không khởi tạo được cây 3D:',error);treeRenderer=null;treeScene=null;treeRoot=null;document.querySelector('.tree-hint').textContent='Thiết bị chưa hỗ trợ hiển thị 3D. Hãy thử trình duyệt khác.';}drawTree();addEventListener('resize',resize3DTree);
 resizeSnow();if(snowOn)snowFrame();if(document.body.dataset.season!=='christmas'){$('snow').hidden=true;$('snowBtn').hidden=true;}else{$('snow').hidden=false;$('snowBtn').hidden=false;}renderPicker();stats();updateCountdown();setInterval(updateCountdown,60000);animateTree();connectCloud();
 let sharedWish='';try{sharedWish=decodeURIComponent(location.hash.replace(/^#wish=/,''))}catch{}if(location.hash.startsWith('#wish=')&&sharedWish)showWish(sharedWish,false);
+})();
+</script>
+
+<audio id="christmasBellAudio" src="assets/tieng-chuong-noel.mp3" loop preload="none"></audio>
+<button class="christmas-audio-toggle" id="christmasAudioToggle" type="button" hidden>🔔 Bật nhạc Noel</button>
+<script>
+(()=>{
+ const audio=document.getElementById('christmasBellAudio');
+ const toggle=document.getElementById('christmasAudioToggle');
+ if(!audio||!toggle)return;
+ const isChristmas=document.body.dataset.season==='christmas';
+ toggle.hidden=!isChristmas;
+ if(!isChristmas){audio.pause();return;}
+ toggle.addEventListener('click',async()=>{
+  if(audio.paused){
+   try{await audio.play();toggle.textContent='🔕 Tắt nhạc Noel';}
+   catch(error){toggle.textContent='⚠️ Không phát được nhạc';}
+  }else{audio.pause();toggle.textContent='🔔 Bật nhạc Noel';}
+ });
 })();
 </script>
 </body></html>
