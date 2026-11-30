@@ -664,8 +664,9 @@ function init3DTree(){
 
  // Particle-based evergreen: thousands of colored points form layered, feathery branches.
  const particlePositions=[],particleColors=[],particleSizes=[];
- const colorTop=new THREE.Color(0xf07a42),colorGold=new THREE.Color(0xffc83d),colorGreen=new THREE.Color(0x36b85c),colorBlue=new THREE.Color(0x38a9d6),colorViolet=new THREE.Color(0x9b68d5);
- const palette=[colorTop,colorGold,colorGreen,colorBlue,colorViolet];
+ // Tán cây có bảng màu riêng cho từng mùa.
+ const treePalettes={christmas:[0xf07a42,0xffc83d,0x36b85c,0x38a9d6,0x9b68d5],newyear:[0x174477,0x267d9b,0x4bb8b0,0xe5b94f,0xffe7a0],tet:[0x174b32,0x287448,0x9c3038,0xe2a83d,0xffdf83],neutral:[0x244f35,0x347447,0x4e9254,0x78a65d,0xa6bd76]};
+ const palette=(treePalettes[activeSeason]||treePalettes.christmas).map(c=>new THREE.Color(c));
  for(let i=0;i<42000;i++){
   // Broad, overlapping boughs: particles fill each branch instead of forming thin spokes.
   const layer=Math.floor(Math.random()*9),level=layer/8;
@@ -696,22 +697,38 @@ function init3DTree(){
  const particleMat=new THREE.PointsMaterial({size:.064,vertexColors:true,transparent:true,opacity:.96,depthWrite:false,sizeAttenuation:true});
  const cloud=new THREE.Points(particleGeo,particleMat);treeRoot.add(cloud);
  treeRoot.userData.cloud=cloud;
- // Fine sparkling lights sprinkled over the foliage.
- const lights=[];for(let i=0;i<210;i++){
+ // Ánh sáng và trang trí trên tán cây cũng đổi theo mùa.
+ const lightPalettes={christmas:[0xffe2a0,0xc9f4e5,0xffc7b5,0xffffff],newyear:[0xffe7a0,0x9deaff,0xffffff,0x65d5c8],tet:[0xffdf83,0xff5b45,0xffc84d,0xfff0c2],neutral:[0xfff2c2,0xd9efb5,0xffe6d2,0xc8dfb2]};
+ const lightColors=lightPalettes[activeSeason]||lightPalettes.christmas;
+ const lights=[];for(let i=0;i<(activeSeason==='neutral'?95:210);i++){
   const t=Math.random(),a=i*2.399,r=2.28*(1-t*.94)*(.72+Math.random()*.28),y=.72+t*3.82;
-  const m=new THREE.Mesh(new THREE.SphereGeometry(.026+Math.random()*.022,7,6),new THREE.MeshBasicMaterial({color:[0xffe2a0,0xc9f4e5,0xffc7b5,0xffffff][i%4]}));
+  const m=new THREE.Mesh(new THREE.SphereGeometry(.026+Math.random()*.022,7,6),new THREE.MeshBasicMaterial({color:lightColors[i%lightColors.length]}));
   m.position.set(Math.cos(a)*r,y,Math.sin(a)*r);treeRoot.add(m);lights.push(m);
  }
  treeRoot.userData.lights=lights;
- // Warm glowing spiral ribbon following the tree's taper.
- const pts=[];for(let i=0;i<=360;i++){const t=i/360,y=.78+t*3.62,r=2.04*(1-t*.94),a=t*Math.PI*11;pts.push(new THREE.Vector3(Math.cos(a)*r,y,Math.sin(a)*r))}
- const garland=new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts),360,.014,6,false),new THREE.MeshStandardMaterial({color:0xffd77d,emissive:0xffb53d,emissiveIntensity:1.15,metalness:.35,roughness:.28}));
- treeRoot.add(garland);
- // Five-point golden star topper.
- const starShape=new THREE.Shape();for(let k=0;k<10;k++){const a=Math.PI/2+k*Math.PI/5,r=k%2===0?.42:.18,x=Math.cos(a)*r,y=Math.sin(a)*r;if(k===0)starShape.moveTo(x,y);else starShape.lineTo(x,y)}starShape.closePath();
- const star=new THREE.Mesh(new THREE.ExtrudeGeometry(starShape,{depth:.09,bevelEnabled:true,bevelSegments:3,steps:1,bevelSize:.025,bevelThickness:.025}),new THREE.MeshStandardMaterial({color:0xffd45c,emissive:0xffa900,emissiveIntensity:1.8,metalness:.35,roughness:.25}));
- star.position.set(0,4.62,.02);star.rotation.z=.12;treeRoot.add(star);
- const starLight=new THREE.PointLight(0xffd77a,12,6);starLight.position.set(0,4.65,0);treeRoot.add(starLight);
+ // Dây trang trí chỉ xuất hiện trong các mùa lễ hội.
+ if(activeSeason!=='neutral'){
+  const pts=[];for(let i=0;i<=360;i++){const t=i/360,y=.78+t*3.62,r=2.04*(1-t*.94),a=t*Math.PI*11;pts.push(new THREE.Vector3(Math.cos(a)*r,y,Math.sin(a)*r))}
+  const garlandColor=activeSeason==='tet'?0xe6a83e:activeSeason==='newyear'?0x75d7d0:0xffd77d;
+  const garland=new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts),360,.014,6,false),new THREE.MeshStandardMaterial({color:garlandColor,emissive:garlandColor,emissiveIntensity:.65,metalness:.35,roughness:.28}));treeRoot.add(garland);
+ }
+ // Đỉnh cây thay đổi theo mùa: hoa mai ngày Tết, chồi lá ngày thường, sao mùa lễ hội.
+ if(activeSeason==='tet'){
+  const flower=new THREE.Group();flower.position.set(0,4.67,.02);treeRoot.add(flower);
+  const petalMat=new THREE.MeshStandardMaterial({color:0xffd45c,emissive:0x9d5c12,emissiveIntensity:.35,roughness:.45});
+  for(let k=0;k<5;k++){const a=k*Math.PI*2/5,p=new THREE.Mesh(new THREE.SphereGeometry(.16,12,9),petalMat);p.scale.set(.72,1.25,.42);p.position.set(Math.cos(a)*.15,Math.sin(a)*.15,0);p.rotation.z=-a;flower.add(p)}
+  const center=new THREE.Mesh(new THREE.SphereGeometry(.09,12,9),new THREE.MeshStandardMaterial({color:0xb82c32,emissive:0x641016,emissiveIntensity:.4}));flower.add(center);
+  const flowerLight=new THREE.PointLight(0xffc85c,7,4);flowerLight.position.y=4.7;treeRoot.add(flowerLight);
+ }else if(activeSeason==='neutral'){
+  const sprout=new THREE.Group();sprout.position.set(0,4.62,.02);treeRoot.add(sprout);
+  const leafMat=new THREE.MeshStandardMaterial({color:0x83ad61,roughness:.8});
+  for(let k=-1;k<=1;k++){const leaf=new THREE.Mesh(new THREE.SphereGeometry(.13,10,8),leafMat);leaf.scale.set(.55,1.5,.45);leaf.position.set(k*.12,Math.abs(k)*.04,0);leaf.rotation.z=-k*.55;sprout.add(leaf)}
+ }else{
+  const starShape=new THREE.Shape();for(let k=0;k<10;k++){const a=Math.PI/2+k*Math.PI/5,r=k%2===0?.42:.18,x=Math.cos(a)*r,y=Math.sin(a)*r;if(k===0)starShape.moveTo(x,y);else starShape.lineTo(x,y)}starShape.closePath();
+  const star=new THREE.Mesh(new THREE.ExtrudeGeometry(starShape,{depth:.09,bevelEnabled:true,bevelSegments:3,steps:1,bevelSize:.025,bevelThickness:.025}),new THREE.MeshStandardMaterial({color:0xffd45c,emissive:0xffa900,emissiveIntensity:1.8,metalness:.35,roughness:.25}));
+  star.position.set(0,4.62,.02);star.rotation.z=.12;treeRoot.add(star);
+  const starLight=new THREE.PointLight(0xffd77a,12,6);starLight.position.set(0,4.65,0);treeRoot.add(starLight);
+ }
  // Circular toy-train rails and sleepers at the foot of the tree.
  const railMat=new THREE.MeshStandardMaterial({color:0x9a642d,metalness:.55,roughness:.38});
  for(const rr of [2.55,2.78]){const rail=new THREE.Mesh(new THREE.TorusGeometry(rr,.035,8,120),railMat);rail.rotation.x=Math.PI/2;rail.position.y=.02;villageRoot.add(rail)}
