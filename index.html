@@ -799,6 +799,43 @@ function init3DTree(){
  villageRoot=new THREE.Group();treeScene.add(villageRoot);treeRoot=new THREE.Group();treeScene.add(treeRoot);
  const floor=new THREE.Mesh(new THREE.CircleGeometry(11.5,128),new THREE.MeshStandardMaterial({color:scenePreset?.ground??(activeSeason==='tet'?0x78904c:activeSeason==='newyear'?0x344a3b:activeSeason==='neutral'?0x66834b:0xf4f5ed),roughness:.95,metalness:0,side:THREE.DoubleSide}));
  floor.rotation.x=-Math.PI/2;floor.position.y=-.12;villageRoot.add(floor);
+ // Những đạo cụ lớn trong làng được thay theo ngày lễ, không chỉ đổi màu cây.
+ if(scenePreset){
+  const mat=(color,emissive=0x000000)=>new THREE.MeshStandardMaterial({color,emissive,emissiveIntensity:.22,roughness:.55});
+  const addBall=(x,y,z,r,color)=>{const o=new THREE.Mesh(new THREE.SphereGeometry(r,18,14),mat(color));o.position.set(x,y,z);villageRoot.add(o);return o};
+  const addLantern=(x,z,color=0xd52f35)=>{
+   const g=new THREE.Group(),body=new THREE.Mesh(new THREE.SphereGeometry(.28,18,14),mat(color,0x552000));body.scale.y=1.28;g.add(body);
+   const cap=new THREE.Mesh(new THREE.CylinderGeometry(.22,.22,.08,16),mat(0xf4cf73));cap.position.y=.38;g.add(cap);
+   const base=new THREE.Mesh(new THREE.CylinderGeometry(.22,.22,.07,16),mat(0xf4cf73));base.position.y=-.38;g.add(base);
+   const stem=new THREE.Mesh(new THREE.CylinderGeometry(.018,.018,.32,8),mat(0xf4cf73));stem.position.y=.58;g.add(stem);
+   g.position.set(x,1.05,z);villageRoot.add(g);
+   const glow=new THREE.PointLight(0xffb65b,2.2,3);glow.position.set(x,1.1,z);villageRoot.add(glow);
+  };
+  if(scenePreset.kind==='lanterns'||scenePreset.kind==='tet'){
+   addLantern(-4.1,-1.1);addLantern(4.1,-1.1,0xe3a83e);addLantern(-3.5,2.1,0xd52f35);addLantern(3.5,2.1,0xd52f35);
+  }else if(scenePreset.kind==='blossoms'){
+   for(const side of [-1,1]){
+    const branch=new THREE.Mesh(new THREE.CylinderGeometry(.045,.075,2.1,10),mat(0x765039));branch.position.set(side*3.8,1.15,-.8);branch.rotation.z=side*.48;villageRoot.add(branch);
+    for(let k=0;k<9;k++){const x=side*(3.05+(k%3)*.38),y=1.5+Math.floor(k/3)*.35,z=-.85+(k%2)*.16;for(let p=0;p<5;p++){const a=p*Math.PI*2/5,petal=addBall(x+Math.cos(a)*.11,y+Math.sin(a)*.11,z,.09,k%2?0xf0b4c2:0xffd46e);petal.scale.set(1,.72,.55)}}
+   }
+  }else if(scenePreset.kind==='earth'){
+   const globe=addBall(0,1.05,-4.3,.78,0x287fb0);
+   const land=addBall(-.28,1.25,-3.65,.34,0x66a85f);land.scale.set(1.1,.65,.45);
+   const ring=new THREE.Mesh(new THREE.TorusGeometry(1.02,.025,8,64),mat(0xc4d9a0));ring.position.set(0,1.05,-4.3);ring.rotation.x=.55;villageRoot.add(ring);
+  }else if(scenePreset.kind==='hearts'){
+   const heartShape=new THREE.Shape();heartShape.moveTo(0,-.18);heartShape.bezierCurveTo(-.8,.35,-.55,.95,0,.58);heartShape.bezierCurveTo(.55,.95,.8,.35,0,-.18);
+   const heartGeo=new THREE.ExtrudeGeometry(heartShape,{depth:.12,bevelEnabled:true,bevelSegments:3,steps:1,bevelSize:.05,bevelThickness:.05});
+   [-1,1].forEach((side,i)=>{const h=new THREE.Mesh(heartGeo,mat(i?0xffc1ce:0xe76d91,0x5b142f));h.position.set(side*3.7,1.15,-1);h.scale.setScalar(.8);villageRoot.add(h)});
+  }else if(scenePreset.kind==='pumpkins'){
+   [-1,1].forEach((side,i)=>{const p=addBall(side*3.7,.48,-1,.48,i?0xe9782e:0xf39a36);p.scale.set(1.2,.78,1);const stem=new THREE.Mesh(new THREE.CylinderGeometry(.045,.07,.22,8),mat(0x456239));stem.position.set(side*3.7,.92,-1);villageRoot.add(stem)});
+  }else if(scenePreset.kind==='books'){
+   for(let i=0;i<4;i++){const book=new THREE.Mesh(new THREE.BoxGeometry(.8,.16,.55),mat([0x8f493d,0x315f72,0xb18a4c,0x547a55][i]));book.position.set(i%2?3.6:-3.6,.16+i*.16,-1.2);book.rotation.y=(i%2?-.12:.12);villageRoot.add(book)}
+  }else if(scenePreset.kind==='balloons'){
+   [-1,1].forEach((side,i)=>{for(let k=0;k<3;k++){const x=side*(3.4+k*.35),y=1.5+(k%2)*.55,z=-1;const b=addBall(x,y,z,.24,[0xe76d91,0x66b9d8,0xf1c65c][(k+i)%3]);b.scale.y=1.25;const string=new THREE.Mesh(new THREE.CylinderGeometry(.008,.008,.8,5),mat(0xf5e6cf));string.position.set(x,y-.58,z);villageRoot.add(string)}});
+  }else if(scenePreset.kind==='fireworks'){
+   for(let k=0;k<3;k++){const ring=new THREE.Mesh(new THREE.TorusGeometry(.42+k*.12,.025,8,48),mat([0xffd36d,0x79d8e8,0xef91b5][k]));ring.position.set((k-1)*2.6,2.1+(k%2)*.7,-2.2);ring.rotation.x=.35;villageRoot.add(ring)}
+  }
+ }
  // Clearly visible brown trunk beneath the particle canopy.
  const bark=new THREE.MeshStandardMaterial({color:0x79502f,roughness:1});
  const trunk=new THREE.Mesh(new THREE.CylinderGeometry(.14,.23,1.12,16),bark);
