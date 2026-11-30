@@ -268,9 +268,48 @@ body[data-has-occasion="true"] .brand-sub{color:var(--occasion-accent)}
 body[data-has-occasion="true"] .glass{border-color:color-mix(in srgb,var(--occasion-accent) 28%,transparent)}
 body[data-has-occasion="true"] .btn.primary{background:linear-gradient(135deg,color-mix(in srgb,var(--occasion-accent) 72%,#fff),var(--occasion-accent));}
 
-/* Christmas bell audio: visible only during the Christmas season. */
-.christmas-audio-toggle{position:fixed;right:18px;bottom:18px;z-index:1000;border:1px solid rgba(255,255,255,.2);border-radius:999px;padding:11px 16px;background:rgba(12,38,29,.92);color:#f7e8bd;font:600 13px inherit;box-shadow:0 8px 28px #0005;backdrop-filter:blur(12px);cursor:pointer}
-.christmas-audio-toggle[hidden]{display:none}
+
+/* Smooth seasonal transitions; gracefully ignored by browsers without View Transitions. */
+html{view-transition-name:root}
+::view-transition-old(root){animation:seasonFadeOut .22s ease both}
+::view-transition-new(root){animation:seasonFadeIn .38s ease both}
+@keyframes seasonFadeOut{to{opacity:.25;filter:brightness(.82)}}
+@keyframes seasonFadeIn{from{opacity:.65;filter:brightness(1.16)}to{opacity:1;filter:none}}
+body,.glass,.stat,.bottom,.brand-icon,.btn,.tree-caption,.intro h1 span{transition:background-color .35s ease,border-color .35s ease,color .35s ease,box-shadow .35s ease}
+@media(max-width:760px){
+ header{gap:10px;align-items:center}
+ .brand{min-width:0;flex:1}
+ .brand-name{font-size:clamp(15px,4vw,19px)}
+ .brand-sub{letter-spacing:.1em}
+ .nav{gap:6px}
+ .nav .theme-select{max-width:112px;min-width:0}
+ .nav .primary{white-space:nowrap}
+ .stage{width:100%}
+ .side{min-width:0}
+ .bottom-actions .btn{flex:1}
+}
+@media(max-width:560px){
+ header{padding:12px 12px;flex-wrap:wrap}
+ .brand{flex:1 1 55%}
+ .nav{flex:1 1 100%;justify-content:space-between;gap:6px}
+ .nav .theme-select{max-width:none;flex:1;min-width:0}
+ .nav .primary{flex:1}
+ .intro h1{font-size:clamp(34px,10vw,43px)}
+ .tree-panel{min-height:clamp(330px,98vw,405px);overflow:hidden}
+ .tree-scene{max-width:520px}
+ .tree-hint{max-width:90%;white-space:normal;text-align:center}
+ .stats{padding:0 3px}
+ .stat{white-space:nowrap}
+ .calendar-occasion{align-items:flex-start}
+ .occasion-date{margin-left:auto}
+ .dialog{max-height:calc(100dvh - 24px);border-radius:20px}
+ .form{padding:17px}
+ .wish-view{padding:18px 14px}
+ .view-actions .btn{flex:1}
+}
+@media(prefers-reduced-motion:reduce){
+ ::view-transition-old(root),::view-transition-new(root){animation:none}
+}
 </style>
 </head>
 <body>
@@ -466,11 +505,20 @@ function applyFestivalSeason(){
   themeSelect.hidden=available.length<2;
   [...themeSelect.options].forEach(option=>{option.hidden=!available.includes(option.value);option.disabled=!available.includes(option.value)});
   themeSelect.value=new URLSearchParams(location.search).get('theme')||'auto';
-  themeSelect.addEventListener('change',()=>{
+  themeSelect.onchange=()=>{
    const url=new URL(location.href);
    if(themeSelect.value==='auto')url.searchParams.delete('theme');else url.searchParams.set('theme',themeSelect.value);
-   location.href=url.toString();
-  });
+   history.replaceState({},'',url.toString());
+   const refreshTheme=()=>{
+    applyFestivalSeason();
+    applyCalendarOccasion();
+    const christmas=document.body.dataset.season==='christmas';
+    $('snow').hidden=!christmas;$('snowBtn').hidden=!christmas;
+    if(christmas&&!reduceMotion&&!snowOn){snowOn=true;$('snowBtn').textContent='❄';snowFrame()}
+    if(!christmas&&snowOn){snowOn=false;cancelAnimationFrame(snowRaf);snowCtx.clearRect(0,0,innerWidth,innerHeight);$('snowBtn').textContent='☼'}
+   };
+   if(document.startViewTransition)document.startViewTransition(refreshTheme);else refreshTheme();
+  };
  }
  document.body.dataset.season=season.id;
  document.documentElement.style.setProperty('--season-accent',season.id==='tet'?'#ffd36d':season.id==='newyear'?'#f5d27b':season.id==='neutral'?'#b9d8c2':'#e9c783');
@@ -1642,22 +1690,4 @@ let sharedWish='';try{sharedWish=decodeURIComponent(location.hash.replace(/^#wis
 })();
 </script>
 
-<audio id="christmasBellAudio" src="assets/tieng-chuong-noel.mp3" loop preload="none"></audio>
-<button class="christmas-audio-toggle" id="christmasAudioToggle" type="button" hidden>🔔 Bật nhạc Noel</button>
-<script>
-(()=>{
- const audio=document.getElementById('christmasBellAudio');
- const toggle=document.getElementById('christmasAudioToggle');
- if(!audio||!toggle)return;
- const isChristmas=document.body.dataset.season==='christmas';
- toggle.hidden=!isChristmas;
- if(!isChristmas){audio.pause();return;}
- toggle.addEventListener('click',async()=>{
-  if(audio.paused){
-   try{await audio.play();toggle.textContent='🔕 Tắt nhạc Noel';}
-   catch(error){toggle.textContent='⚠️ Không phát được nhạc';}
-  }else{audio.pause();toggle.textContent='🔔 Bật nhạc Noel';}
- });
-})();
-</script>
 </body></html>
