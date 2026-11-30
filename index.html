@@ -431,7 +431,7 @@ function init3DTree(){
    const end=start.clone().add(dir.clone().multiplyScalar(len));
    const mid=start.clone().add(end).multiplyScalar(.5);
    const branch=new THREE.Mesh(new THREE.ConeGeometry(.115,len,7,1),branchMats[(n+layer)%branchMats.length]);
-   branch.position.copy(mid);branch.quaternion.setFromUnitVectors(axis,dir);branch.rotateX(Math.PI);
+   branch.position.copy(mid);branch.quaternion.setFromUnitVectors(axis,dir);
    treeRoot.add(branch);
    // Small overlapping leaf clusters soften the outline and hide the geometric core.
    for(let q=1;q<=5;q++){
