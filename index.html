@@ -476,54 +476,50 @@ function init3DTree(){
  // Small wrapped gifts beside the trunk.
  const giftColors=[0xb52e37,0x236b50,0xd8a63f];
  for(let n=0;n<3;n++){const a=n*Math.PI*2/3+.3,r=.62,box=new THREE.Mesh(new THREE.BoxGeometry(.38,.34,.34),new THREE.MeshStandardMaterial({color:giftColors[n],roughness:.65}));box.position.set(Math.cos(a)*r,.22,Math.sin(a)*r);box.rotation.y=a;treeRoot.add(box);const ribbon=new THREE.Mesh(new THREE.BoxGeometry(.07,.36,.36),new THREE.MeshStandardMaterial({color:0xf4d58a,metalness:.2}));ribbon.position.copy(box.position);ribbon.rotation.y=a;treeRoot.add(ribbon)}
- // A more recognizable, detailed Santa Claus with a fluffy beard, classic suit and gift sack.
- const santa=new THREE.Group();santa.position.set(1.62,.12,1.05);santa.scale.setScalar(.82);treeRoot.add(santa);
- const santaMat=(color,roughness=.82,metalness=0)=>new THREE.MeshStandardMaterial({color,roughness,metalness});
- const red=santaMat(0xb71927),redLight=santaMat(0xd52b35),white=santaMat(0xfff4df),skin=santaMat(0xf1bd91),black=santaMat(0x25232a),gold=santaMat(0xf2c451,.35,.45),brown=santaMat(0x70452b);
- const ball=(x,y,z,r,mat,sx=1,sy=1,sz=1)=>{const m=new THREE.Mesh(new THREE.SphereGeometry(r,20,16),mat);m.position.set(x,y,z);m.scale.set(sx,sy,sz);santa.add(m);return m};
- const cyl=(rt,rb,h,y,mat)=>{const m=new THREE.Mesh(new THREE.CylinderGeometry(rt,rb,h,24),mat);m.position.y=y;santa.add(m);return m};
- // Large rounded coat and fluffy hem/collar.
- const coat=new THREE.Mesh(new THREE.CapsuleGeometry(.255,.39,8,16),red);coat.position.set(0,.57,0);santa.add(coat);
- cyl(.255,.255,.105,.31,white);
- const frontTrim=new THREE.Mesh(new THREE.BoxGeometry(.075,.52,.035),white);frontTrim.position.set(0,.59,.251);santa.add(frontTrim);
- // Belt wraps around the belly, with a bright gold buckle.
- const belt=new THREE.Mesh(new THREE.TorusGeometry(.252,.043,10,36),black);belt.rotation.x=Math.PI/2;belt.position.y=.52;santa.add(belt);
- const buckle=new THREE.Mesh(new THREE.BoxGeometry(.115,.12,.045),gold);buckle.position.set(0,.52,.284);santa.add(buckle);
- const buckleInner=new THREE.Mesh(new THREE.BoxGeometry(.055,.06,.012),black);buckleInner.position.set(0,.52,.31);santa.add(buckleInner);
- // Neck, face, cheeks and friendly expression.
- ball(0,.91,.015,.115,white,1.2,.55,1);
- ball(0,1.12,.025,.245,skin,1,.98,.9);
- ball(-.17,1.04,.18,.07,santaMat(0xf3a78f),1,.72,.45);
- ball(.17,1.04,.18,.07,santaMat(0xf3a78f),1,.72,.45);
- // Eyes and brows face forward.
+ // Classic, chubby Santa with a large face, long beard, floppy hat and gift sack.
+ const santa=new THREE.Group();santa.position.set(1.68,.10,1.08);santa.scale.setScalar(.9);treeRoot.add(santa);
+ const sm=(c,r=.82,m=0)=>new THREE.MeshStandardMaterial({color:c,roughness:r,metalness:m});
+ const red=sm(0xb91425),red2=sm(0xd52b37),fur=sm(0xfff5e5),skin=sm(0xf4c29b),black=sm(0x241d1b),gold=sm(0xf5c44e,.35,.4);
+ const ball=(x,y,z,r,mat,sx=1,sy=1,sz=1)=>{const o=new THREE.Mesh(new THREE.SphereGeometry(r,24,18),mat);o.position.set(x,y,z);o.scale.set(sx,sy,sz);santa.add(o);return o};
+ // Rounded belly and coat with fluffy trim.
+ const body=new THREE.Mesh(new THREE.SphereGeometry(1,28,20),red);body.position.set(0,.57,0);body.scale.set(.34,.48,.27);santa.add(body);
+ const hem=new THREE.Mesh(new THREE.TorusGeometry(.29,.065,10,40),fur);hem.rotation.x=Math.PI/2;hem.position.y=.25;santa.add(hem);
+ const coatFront=new THREE.Mesh(new THREE.BoxGeometry(.07,.54,.035),fur);coatFront.position.set(0,.58,.265);santa.add(coatFront);
+ const belt=new THREE.Mesh(new THREE.TorusGeometry(.315,.045,10,40),black);belt.rotation.x=Math.PI/2;belt.position.y=.52;santa.add(belt);
+ const buckle=new THREE.Mesh(new THREE.BoxGeometry(.13,.13,.045),gold);buckle.position.set(0,.52,.31);santa.add(buckle);
+ const buckleHole=new THREE.Mesh(new THREE.BoxGeometry(.065,.065,.012),black);buckleHole.position.set(0,.52,.337);santa.add(buckleHole);
+ // Big friendly face.
+ ball(0,1.04,.015,.275,skin,1,.98,.88);
+ ball(-.19,.99,.18,.075,sm(0xf0a58e),1,.75,.45);ball(.19,.99,.18,.075,sm(0xf0a58e),1,.75,.45);
+ // Eyes are dark and clearly visible, with tiny catchlights.
  for(const side of [-1,1]){
-  ball(side*.085,1.16,.239,.026,black,.8,1.1,.55);
-  ball(side*.085,1.195,.24,.037,white,.8,.35,.3);
-  const brow=ball(side*.085,1.225,.225,.045,white,1.25,.35,.45);brow.rotation.z=side*.12;
+  ball(side*.092,1.105,.247,.032,black,.85,1.1,.55);
+  ball(side*.101,1.118,.271,.009,fur,.8,1,.5);
+  const brow=ball(side*.09,1.17,.235,.05,fur,1.25,.34,.5);brow.rotation.z=side*.12;
  }
- ball(0,1.075,.267,.055,santaMat(0xe99a72),1,.9,.85);
- // Full layered white beard, pointed at the bottom, and curled moustache.
- ball(0,.91,.205,.19,white,1.05,1.15,.58);
- ball(-.115,.91,.22,.105,white,1,.95,.75);ball(.115,.91,.22,.105,white,1,.95,.75);
- const beardTip=new THREE.Mesh(new THREE.ConeGeometry(.145,.29,20),white);beardTip.position.set(0,.72,.19);beardTip.rotation.x=-.08;santa.add(beardTip);
- ball(-.09,1.035,.275,.085,white,1.2,.65,.7);ball(.09,1.035,.275,.085,white,1.2,.65,.7);
- // Classic red hat, broad fur brim and pom-pom.
- cyl(.255,.255,.09,1.34,white);
- const hat=new THREE.Mesh(new THREE.ConeGeometry(.205,.43,24),red);hat.position.set(.025,1.57,.005);hat.rotation.z=-.19;santa.add(hat);
- ball(-.015,1.79,.015,.075,white,1,1,.95);
- // Sleeves, fluffy cuffs, mittens and black boots.
+ ball(0,1.015,.273,.062,sm(0xe99a72),1,.9,.85);
+ // Full white moustache and long pointed beard framing the face.
+ ball(0,.84,.205,.215,fur,1.12,1.05,.65);
+ ball(-.12,.91,.245,.105,fur,1.1,.72,.7);ball(.12,.91,.245,.105,fur,1.1,.72,.7);
+ ball(-.075,.77,.235,.13,fur,.95,1.2,.7);ball(.075,.77,.235,.13,fur,.95,1.2,.7);
+ const beardPoint=new THREE.Mesh(new THREE.ConeGeometry(.16,.34,24),fur);beardPoint.position.set(0,.59,.18);beardPoint.rotation.x=-.08;santa.add(beardPoint);
+ // Red floppy Santa hat: wide fur brim, curved tapered crown and pom-pom.
+ const brim=new THREE.Mesh(new THREE.CylinderGeometry(.29,.29,.105,28),fur);brim.position.y=1.285;santa.add(brim);
+ const hat1=new THREE.Mesh(new THREE.CylinderGeometry(.205,.255,.22,24),red);hat1.position.set(0,1.43,0);santa.add(hat1);
+ const hat2=new THREE.Mesh(new THREE.CylinderGeometry(.12,.205,.20,24),red);hat2.position.set(-.07,1.62,0);hat2.rotation.z=.48;santa.add(hat2);
+ ball(-.17,1.72,.015,.085,fur);
+ // Arms with fluffy cuffs and mittens.
  for(const side of [-1,1]){
-  const arm=new THREE.Mesh(new THREE.CapsuleGeometry(.09,.27,6,12),red);arm.position.set(side*.31,.65,.015);arm.rotation.z=side*.62;santa.add(arm);
-  ball(side*.43,.49,.07,.095,white,1,.7,.85);
-  ball(side*.47,.405,.105,.085,skin,1,.9,.9);
-  const leg=new THREE.Mesh(new THREE.CylinderGeometry(.09,.095,.22,16),red);leg.position.set(side*.125,.18,.015);santa.add(leg);
-  ball(side*.125,.075,.095,.125,black,1,.68,1.35);
-  ball(side*.125,.145,.015,.085,white,1,.35,1);
+  const arm=new THREE.Mesh(new THREE.CapsuleGeometry(.095,.29,6,12),red);arm.position.set(side*.34,.66,.015);arm.rotation.z=side*.62;santa.add(arm);
+  ball(side*.48,.47,.09,.105,fur,1,.72,.9);
+  ball(side*.51,.37,.12,.095,skin,1,.9,.9);
+  const leg=new THREE.Mesh(new THREE.CylinderGeometry(.105,.11,.23,18),red);leg.position.set(side*.14,.16,.02);santa.add(leg);
+  ball(side*.14,.055,.11,.14,black,1,.65,1.35);
  }
- // Gift sack over one shoulder.
- const sack=ball(-.31,.78,-.13,.19,red,1.05,1.25,.85);
- const sackTie=new THREE.Mesh(new THREE.TorusGeometry(.075,.022,8,18),gold);sackTie.position.set(-.31,.94,-.13);santa.add(sackTie);
- const sackTop=ball(-.31,.96,-.13,.075,white,1,.6,1);
+ // Brown gift sack with a tied white top over his shoulder.
+ const sack=ball(-.32,.82,-.12,.205,sm(0x8b4a25),1.05,1.25,.9);
+ const sackTop=ball(-.32,1.02,-.12,.09,fur,1,.55,1);
+ const sackCord=new THREE.Mesh(new THREE.TorusGeometry(.09,.018,8,20),gold);sackCord.position.set(-.32,1.0,-.12);santa.add(sackCord);
 treeRaycaster=new THREE.Raycaster();treePointer=new THREE.Vector2();treeAutoRotate=!reduceMotion;
  treeCanvas.addEventListener('pointerdown',e=>{treeDrag={x:e.clientX,y:e.clientY,moved:false};treeCanvas.setPointerCapture(e.pointerId);treeAutoRotate=false});
  treeCanvas.addEventListener('pointermove',e=>{if(!treeDrag)return;const dx=e.clientX-treeDrag.x,dy=e.clientY-treeDrag.y;if(Math.abs(dx)+Math.abs(dy)>3)treeDrag.moved=true;treeRoot.rotation.y+=dx*.009;treeCamera.position.y=Math.max(2.6,Math.min(6.2,treeCamera.position.y+dy*.012));treeCamera.lookAt(0,3.2,0);treeDrag.x=e.clientX;treeDrag.y=e.clientY});
