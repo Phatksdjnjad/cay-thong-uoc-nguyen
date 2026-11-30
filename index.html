@@ -511,7 +511,7 @@ function getFestivalSeason(now=new Date()){
 }
 function applyFestivalSeason(){
  const season=getFestivalSeason();
- const occasion=getCalendarOccasion();
+ const occasion=getCalendarOccasion(getVietnamWallClockDate());
  const themeSelect=document.getElementById('themeSelect');
  if(themeSelect){
   const available=getAvailableFestivalThemes();
@@ -858,6 +858,11 @@ function makeEmojiSprite(symbol){
  const mat=new THREE.SpriteMaterial({map:tex,transparent:true,depthWrite:false});
  return new THREE.Sprite(mat);
 }
+function getVietnamWallClockDate(now=new Date()){
+ const parts=new Intl.DateTimeFormat('en-GB',{timeZone:'Asia/Ho_Chi_Minh',year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit',hourCycle:'h23'}).formatToParts(now);
+ const p=Object.fromEntries(parts.map(x=>[x.type,x.value]));
+ return new Date(Number(p.year),Number(p.month)-1,Number(p.day),Number(p.hour),Number(p.minute));
+}
 function init3DTree(){
  if(!THREE){$('treeHint')?.replaceChildren(document.createTextNode('Không tải được thư viện 3D'));return false}
  treeScene=new THREE.Scene();
@@ -912,7 +917,7 @@ function init3DTree(){
  const auroraGroup=new THREE.Group();skyGroup.add(auroraGroup);
  for(let band=0;band<3;band++){const points=[];for(let j=0;j<=24;j++){const x=-15+j*1.25,y=8.2+Math.sin(j*.34+band*.9)*.8+Math.sin(j*.16+band)*.45-band*.58;points.push(new THREE.Vector3(x,y,-20.8+band*.03))}const curve=new THREE.CatmullRomCurve3(points);const ribbon=new THREE.Mesh(new THREE.TubeGeometry(curve,100,.19+band*.035,8,false),auroraMat[band]);auroraGroup.add(ribbon)}
  refreshDailySky=()=>{
-  const now=new Date(),hour=now.getHours()+now.getMinutes()/60;
+  const now=getVietnamWallClockDate(),hour=now.getHours()+now.getMinutes()/60;
   const isDay=followsClock&&hour>=6&&hour<18;
   if(followsClock){
    const stops=hour>=17?['#d77d68','#e8b58e','#e9d5b4']:hour<7?['#6e9fc3','#d9c6aa','#f0d4a8']:['#70b8e8','#b8dce8','#f7d8a3'];
