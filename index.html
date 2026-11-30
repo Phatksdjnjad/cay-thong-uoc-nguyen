@@ -1288,7 +1288,7 @@ async function makeWishCard(w){
  // Four genuinely different card compositions, not just seasonal color swaps.
  if(season==='christmas'||season==='newyear'||season==='tet'||season==='neutral'){
   const gold='#f2d48a',white='#fff8e9';
-  const cardDownload=()=>{const names={christmas:'thiep-giang-sinh.png',newyear:'thiep-nam-moi.png',tet:'thiep-chuc-tet.png',neutral:'thiep-loi-chuc-moi-ngay.png'};const a=document.createElement('a');a.download=names[season];a.href=c.toDataURL('image/png');a.click();toast('Đã tạo thiệp '+({christmas:'Giáng Sinh',newyear:'năm mới',tet:'Tết',neutral:'lời chúc mỗi ngày'}[season])+' ✨')};
+  const cardDownload=()=>{const event=getCalendarOccasion();if(event){x.save();x.fillStyle=event.color;x.globalAlpha=.96;x.beginPath();x.roundRect(270,82,660,74,37);x.fill();x.globalAlpha=1;x.fillStyle='#fffaf0';x.font='bold 27px '+fontVN;x.textAlign='center';x.fillText(event.icon+'  '+event.name+'  '+event.icon,600,120,610);x.restore()}const names={christmas:'thiep-giang-sinh.png',newyear:'thiep-nam-moi.png',tet:'thiep-chuc-tet.png',neutral:'thiep-loi-chuc-moi-ngay.png'};const a=document.createElement('a');a.download=(event?'thiep-'+event.id+'-':'')+names[season];a.href=c.toDataURL('image/png');a.click();toast('Đã tạo thiệp '+(event?event.name:({christmas:'Giáng Sinh',newyear:'năm mới',tet:'Tết',neutral:'lời chúc mỗi ngày'}[season]))+' ✨')};
   const rounded=(px,py,w,h,r,color)=>{x.fillStyle=color;x.beginPath();x.roundRect(px,py,w,h,r);x.fill()};
   // Canvas text uses a Vietnamese-capable sans-serif fallback and shrinks to fit.
   const fontVN='Arial, "Noto Sans", sans-serif';
