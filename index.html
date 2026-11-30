@@ -473,7 +473,7 @@ function drawTree(){
  treeWishMeshes.forEach(o=>{treeRoot.remove(o);if(o.material?.map)o.material.map.dispose();o.material?.dispose()});treeWishMeshes=[];
  const list=wishes.filter(w=>(w.roomId||'cong-dong')===currentRoom),n=list.length;
  list.forEach((wish,i)=>{
-  const t=(i+.5)/Math.max(n,1),a=i*2.399,rad=2.28-t*1.92,y=.92+t*3.82;
+  const t=(i+.5)/Math.max(n,1),a=i*2.399,rad=2.22*(1-t*.94),y=.9+t*3.52;
   const x=Math.cos(a)*rad,z=Math.sin(a)*rad;
   const bead=new THREE.Mesh(new THREE.SphereGeometry(.16,16,12),new THREE.MeshStandardMaterial({color:colors[i%colors.length],metalness:.55,roughness:.25,emissive:0x6a4015,emissiveIntensity:.25}));
   bead.position.set(x,y,z);bead.userData.wishId=wish.id;treeRoot.add(bead);treeWishMeshes.push(bead);
@@ -484,7 +484,7 @@ function drawTree(){
 }
 function resize3DTree(){if(!treeRenderer||!treeCamera)return;const w=treeCanvas.clientWidth||600,h=treeCanvas.clientHeight||600;treeRenderer.setSize(w,h,false);treeCamera.aspect=w/h;treeCamera.updateProjectionMatrix()}
 function pulseTree(){const scene=document.querySelector('.tree-scene');if(!scene)return;scene.classList.remove('arriving');void scene.offsetWidth;scene.classList.add('arriving');setTimeout(()=>scene.classList.remove('arriving'),950);}
-let lastTreeFrame=0;function animateTree(now=0){if(document.hidden)return;if(treeRenderer&&treeScene&&treeRoot){if(treeAutoRotate&&!treeDrag)treeRoot.rotation.y+=.0035;const ls=treeRoot.userData.lights||[];ls.forEach((o,i)=>{o.material.emissiveIntensity=1.1+Math.sin(now*.003+i)*.6});treeRenderer.render(treeScene,treeCamera)}if(treeRenderer&&(!reduceMotion||treeDrag))raf=requestAnimationFrame(animateTree)}
+let lastTreeFrame=0;function animateTree(now=0){if(document.hidden)return;if(treeRenderer&&treeScene&&treeRoot){if(treeAutoRotate&&!treeDrag)treeRoot.rotation.y+=.0035;const ls=treeRoot.userData.lights||[];ls.forEach((o,i)=>{const k=.8+Math.sin(now*.0028+i*1.7)*.25;o.scale.setScalar(k)});const cloud=treeRoot.userData.cloud;if(cloud)cloud.rotation.y=Math.sin(now*.00025)*.018;treeRenderer.render(treeScene,treeCamera)}if(treeRenderer&&(!reduceMotion||treeDrag))raf=requestAnimationFrame(animateTree)}
 document.addEventListener('visibilitychange',()=>{if(document.hidden){cancelAnimationFrame(raf);cancelAnimationFrame(snowRaf)}else{raf=requestAnimationFrame(animateTree);if(snowOn)snowFrame()}});
 const ornamentGroups={
  christmas:['🎁','🔔','⭐','❄️','🦌','🎀','☃️','🕯️','🧦','🌟','🪽','🌲','🛷','✨','🎄','🎅','🤶','🧑‍🎄','⛄','🌨️','🌠','🎊','🎉','🧧','🏮','🪔','🎐','🎍','🎋','🎎'],
