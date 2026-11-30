@@ -341,7 +341,7 @@ body,.glass,.stat,.bottom,.brand-icon,.btn,.tree-caption,.intro h1 span{transiti
    <div class="glass"><div class="feature-row"><div class="feature-icon">🎁</div><div><strong>Những lời nhắn đáng yêu</strong><span>Mỗi lời chúc là một món quà nhỏ.</span></div></div><div class="feature-row"><div class="feature-icon">✨</div><div><strong>Ánh sáng của riêng bạn</strong><span>Chạm vào quả châu để khám phá.</span></div></div><div class="feature-row"><div class="feature-icon">❄️</div><div><strong>Không khí Giáng Sinh</strong><span>Tuyết rơi nhẹ nhàng quanh cây thông.</span></div></div></div>
   </aside>
  </section>
- <section class="bottom"><div class="bottom-text"><strong>Lan tỏa một chút ấm áp.</strong><br>Một lời chúc tử tế có thể khiến ngày của ai đó trở nên đặc biệt hơn.</div><div class="bottom-actions"><button class="btn" id="cardBtn">🎄 Tạo thiệp Giáng Sinh</button><button class="btn" id="copyBtn">⧉ Sao chép liên kết</button><button class="btn" id="lightBtn">✧ Đổi ánh đèn</button><button class="btn" id="resetBtn">↻ Làm mới hiệu ứng</button></div></section>
+ <section class="bottom"><div class="bottom-text"><strong>Lan tỏa một chút ấm áp.</strong><br>Một lời chúc tử tế có thể khiến ngày của ai đó trở nên đặc biệt hơn.</div><div class="bottom-actions"><button class="btn" id="holidayNotifyBtn" type="button">🔔 Bật thông báo ngày lễ</button><button class="btn" id="cardBtn">🎄 Tạo thiệp Giáng Sinh</button><button class="btn" id="copyBtn">⧉ Sao chép liên kết</button><button class="btn" id="lightBtn">✧ Đổi ánh đèn</button><button class="btn" id="resetBtn">↻ Làm mới hiệu ứng</button></div></section>
 </main>
 <div class="music-dock" role="group" aria-label="Điều khiển nhạc nền">
  <button class="music-toggle" id="musicToggle" type="button" aria-label="Phát nhạc nền" aria-pressed="false"><span id="musicIcon">▶</span></button><button class="music-toggle next-track" id="musicNext" type="button" aria-label="Đổi giai điệu">↻</button>
@@ -1721,6 +1721,46 @@ $('reportWish').onclick=()=>{const w=wishes.find(x=>x.id===currentId);if(!w)retu
 $('reportDetails').oninput=()=>$('reportCharCount').textContent=$('reportDetails').value.length+'/240';
 $('reportForm').onsubmit=async e=>{e.preventDefault();const w=wishes.find(x=>x.id===currentId);if(!w||!cloudClient){toast('Không thể gửi báo cáo lúc này.');return;}const reason=$('reportReason').value,details=$('reportDetails').value.trim();if(!reason)return;const submit=$('reportForm').querySelector('button[type="submit"]');submit.disabled=true;submit.textContent='Đang gửi…';try{const {error}=await cloudClient.from('wish_reports').insert({wish_client_id:String(w.id),reason:(reason+(details?' — '+details:'' )).slice(0,240)});if(error){console.warn('Report failed:',error.message);toast('Chưa gửi được báo cáo. Bạn thử lại sau nhé.');return;}close('reportModal');toast('Cảm ơn bạn đã giúp giữ cây thông an toàn.');}finally{submit.disabled=false;submit.textContent='Gửi báo cáo';}};
 $('copyBtn').onclick=()=>{if(navigator.clipboard){navigator.clipboard.writeText(location.href).then(()=>toast('Đã sao chép liên kết trang')).catch(()=>toast('Không thể sao chép liên kết'))}else toast('Trình duyệt chưa hỗ trợ sao chép')};$('lightBtn').onclick=()=>{lightMode=(lightMode+1)%3;const season=document.body.dataset.season;const sets={christmas:[[0xffd77a],[0xff7188,0x7bd8ff,0xa8efad,0xc7a0ff],[0xffe8bf,0xc4e6d2,0xd6d9f2]],newyear:[[0xffdf8c],[0x69d7ff,0x8b9cff,0xff77ad,0x7fffd4],[0xbdeaff,0xe0d8ff,0xffe7b0]],tet:[[0xffd45c,0xff5a45],[0xff4c3d,0xffd45c,0xff9d35,0xffe8a3],[0xffe5a1,0xffb3a0,0xffd8a8]],neutral:[[0xffe6b0],[0xa8d9a0,0xd5e9b5,0xf2d6bd,0xb8d8d0],[0xe8efce,0xcde0d2,0xf2e6d2]]};const names={christmas:['Ánh đèn vàng ấm','Ánh đèn lễ hội','Ánh sáng dịu nhẹ'],newyear:['Ánh vàng đón năm mới','Pháo hoa rực rỡ','Ánh sáng đêm giao thừa'],tet:['Sắc vàng may mắn','Sắc xuân rực rỡ','Ánh xuân dịu dàng'],neutral:['Ánh nắng ấm','Sắc xanh thiên nhiên','Ánh sáng thư thái']};const palette=sets[season][lightMode],ls=treeRoot?.userData.lights||[];ls.forEach((o,i)=>{const c=palette[i%palette.length];o.material.color.setHex(c);o.material.emissive.setHex(c);o.material.emissiveIntensity=lightMode===2?.65:1.5});if(treeRenderer&&treeScene)treeRenderer.render(treeScene,treeCamera);$('lightBtn').setAttribute('aria-label',names[season][lightMode]);$('lightBtn').textContent='✧ '+names[season][lightMode];toast('Đã bật '+names[season][lightMode].toLocaleLowerCase('vi'));};$('resetBtn').onclick=()=>{if(treeRoot)treeRoot.rotation.set(0,0,0);if(treeCamera){treeCamera.position.set(0,4.2,14.5);treeCamera.lookAt(0,3.7,0)}treeAutoRotate=!reduceMotion;treeCanvas.style.transform='';if(treeRenderer&&treeScene)treeRenderer.render(treeScene,treeCamera);toast('Đã đưa cây thông về góc nhìn ban đầu ✦')};$('snowBtn').onclick=()=>{snowOn=!snowOn;$('snowBtn').textContent=snowOn?'❄':'☼';if(snowOn)snowFrame();else{cancelAnimationFrame(snowRaf);snowCtx.clearRect(0,0,innerWidth,innerHeight)}};
+// Holiday push notifications: browser/device notifications, explicitly enabled by each visitor.
+ const PUSH_PUBLIC_KEY='BCJmqqG70XHN2W7xDcsDc77Omv08TYMk8sVKEeQXFWRvuxsQ0yama_H6-P55tITOUbL_D7-mRoRCB9f33fXj0nQ';
+ const PUSH_API='https://zdknwexdfcntvjycargk.supabase.co/functions/v1/holiday-push';
+ const pushButton=$('holidayNotifyBtn');
+ function pushKeyBytes(value){const pad='='.repeat((4-value.length%4)%4),raw=atob(value.replace(/-/g,'+').replace(/_/g,'/')+pad);return Uint8Array.from(raw,c=>c.charCodeAt(0))}
+ async function pushRequest(payload){const r=await fetch(PUSH_API,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(payload)});if(!r.ok)throw new Error('Push request failed');return r.json()}
+ async function refreshPushButton(){
+  if(!pushButton)return;
+  if(!('serviceWorker'in navigator)||!('PushManager'in window)||!('Notification'in window)){pushButton.disabled=true;pushButton.textContent='Thông báo chưa được hỗ trợ';return}
+  try{const reg=await navigator.serviceWorker.getRegistration('./');const sub=reg?await reg.pushManager.getSubscription():null;pushButton.textContent=sub?'🔔 Tắt thông báo ngày lễ':'🔔 Bật thông báo ngày lễ';pushButton.setAttribute('aria-pressed',String(!!sub))}
+  catch{pushButton.textContent='🔔 Bật thông báo ngày lễ'}
+ }
+ async function toggleHolidayPush(){
+  if(!pushButton)return;
+  pushButton.disabled=true;
+  try{
+   if(!('serviceWorker'in navigator)||!('PushManager'in window)||!('Notification'in window)){toast('Trình duyệt này chưa hỗ trợ thông báo đẩy.');return}
+   const isIOS=/iphone|ipad|ipod/i.test(navigator.userAgent);
+   const isStandalone=window.matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;
+   if(isIOS&&!isStandalone){toast('Trên iPhone/iPad, hãy thêm website vào Màn hình chính rồi bật thông báo tại đó.');return}
+   const reg=await navigator.serviceWorker.register('./sw.js');
+   const existing=await reg.pushManager.getSubscription();
+   if(existing){
+    await pushRequest({action:'unsubscribe',endpoint:existing.endpoint});
+    await existing.unsubscribe();
+    toast('Đã tắt thông báo ngày lễ trên thiết bị này.');
+   }else{
+    let permission=Notification.permission;
+    if(permission==='default')permission=await Notification.requestPermission();
+    if(permission!=='granted'){toast('Bạn chưa cấp quyền gửi thông báo cho website.');return}
+    const sub=await reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:pushKeyBytes(PUSH_PUBLIC_KEY)});
+    try{await pushRequest({action:'subscribe',subscription:sub.toJSON(),userAgent:navigator.userAgent})}
+    catch(error){await sub.unsubscribe();throw error}
+    toast('Đã bật thông báo ngày lễ trên thiết bị này. ✨');
+   }
+  }catch(error){console.warn('Holiday notification setup failed:',error);toast('Chưa thiết lập được thông báo. Hãy thử lại sau nhé.')}
+  finally{pushButton.disabled=false;await refreshPushButton()}
+ }
+ if(pushButton)pushButton.addEventListener('click',toggleHolidayPush);
+ if('serviceWorker'in navigator&&window.isSecureContext){navigator.serviceWorker.register('./sw.js').then(refreshPushButton).catch(error=>console.warn('Service worker:',error))}
 // Snow particles
 let snowCanvas=$('snow'),snowCtx=snowCanvas.getContext('2d');function resizeSnow(){snowCanvas.width=innerWidth*devicePixelRatio;snowCanvas.height=innerHeight*devicePixelRatio;snowCtx.setTransform(devicePixelRatio,0,0,devicePixelRatio,0,0);particles=Array.from({length:Math.min(850,Math.max(320,Math.floor(innerWidth/1.8)))},()=>{const depth=Math.random();return{x:Math.random()*innerWidth,y:Math.random()*innerHeight,r:.35+Math.pow(depth,2)*1.55,v:.28+depth*1.15,a:.16+depth*.48,drift:.08+depth*.3}})}function snowFrame(){if(!snowOn)return;snowCtx.clearRect(0,0,innerWidth,innerHeight);for(let p of particles){snowCtx.beginPath();snowCtx.arc(p.x,p.y,p.r,0,Math.PI*2);snowCtx.fillStyle=`rgba(255,255,255,${p.a})`;snowCtx.fill();p.y+=p.v;p.x+=Math.sin(p.y*.008+performance.now()*.00025)*p.drift;if(p.y>innerHeight+4){p.y=-4;p.x=Math.random()*innerWidth}}snowRaf=requestAnimationFrame(snowFrame)}addEventListener('resize',resizeSnow);
 // Canvas hit-testing: select a hanging ornament.
