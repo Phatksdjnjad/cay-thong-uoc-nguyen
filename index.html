@@ -321,22 +321,26 @@ body,.glass,.stat,.bottom,.brand-icon,.btn,.tree-caption,.intro h1 span{transiti
 </style>
 <style>
 @media (min-width: 1200px){
- main{max-width:none;width:100%;padding-left:clamp(24px,3vw,56px);padding-right:clamp(24px,3vw,56px)}
+ main{max-width:none;width:100%;min-height:calc(100vh - 90px);padding:0}
  .stage{display:block;width:100%;max-width:none;margin:0}
  .tree-panel{position:fixed;inset:0;width:100vw;height:100vh;min-height:0;z-index:0;pointer-events:none}
  .tree-panel:before,.tree-panel:after{display:none}
  .tree-scene{width:100vw;max-width:none;height:100vh;transform:none;filter:none;pointer-events:auto}
  .tree-scene:hover{transform:none}
  #treeCanvas{width:100%;height:100%;pointer-events:auto}
- .side{position:fixed;right:clamp(28px,4vw,68px);top:clamp(112px,15vh,150px);transform:none;width:clamp(300px,22vw,350px);max-height:calc(100vh - 175px);overflow-y:auto;z-index:12;scrollbar-width:thin;gap:16px}
- .side .glass{background:linear-gradient(145deg,#17372feF,#102a25eF);border-color:#d8c99f35;box-shadow:0 22px 65px #020b0870}
- header{position:relative;z-index:15}
- .intro{max-width:760px;margin-top:16px;margin-bottom:12px}
- .intro h1{font-size:clamp(34px,3.8vw,52px);margin:8px 0}
- .intro p{font-size:13px}
- .stats{margin:12px auto 14px}
- .room-bar{position:relative;z-index:3;margin:0 auto 10px;width:max-content;max-width:calc(100% - 380px);}
- .intro,.calendar-occasion,.stats,.room-bar,.bottom{position:relative;z-index:2}
+ header{position:relative;z-index:15;max-width:none;padding:18px clamp(28px,4vw,68px)}
+ .intro{position:fixed;left:clamp(28px,4vw,68px);top:clamp(112px,15vh,150px);width:min(34vw,470px);max-width:none;margin:0;padding:22px 24px;text-align:left;border:1px solid #d9e8d52b;border-radius:22px;background:linear-gradient(135deg,#102d26d9,#102d268f);backdrop-filter:blur(14px);box-shadow:0 18px 50px #020b0850;z-index:8}
+ .intro h1{font-size:clamp(32px,3.1vw,48px);margin:10px 0}
+ .intro p{font-size:12px;line-height:1.7;margin:0}
+ .eyebrow{font-size:9px;letter-spacing:.18em}
+ .stats{position:fixed;left:clamp(28px,4vw,68px);top:clamp(330px,45vh,430px);width:min(34vw,470px);justify-content:flex-start;margin:0;z-index:8}
+ .stat{background:#102d26d9;border-color:#d9e8d530}
+ .room-bar{position:fixed;left:clamp(28px,4vw,68px);bottom:clamp(28px,5vh,52px);width:min(42vw,560px);max-width:calc(100vw - 440px);margin:0;padding:12px 16px;border:1px solid #d9e8d530;border-radius:18px;background:#102d26df;backdrop-filter:blur(14px);z-index:9;justify-content:flex-start}
+ .side{position:fixed;right:clamp(28px,4vw,68px);top:clamp(112px,15vh,150px);transform:none;width:clamp(300px,22vw,350px);max-height:calc(100vh - 175px);overflow-y:auto;z-index:12;scrollbar-width:thin;gap:14px}
+ .side .glass{background:linear-gradient(145deg,#17372fee,#102a25ed);border-color:#d8c99f35;box-shadow:0 22px 65px #020b0870}
+ .bottom{position:fixed;left:clamp(28px,4vw,68px);bottom:clamp(28px,5vh,52px);width:min(42vw,560px);max-width:calc(100vw - 440px);margin:0;padding:12px 16px;border-color:#d9e8d530;background:#102d26df;backdrop-filter:blur(14px);z-index:8}
+ .calendar-occasion{position:fixed;left:clamp(28px,4vw,68px);top:clamp(275px,37vh,360px);z-index:8}
+ .star-counter{position:fixed;left:clamp(28px,4vw,68px);top:clamp(390px,53vh,500px);z-index:8;color:#f0d99e}
 }
 </style>
 </head>
