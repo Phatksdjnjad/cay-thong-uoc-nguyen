@@ -423,28 +423,27 @@ function init3DTree(){
  const particlePositions=[],particleColors=[],particleSizes=[];
  const colorTop=new THREE.Color(0xf07a42),colorGold=new THREE.Color(0xffc83d),colorGreen=new THREE.Color(0x36b85c),colorBlue=new THREE.Color(0x38a9d6),colorViolet=new THREE.Color(0x9b68d5);
  const palette=[colorTop,colorGold,colorGreen,colorBlue,colorViolet];
- for(let i=0;i<22000;i++){
+ for(let i=0;i<26000;i++){
   const t=Math.random(),layer=Math.min(10,Math.floor(t*11)),local=(t*11)-layer;
   const level=layer/10,maxR=2.22*(1-level*.94);
-  const branchCount=layer<3?17:14;
+  const branchCount=layer<3?19:16;
   const branch=Math.floor(Math.random()*branchCount);
-  const base=branch/branchCount*Math.PI*2+layer*.19;
-  const angle=base+(Math.random()-.5)*.23;
-  const along=.12+Math.pow(Math.random(),.72)*.9;
-  const radius=maxR*along;
-  const spread=(Math.random()-.5)*.11;
-  const x=Math.cos(angle)*(radius+spread);
-  const z=Math.sin(angle)*(radius+spread);
-  const droop=.24*Math.pow(along,1.55);
+  const base=branch/branchCount*Math.PI*2+layer*.23;
+  const along=.18+Math.pow(Math.random(),.58)*.82;
+  const angle=base+(Math.random()-.5)*(.13+.08*along);
+  const radius=maxR*along+(Math.random()-.5)*.13;
+  const x=Math.cos(angle)*radius;
+  const z=Math.sin(angle)*radius;
+  const droop=.48*Math.pow(along,1.45);
   const branchY=.68+level*3.72+Math.sin(branch*2.1+layer)*.035;
-  const y=branchY-droop+(Math.random()-.5)*.12+(local-.5)*.035;
+  const y=branchY-droop+(Math.random()-.5)*(.10+.12*along)+(local-.5)*.045;
   particlePositions.push(x,y,z);
   const c=new THREE.Color();
   const band=Math.min(3,Math.floor(t*4));
   c.copy(palette[band]).lerp(palette[Math.min(4,band+1)],(t*4)%1);
-  c.multiplyScalar(.86+Math.random()*.24);
+  c.multiplyScalar(.88+Math.random()*.22);
   particleColors.push(c.r,c.g,c.b);
-  particleSizes.push(.026+Math.random()*.03);
+  particleSizes.push(.024+Math.random()*.028);
  }
  const particleGeo=new THREE.BufferGeometry();
  particleGeo.setAttribute('position',new THREE.Float32BufferAttribute(particlePositions,3));
