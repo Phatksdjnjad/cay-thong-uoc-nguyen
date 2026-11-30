@@ -322,10 +322,15 @@ body,.glass,.stat,.bottom,.brand-icon,.btn,.tree-caption,.intro h1 span{transiti
 <style>
 @media (min-width: 1200px){
  main{max-width:none;width:100%;padding-left:clamp(24px,3vw,56px);padding-right:clamp(24px,3vw,56px)}
- .stage{width:100%;max-width:none;grid-template-columns:minmax(0,1fr) minmax(320px,22vw);gap:clamp(24px,3vw,52px);align-items:center}
- .tree-panel{width:100%;min-height:calc(100vh - 110px)}
- .tree-scene{width:100%;max-width:none;height:min(84vh,980px)}
- #treeCanvas{width:100%;height:100%}
+ .stage{display:block;width:100%;max-width:none;margin:0}
+ .tree-panel{position:fixed;inset:0;width:100vw;height:100vh;min-height:0;z-index:0;pointer-events:none}
+ .tree-panel:before,.tree-panel:after{display:none}
+ .tree-scene{width:100vw;max-width:none;height:100vh;transform:none;filter:none;pointer-events:auto}
+ .tree-scene:hover{transform:none}
+ #treeCanvas{width:100%;height:100%;pointer-events:auto}
+ .side{position:fixed;right:clamp(24px,4vw,72px);top:50%;transform:translateY(-50%);width:clamp(310px,22vw,390px);max-height:calc(100vh - 40px);overflow-y:auto;z-index:12;scrollbar-width:thin}
+ header{position:relative;z-index:15}
+ .intro,.calendar-occasion,.stats,.room-bar,.bottom{position:relative;z-index:2}
 }
 </style>
 </head>
