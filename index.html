@@ -621,8 +621,8 @@ function init3DTree(){
  const villageMat=(c,r=.82,m=0)=>new THREE.MeshStandardMaterial({color:c,roughness:r,metalness:m});
  const snowWhite=villageMat(0xf4f5ed),snowShade=villageMat(0xd8e5e4),wood=villageMat(0x70452f),woodLight=villageMat(0x98603c),roofRed=villageMat(0x9d3030),roofBlue=villageMat(0x31566a),windowGold=new THREE.MeshStandardMaterial({color:0xffd879,emissive:0xffb52e,emissiveIntensity:1.15}),villageDark=villageMat(0x292d30),villageGreen=villageMat(0x18583a);
  // Snowy raised island under the railway and cottages.
- const island=new THREE.Mesh(new THREE.CylinderGeometry(4.85,4.72,.22,96),snowShade);island.position.y=-.25;treeRoot.add(island);
- const snowTop=new THREE.Mesh(new THREE.CircleGeometry(4.78,96),snowWhite);snowTop.rotation.x=-Math.PI/2;snowTop.position.y=-.13;treeRoot.add(snowTop);
+ const island=new THREE.Mesh(new THREE.CylinderGeometry(5.85,5.7,.22,96),snowShade);island.position.y=-.25;treeRoot.add(island);
+ const snowTop=new THREE.Mesh(new THREE.CircleGeometry(5.78,96),snowWhite);snowTop.rotation.x=-Math.PI/2;snowTop.position.y=-.13;treeRoot.add(snowTop);
  // Cozy timber cottages with pitched snowy roofs, glowing windows and doors.
  const villageSmoke=[],villageLanterns=[],villageFirs=[];
  function makeCottage(x,z,rot,scale,roofColor){
@@ -681,12 +681,71 @@ function init3DTree(){
  // Curved fence sections and a little snowy walkway leading to the tree.
  const fenceMat=villageMat(0x805334,.9);
  for(let n=0;n<28;n++){
-  const a=-Math.PI*.88+n/27*Math.PI*1.76,r=4.42,x=Math.cos(a)*r,z=Math.sin(a)*r;
+  const a=-Math.PI*.88+n/27*Math.PI*1.76,r=5.35,x=Math.cos(a)*r,z=Math.sin(a)*r;
   const post=new THREE.Mesh(new THREE.BoxGeometry(.09,.38,.09),fenceMat);post.position.set(x,.04,z);treeRoot.add(post);
   const cap=new THREE.Mesh(new THREE.SphereGeometry(.075,8,6),snowWhite);cap.position.set(x,.25,z);treeRoot.add(cap);
  }
  // Keep the fence as low posts only; avoid misplaced oversized vertical-looking rails.
  const path=new THREE.Mesh(new THREE.BoxGeometry(1.15,.035,1.25),snowShade);path.position.set(0,-.045,3.45);treeRoot.add(path);
+ // Quảng trường làng được mở rộng với quầy hàng Giáng Sinh.
+ function makeMarket(x,z,roofColor){
+  const g=new THREE.Group();g.position.set(x,-.1,z);g.rotation.y=x<0?.12:-.12;treeRoot.add(g);
+  const woodMat=villageMat(0x805334,.75),cloth=villageMat(roofColor,.7);
+  for(const px of [-.48,.48]){
+   const post=new THREE.Mesh(new THREE.CylinderGeometry(.035,.045,1.12,8),woodMat);post.position.set(px,.56,0);g.add(post);
+  }
+  const counter=new THREE.Mesh(new THREE.BoxGeometry(1.12,.16,.58),woodLight);counter.position.set(0,.58,.08);g.add(counter);
+  const top=new THREE.Mesh(new THREE.BoxGeometry(1.25,.12,.78),cloth);top.position.y=1.22;g.add(top);
+  for(const side of [-1,1]){
+   const stripe=new THREE.Mesh(new THREE.BoxGeometry(.18,.13,.8),snowWhite);stripe.position.set(side*.36,1.29,0);g.add(stripe);
+  }
+  const canopy=new THREE.Mesh(new THREE.BoxGeometry(1.3,.12,.84),snowWhite);canopy.position.y=1.31;g.add(canopy);
+  for(let n=0;n<5;n++){
+   const jar=new THREE.Mesh(new THREE.SphereGeometry(.09,10,8),[roofRed,gold,villageGreen][n%3]);jar.position.set(-.38+n*.19,.76,.42);g.add(jar);
+  }
+  const sign=new THREE.Mesh(new THREE.BoxGeometry(.68,.22,.045),wood);sign.position.set(0,1.02,.43);g.add(sign);
+  const signText=new THREE.Mesh(new THREE.BoxGeometry(.42,.035,.012),gold);signText.position.set(0,1.03,.46);g.add(signText);
+ }
+ makeMarket(-1.65,-4.45,0x9b3030);
+ makeMarket(1.65,-4.45,0x31566a);
+ // Người tuyết nhỏ ở hai góc quảng trường.
+ function makeSnowman(x,z){
+  const g=new THREE.Group();g.position.set(x,-.12,z);treeRoot.add(g);
+  const lower=new THREE.Mesh(new THREE.SphereGeometry(.27,14,12),snowWhite);lower.position.y=.28;g.add(lower);
+  const head=new THREE.Mesh(new THREE.SphereGeometry(.18,14,12),snowWhite);head.position.y=.65;g.add(head);
+  const nose=new THREE.Mesh(new THREE.ConeGeometry(.055,.22,8),roofRed);nose.rotation.x=Math.PI/2;nose.position.set(0,.65,.19);g.add(nose);
+  for(const ex of [-.07,.07]){const eye=new THREE.Mesh(new THREE.SphereGeometry(.025,8,8),villageDark);eye.position.set(ex,.71,.16);g.add(eye)}
+  const scarf=new THREE.Mesh(new THREE.TorusGeometry(.17,.035,6,16),roofRed);scarf.position.y=.51;g.add(scarf);
+  const hat=new THREE.Mesh(new THREE.CylinderGeometry(.14,.14,.12,10),villageDark);hat.position.y=.84;g.add(hat);
+  const brim=new THREE.Mesh(new THREE.CylinderGeometry(.2,.2,.045,10),villageDark);brim.position.y=.77;g.add(brim);
+ }
+ makeSnowman(-2.85,3.55);makeSnowman(2.85,3.55);
+ // Những hộp quà nhỏ rải quanh lối đi vào quảng trường.
+ function makeGift(x,z,color,size=.42){
+  const g=new THREE.Group();g.position.set(x,-.1,z);treeRoot.add(g);
+  const box=new THREE.Mesh(new THREE.BoxGeometry(size,size*.78,size*.72),villageMat(color,.55));box.position.y=size*.39;g.add(box);
+  const ribbon=new THREE.Mesh(new THREE.BoxGeometry(size*.14,size*.82,size*.74),gold);ribbon.position.y=size*.4;g.add(ribbon);
+  const ribbon2=new THREE.Mesh(new THREE.BoxGeometry(size,size*.82,size*.12),gold);ribbon2.position.y=size*.4;g.add(ribbon2);
+  const bow=new THREE.Mesh(new THREE.TorusGeometry(size*.16,.025,6,12),roofRed);bow.position.y=size*.85;g.add(bow);
+ }
+ [[-3.65,3.5,0x9b3030,.42],[-3.25,3.15,0x31566a,.32],[3.65,3.5,0x31566a,.42],[3.25,3.15,0x9b3030,.32],[-.8,4.8,0x18583a,.3],[.8,4.8,0x9b3030,.3]].forEach(p=>makeGift(...p));
+ // Lối đi lát đá uốn nhẹ từ cổng vào khu vực cây thông.
+ for(let n=0;n<9;n++){
+  const z=4.85-n*.34,x=Math.sin(n*.42)*.34;
+  const stone=new THREE.Mesh(new THREE.CylinderGeometry(.19,.21,.045,8),villageMat(0xb8c2c6,.25,.15));
+  stone.position.set(x,-.025,z);treeRoot.add(stone);
+ }
+ // Cổng gỗ phủ tuyết ở lối vào làng.
+ const gate=new THREE.Group();gate.position.set(0,-.1,5.12);treeRoot.add(gate);
+ for(const x of [-1.05,1.05]){
+  const post=new THREE.Mesh(new THREE.BoxGeometry(.16,1.35,.16),wood);post.position.set(x,.67,0);gate.add(post);
+  const cap=new THREE.Mesh(new THREE.ConeGeometry(.16,.2,4),snowWhite);cap.position.set(x,1.43,0);gate.add(cap);
+ }
+ const gateTop=new THREE.Mesh(new THREE.BoxGeometry(2.25,.17,.2),woodLight);gateTop.position.y=1.32;gate.add(gateTop);
+ const gateSnow=new THREE.Mesh(new THREE.BoxGeometry(2.3,.08,.24),snowWhite);gateSnow.position.y=1.43;gate.add(gateSnow);
+ for(let n=0;n<7;n++){
+  const bulb=new THREE.Mesh(new THREE.SphereGeometry(.055,8,8),n%2?roofRed:gold);bulb.position.set(-.85+n*.28,1.18,.13);gate.add(bulb);
+ }
  // Little benches on the outer snowy edge.
  for(const side of [-1,1]){
   const bench=new THREE.Group();bench.position.set(side*3.85,-.08,2.0);bench.rotation.y=side*.25;treeRoot.add(bench);
@@ -696,8 +755,8 @@ function init3DTree(){
  }
  treeRaycaster=new THREE.Raycaster();treePointer=new THREE.Vector2();treeAutoRotate=!reduceMotion;
  // Zoom keeps the tree centered; wheel on desktop and pinch on touch screens.
- let cameraDist=19.2;const cameraTarget=new THREE.Vector3(0,2.45,0);
- const setTreeZoom=(d)=>{cameraDist=Math.max(12.5,Math.min(23,d));treeCamera.position.set(0,cameraTarget.y+cameraDist*(2.95/19.2),cameraDist);treeCamera.lookAt(cameraTarget)};
+ let cameraDist=21.2;const cameraTarget=new THREE.Vector3(0,2.45,0);
+ const setTreeZoom=(d)=>{cameraDist=Math.max(13.5,Math.min(26,d));treeCamera.position.set(0,cameraTarget.y+cameraDist*(2.95/21.2),cameraDist);treeCamera.lookAt(cameraTarget)};
  treeCanvas.addEventListener('wheel',e=>{e.preventDefault();setTreeZoom(cameraDist+e.deltaY*.012)},{passive:false});
  const activePointers=new Map();let pinchStart=0,pinchDist=cameraDist;
  const getPinchDist=()=>{const p=[...activePointers.values()];return p.length<2?0:Math.hypot(p[0].x-p[1].x,p[0].y-p[1].y)};
