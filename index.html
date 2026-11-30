@@ -318,24 +318,35 @@ function playTone(freq,duration,volume,type='sine',attack=.012){
  gain.gain.exponentialRampToValueAtTime(.0001,now+duration);
  osc.connect(gain);gain.connect(masterGain);osc.start(now);osc.stop(now+duration+.05);
 }
+// Bộ phát nhạc theo nhịp, có trường độ dài/ngắn và khoảng nghỉ.
+const beatTime=.38;
+const bellRhythm=[
+ 1,1,1.5,.5, 1,1,1.5,.5, 1,1,1,1,2,2,
+ 1,1,1,1, 1,1,1,1, 1,1,1,1, 1,1,2,2
+];
 function playMusicNote(){
  const step=musicStep%melody.length;
- const chord=chords[Math.floor(musicStep/8)%chords.length];
-
- // Lớp hợp âm kéo dài nhẹ để các nốt nối với nhau, không bị rời rạc.
- if(musicStep%8===0){
-  chord.forEach((f,k)=>playTone(f,2.65,k===0?.018:.012,'sine',.22));
-  playTone(chord[0]/2,2.35,.025,'triangle',.2);
- }
-
- // Giữ các khoảng nghỉ của giai điệu, không phát nốt thay thế vào chỗ im lặng.
  const note=melody[step];
+ const beats=trackIndex===0?bellRhythm[step%bellRhythm.length]:1;
+ const dur=beatTime*beats;
+ // Hợp âm đệm đổi chậm theo từng ô nhịp, âm lượng nhỏ để không lấn giai điệu.
+ if(musicStep%8===0){
+  const chord=chords[Math.floor(musicStep/8)%chords.length];
+  chord.forEach((f,k)=>playTone(f,3.05,k===0?.012:.008,'triangle',.16));
+  playTone(chord[0]/2,2.8,.018,'sine',.18);
+ }
  if(note>0){
-  playTone(note,.27,.15,'sine',.025);
-  playTone(note*2,.19,.014,'sine',.02);
-  playTone(note/2,.25,.018,'triangle',.03);
+  // Âm chuông có tiếng đầu rõ, sau đó ngân nhẹ tự nhiên.
+  playTone(note,dur*.88,.13,'triangle',.018);
+  playTone(note*2,dur*.48,.018,'sine',.012);
  }
  musicStep++;
+ return dur;
+}
+function scheduleMusic(){
+ if(!musicTimer||!audioCtx||audioCtx.state!=='running')return;
+ const dur=playMusicNote();
+ musicTimer=setTimeout(scheduleMusic,dur*1000);
 }
 function musicUI(playing){
  musicDock.classList.toggle('playing',playing);
@@ -359,9 +370,7 @@ async function startMusic(){
   masterGain.gain.cancelScheduledValues(audioCtx.currentTime);
   masterGain.gain.setTargetAtTime(Number($('musicVolume').value),audioCtx.currentTime,.12);
   if(musicTimer)return;
-  musicStep=0;playMusicNote();musicTimer=setInterval(()=>{
-   if(audioCtx&&audioCtx.state==='running')playMusicNote();
-  },300);
+  musicStep=0;musicTimer=true;scheduleMusic();
   musicUI(true);
  }catch(error){
   console.error('Music playback error:',error);
@@ -370,7 +379,7 @@ async function startMusic(){
  }
 }
 function stopMusic(){
- if(musicTimer){clearInterval(musicTimer);musicTimer=null;}
+ if(musicTimer){clearTimeout(musicTimer);musicTimer=null;}
  if(audioCtx&&masterGain){
   masterGain.gain.cancelScheduledValues(audioCtx.currentTime);
   masterGain.gain.setTargetAtTime(0,audioCtx.currentTime,.08);
@@ -378,7 +387,7 @@ function stopMusic(){
  musicUI(false);
 }
 $('musicToggle').addEventListener('click',()=>musicTimer?stopMusic():startMusic());
-$('musicNext').addEventListener('click',()=>{trackIndex=(trackIndex+1)%melodies.length;melody=melodies[trackIndex];musicStep=0;let labels=['Giai điệu chuông Noel','Đêm đông ấm áp','Ánh sao mùa lễ'];document.querySelector('.music-info strong').textContent=labels[trackIndex];if(musicTimer){playMusicNote();}toast('Đã đổi sang '+labels[trackIndex]);});
+$('musicNext').addEventListener('click',()=>{trackIndex=(trackIndex+1)%melodies.length;melody=melodies[trackIndex];musicStep=0;let labels=['Giai điệu chuông Noel','Đêm đông ấm áp','Ánh sao mùa lễ'];document.querySelector('.music-info strong').textContent=labels[trackIndex];if(musicTimer){clearTimeout(musicTimer);musicTimer=true;scheduleMusic();}toast('Đã đổi sang '+labels[trackIndex]);});
 $('sortWish').addEventListener('change',renderList);
 $('roomSelect').value=currentRoom in roomNames?currentRoom:'cong-dong';
 $('roomSelect').addEventListener('change',e=>{currentRoom=e.target.value;let u=new URL(location.href);u.searchParams.set('room',currentRoom);history.replaceState(null,'',u);stats();drawTree();if($('listModal').classList.contains('open'))renderList();$('roomHint').textContent='Không gian '+(roomNames[currentRoom]||'Cộng đồng')+' · liên kết có thể chia sẻ cho mọi người.';});
