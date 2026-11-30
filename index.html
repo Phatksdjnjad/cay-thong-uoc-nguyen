@@ -318,28 +318,54 @@ function playTone(freq,duration,volume,type='sine',attack=.012){
  gain.gain.exponentialRampToValueAtTime(.0001,now+duration);
  osc.connect(gain);gain.connect(masterGain);osc.start(now);osc.stop(now+duration+.05);
 }
-// Bộ phát nhạc theo nhịp, có trường độ dài/ngắn và khoảng nghỉ.
-const beatTime=.38;
-const bellRhythm=[
- 1,1,1.5,.5, 1,1,1.5,.5, 1,1,1,1,2,2,
- 1,1,1,1, 1,1,1,1, 1,1,1,1, 1,1,2,2
+// Phối khí bằng lịch nốt có trường độ, tiếng chuông nhiều họa âm và phần đệm nhẹ.
+const beatTime=.42;
+const bellScore=[
+ [659.25,1],[659.25,1],[659.25,2],
+ [659.25,1],[659.25,1],[659.25,2],
+ [659.25,1],[783.99,1],[523.25,1],[587.33,1],[659.25,3],[0,1],
+ [698.46,1],[698.46,1],[698.46,1],[698.46,1],
+ [698.46,1],[659.25,1],[659.25,1],[659.25,1],
+ [659.25,1],[587.33,1],[587.33,1],[659.25,1],[587.33,2],[783.99,2]
 ];
+const chordBars=[
+ [261.63,329.63,392.00],
+ [261.63,329.63,392.00],
+ [349.23,440.00,523.25],
+ [261.63,329.63,392.00],
+ [261.63,329.63,392.00],
+ [392.00,493.88,587.33],
+ [261.63,329.63,392.00]
+];
+function playBell(freq,dur){
+ const now=audioCtx.currentTime;
+ [[1,.105,1],[2.01,.026,.48],[3.9,.012,.23]].forEach(([ratio,vol,tail])=>{
+  const osc=audioCtx.createOscillator(),gain=audioCtx.createGain();
+  osc.type='sine';osc.frequency.setValueAtTime(freq*ratio,now);
+  gain.gain.setValueAtTime(.0001,now);
+  gain.gain.exponentialRampToValueAtTime(vol,now+.008);
+  gain.gain.exponentialRampToValueAtTime(.0001,now+dur*tail);
+  osc.connect(gain);gain.connect(masterGain);
+  osc.start(now);osc.stop(now+dur*tail+.03);
+ });
+}
 function playMusicNote(){
- const step=musicStep%melody.length;
- const note=melody[step];
- const beats=trackIndex===0?bellRhythm[step%bellRhythm.length]:1;
+ let note,beats;
+ if(trackIndex===0){
+  [note,beats]=bellScore[musicStep%bellScore.length];
+ }else{
+  note=melody[musicStep%melody.length];
+  beats=1;
+ }
  const dur=beatTime*beats;
- // Hợp âm đệm đổi chậm theo từng ô nhịp, âm lượng nhỏ để không lấn giai điệu.
- if(musicStep%8===0){
-  const chord=chords[Math.floor(musicStep/8)%chords.length];
-  chord.forEach((f,k)=>playTone(f,3.05,k===0?.012:.008,'triangle',.16));
-  playTone(chord[0]/2,2.8,.018,'sine',.18);
+ // Hợp âm đổi theo ô nhịp 4 phách, đệm êm và không che giai điệu.
+ if(musicStep%4===0){
+  const bar=Math.floor(musicStep/4)%chordBars.length;
+  const chord=chordBars[bar];
+  chord.forEach((f,k)=>playTone(f,dur*3.8,k===0?.009:.006,'sine',.2));
+  playTone(chord[0]/2,dur*3.6,.018,'triangle',.12);
  }
- if(note>0){
-  // Âm chuông có tiếng đầu rõ, sau đó ngân nhẹ tự nhiên.
-  playTone(note,dur*.88,.13,'triangle',.018);
-  playTone(note*2,dur*.48,.018,'sine',.012);
- }
+ if(note>0)playBell(note,Math.max(.16,dur*.9));
  musicStep++;
  return dur;
 }
