@@ -928,8 +928,8 @@ function init3DTree(){
   }
   sun.visible=isDay;sunGlow.visible=isDay;moon.visible=!isDay;moonGlow.visible=!isDay;moonShade.visible=!isDay;skyStars.visible=!isDay;auroraGroup.visible=!isDay;
   const villageNight=followsClock&&hour>=18;
-  if(villageWindowMaterial)villageWindowMaterial.emissiveIntensity=villageNight?1.35:.18;
-  villageLanterns.forEach(({light})=>{light.intensity=villageNight?2.8:0.18;});
+  if(villageWindowMaterial)villageWindowMaterial.emissiveIntensity=villageNight?1.35:0;
+  villageLanterns.forEach(({light})=>{light.intensity=villageNight?2.8:0;});
  };
  refreshDailySky();
  villageRoot=new THREE.Group();treeScene.add(villageRoot);treeRoot=new THREE.Group();treeScene.add(treeRoot);
