@@ -423,29 +423,29 @@ function init3DTree(){
  const particlePositions=[],particleColors=[],particleSizes=[];
  const colorTop=new THREE.Color(0xf07a42),colorGold=new THREE.Color(0xffc83d),colorGreen=new THREE.Color(0x36b85c),colorBlue=new THREE.Color(0x38a9d6),colorViolet=new THREE.Color(0x9b68d5);
  const palette=[colorTop,colorGold,colorGreen,colorBlue,colorViolet];
- for(let i=0;i<26000;i++){
-  // Discrete whorls create visible layers instead of one continuous dust cone.
+ for(let i=0;i<42000;i++){
+  // Broad, overlapping boughs: particles fill each branch instead of forming thin spokes.
   const layer=Math.floor(Math.random()*9),level=layer/8;
-  const maxR=2.2*(1-level*.94);
-  const branchCount=layer<3?22:18;
+  const maxR=2.18*(1-level*.94);
+  const branchCount=layer<3?18:15;
   const branch=Math.floor(Math.random()*branchCount);
-  const base=branch/branchCount*Math.PI*2+layer*.17;
-  const along=.12+Math.pow(Math.random(),.72)*.88;
-  const angle=base+(Math.random()-.5)*(.045+.035*along);
-  const radius=maxR*along;
-  const x=Math.cos(angle)*radius+(Math.random()-.5)*.055;
-  const z=Math.sin(angle)*radius+(Math.random()-.5)*.055;
-  const branchY=.78+layer*.43+Math.sin(branch*2.1+layer)*.025;
-  const droop=.34*Math.pow(along,1.7);
-  const y=branchY-droop+(Math.random()-.5)*(.065+.055*along);
+  const base=branch/branchCount*Math.PI*2+layer*.19;
+  const along=.16+Math.pow(Math.random(),.58)*.84;
+  const angle=base+(Math.random()-.5)*(.18+.13*along);
+  const radius=maxR*(.12+along*.88);
+  const x=Math.cos(angle)*radius+(Math.random()-.5)*.10;
+  const z=Math.sin(angle)*radius+(Math.random()-.5)*.10;
+  const branchY=.76+layer*.435+Math.sin(branch*2.1+layer)*.025;
+  const droop=.38*Math.pow(along,1.55);
+  const y=branchY-droop+(Math.random()-.5)*(.14+.12*along);
   particlePositions.push(x,y,z);
   const c=new THREE.Color();
   const colorT=level;
   const band=Math.min(3,Math.floor(colorT*4));
   c.copy(palette[band]).lerp(palette[Math.min(4,band+1)],(colorT*4)%1);
-  c.multiplyScalar(.88+Math.random()*.22);
+  c.multiplyScalar(.86+Math.random()*.24);
   particleColors.push(c.r,c.g,c.b);
-  particleSizes.push(.025+Math.random()*.027);
+  particleSizes.push(.025+Math.random()*.026);
  }
  const particleGeo=new THREE.BufferGeometry();
  particleGeo.setAttribute('position',new THREE.Float32BufferAttribute(particlePositions,3));
@@ -492,17 +492,17 @@ function drawTree(){
   const layer=Math.min(8,Math.floor(t*9)),level=layer/8;
   const a=i*2.399+layer*.17;
   const canopyR=2.18*(1-level*.94);
-  const rad=canopyR*.88;
+  const rad=canopyR*.70;
   const y=.82+layer*.43-.22*Math.pow(.88,1.5);
   const x=Math.cos(a)*rad,z=Math.sin(a)*rad;
   const group=new THREE.Group();group.position.set(x,y,z);treeRoot.add(group);treeWishMeshes.push(group);
   // A small leafy branch cradles each ornament so it feels attached to the tree.
   const branchMat=new THREE.MeshStandardMaterial({color:layer%2?0x176b3e:0x207b49,roughness:1});
-  const twig=new THREE.Mesh(new THREE.CylinderGeometry(.018,.035,.28,6),branchMat);
-  twig.rotation.z=Math.PI/2;twig.position.set(-Math.cos(a)*.11,-.055,-Math.sin(a)*.11);group.add(twig);
+  const twig=new THREE.Mesh(new THREE.CylinderGeometry(.018,.032,.34,6),branchMat);
+  twig.rotation.z=Math.PI/2;twig.position.set(-Math.cos(a)*.14,-.065,-Math.sin(a)*.14);group.add(twig);
   for(let k=0;k<3;k++){
-   const leaf=new THREE.Mesh(new THREE.SphereGeometry(.075,7,5),branchMat);
-   leaf.scale.set(1.5,.48,.7);leaf.position.set(-Math.cos(a)*(.10+k*.045),-.035-k*.012,-Math.sin(a)*(.10+k*.045));leaf.rotation.y=a;group.add(leaf);
+   const leaf=new THREE.Mesh(new THREE.SphereGeometry(.085,7,5),branchMat);
+   leaf.scale.set(1.7,.5,.8);leaf.position.set(-Math.cos(a)*(.12+k*.055),-.035-k*.012,-Math.sin(a)*(.12+k*.055));leaf.rotation.y=a;group.add(leaf);
   }
   const cord=new THREE.Mesh(new THREE.CylinderGeometry(.009,.009,.12,6),new THREE.MeshStandardMaterial({color:0xe8cf91,metalness:.35,roughness:.45}));
   cord.position.y=.13;group.add(cord);
