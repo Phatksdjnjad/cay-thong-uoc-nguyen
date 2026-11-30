@@ -253,13 +253,15 @@ body[data-season="neutral"] #snow,body[data-season="neutral"] #snowBtn{display:n
 body[data-season="neutral"] .season-label{color:#c8dfc9}
 body[data-season="neutral"] .bottom-text strong{color:#d5e5d1}
 
+
+.theme-select{max-width:150px;border:1px solid var(--line);border-radius:999px;background:#ffffff0b;color:var(--cream);padding:10px 12px;font:600 11px 'DM Sans',sans-serif;cursor:pointer;outline-offset:3px}.theme-select option{background:#18352b;color:#fff}.theme-select[hidden]{display:none}@media(max-width:760px){header{align-items:flex-start;flex-wrap:wrap}.nav{flex-wrap:wrap;justify-content:flex-end}.theme-select{max-width:125px;padding:9px 10px;font-size:10px}}
 </style>
 </head>
 <body>
 <div class="ambient"><i class="firefly" style="left:18%;top:32%"></i><i class="firefly" style="left:76%;top:24%"></i><i class="firefly" style="left:86%;top:66%"></i></div><div class="grain"></div><canvas id="snow" aria-hidden="true"></canvas>
 <header>
  <div class="brand"><div class="brand-icon">✦</div><div><div class="brand-name">Cây Thông Ước Nguyện</div><div class="brand-sub">A little place for warm wishes</div></div></div>
- <nav class="nav" aria-label="Điều khiển"><button class="btn icon" id="snowBtn" title="Bật/tắt tuyết" aria-label="Bật tắt tuyết">❄</button><button class="btn" id="listBtn">♡ Lời chúc <span id="navCount">0</span></button><button class="btn primary" id="addTop">＋ Gửi lời chúc</button></nav>
+ <nav class="nav" aria-label="Điều khiển"><select class="theme-select" id="themeSelect" aria-label="Chọn giao diện ngày lễ" hidden><option value="auto">Tự động</option><option value="christmas">🎄 Giáng Sinh</option><option value="newyear">🎆 Tết Tây</option><option value="tet">🧧 Tết Nguyên Đán</option></select><button class="btn icon" id="snowBtn" title="Bật/tắt tuyết" aria-label="Bật tắt tuyết">❄</button><button class="btn" id="listBtn">♡ Lời chúc <span id="navCount">0</span></button><button class="btn primary" id="addTop">＋ Gửi lời chúc</button></nav>
 </header>
 <main>
  <section class="intro"><div class="eyebrow">Mùa của yêu thương · 2026</div><h1>Điều ước nhỏ,<br><span>ánh sáng diệu kỳ.</span></h1><p>Mỗi quả châu là một lời nhắn, mỗi ánh đèn là một niềm vui. Hãy để cây thông này lưu giữ những điều ấm áp nhất của mùa Giáng Sinh.</p></section>
@@ -291,19 +293,48 @@ body[data-season="neutral"] .bottom-text strong{color:#d5e5d1}
 <script type="module">
 import * as THREE from "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js";
 (()=>{'use strict';
+const TET_DATES={2026:'2026-02-17',2027:'2027-02-06',2028:'2028-01-26',2029:'2029-02-13',2030:'2030-02-03',2031:'2031-01-23',2032:'2032-02-11',2033:'2033-01-31',2034:'2034-02-19',2035:'2035-02-08',2036:'2036-01-28',2037:'2037-02-15',2038:'2038-02-04',2039:'2039-01-24',2040:'2040-02-12'};
+const FESTIVALS={
+ christmas:{id:'christmas',label:'Giáng Sinh',icon:'🎄',caption:'Merry Christmas',title:'Một mùa lễ hội thật dịu dàng',message:'Gửi một lời chúc ấm áp và lan tỏa yêu thương.'},
+ newyear:{id:'newyear',label:'Tết Tây',icon:'🎆',caption:'Happy New Year',title:'Chào năm mới',message:'Khép lại điều cũ, mở ra một năm mới nhiều hy vọng.'},
+ tet:{id:'tet',label:'Tết Nguyên Đán',icon:'🧧',caption:'Chúc Mừng Năm Mới',title:'Tết sum vầy',message:'Gửi nhau những lời chúc bình an, may mắn và đủ đầy.'},
+ neutral:{id:'neutral',label:'Ngày thường',icon:'✨',caption:'Wishes all year round',title:'Những lời chúc luôn ở đây',message:'Dù là ngày nào, một lời chúc chân thành vẫn luôn có ý nghĩa.'}
+};
+function getAvailableFestivalThemes(now=new Date()){
+ const m=now.getMonth()+1,y=now.getFullYear(),available=['auto'];
+ if(m===12)available.push('christmas','newyear');
+ if(m===1||m===2){
+  const tet=TET_DATES[y];
+  if(tet&&Number(tet.slice(5,7))===m)available.push('tet');
+ }
+ return available;
+}
 function getFestivalSeason(now=new Date()){
- const y=now.getFullYear(),md=y=>new Date(Date.UTC(y,0,1));
- const tetDates={2026:'2026-02-17',2027:'2027-02-06',2028:'2028-01-26',2029:'2029-02-13',2030:'2030-02-03',2031:'2031-01-23',2032:'2032-02-11',2033:'2033-01-31',2034:'2034-02-19',2035:'2035-02-08',2036:'2036-01-28',2037:'2037-02-15',2038:'2038-02-04',2039:'2039-01-24',2040:'2040-02-12'};
+ const y=now.getFullYear(),m=now.getMonth()+1,d=now.getDate();
  const day=Date.UTC(y,now.getMonth(),now.getDate());
- const nearTet=Object.values(tetDates).some(v=>{const t=Date.parse(v+'T00:00:00Z');return Math.abs(day-t)<=7*86400000});
- if(nearTet)return {id:'tet',label:'Tết Nguyên Đán',icon:'🧧',caption:'Chúc Mừng Năm Mới',title:'Tết sum vầy',message:'Gửi nhau những lời chúc bình an, may mắn và đủ đầy.'};
- const m=now.getMonth()+1,d=now.getDate();
- if(m===12&&d>=1&&d<=25)return {id:'christmas',label:'Giáng Sinh',icon:'🎄',caption:'Merry Christmas',title:'Một mùa lễ hội thật dịu dàng',message:'Gửi một lời chúc ấm áp và lan tỏa yêu thương.'};
- if((m===12&&d>=26)||(m===1&&d<=1))return {id:'newyear',label:'Tết Tây',icon:'🎆',caption:'Happy New Year',title:'Chào năm mới',message:'Khép lại điều cũ, mở ra một năm mới nhiều hy vọng.'};
- return {id:'neutral',label:'Ngày thường',icon:'✨',caption:'Wishes all year round',title:'Những lời chúc luôn ở đây',message:'Dù là ngày nào, một lời chúc chân thành vẫn luôn có ý nghĩa.'};
+ const nearTet=Object.values(TET_DATES).some(v=>{const t=Date.parse(v+'T00:00:00Z');return Math.abs(day-t)<=7*86400000});
+ let automatic=FESTIVALS.neutral;
+ if(nearTet)automatic=FESTIVALS.tet;
+ else if(m===12&&d>=1&&d<=25)automatic=FESTIVALS.christmas;
+ else if((m===12&&d>=26)||(m===1&&d<=1))automatic=FESTIVALS.newyear;
+ const chosen=new URLSearchParams(location.search).get('theme');
+ return getAvailableFestivalThemes(now).includes(chosen)&&chosen!=='auto'?FESTIVALS[chosen]:automatic;
 }
 function applyFestivalSeason(){
- const season=getFestivalSeason();document.body.dataset.season=season.id;
+ const season=getFestivalSeason();
+ const themeSelect=document.getElementById('themeSelect');
+ if(themeSelect){
+  const available=getAvailableFestivalThemes();
+  themeSelect.hidden=available.length<2;
+  [...themeSelect.options].forEach(option=>{option.hidden=!available.includes(option.value);option.disabled=!available.includes(option.value)});
+  themeSelect.value=new URLSearchParams(location.search).get('theme')||'auto';
+  themeSelect.addEventListener('change',()=>{
+   const url=new URL(location.href);
+   if(themeSelect.value==='auto')url.searchParams.delete('theme');else url.searchParams.set('theme',themeSelect.value);
+   location.href=url.toString();
+  });
+ }
+ document.body.dataset.season=season.id;
  document.documentElement.style.setProperty('--season-accent',season.id==='tet'?'#ffd36d':season.id==='newyear'?'#f5d27b':season.id==='neutral'?'#b9d8c2':'#e9c783');
  const meta=document.querySelector('meta[name="theme-color"]');if(meta)meta.content=season.id==='tet'?'#681b20':season.id==='newyear'?'#1b2850':season.id==='neutral'?'#14231f':'#071a19';
  document.title='Cây Thông Ước Nguyện — '+season.label;
