@@ -413,40 +413,41 @@ function init3DTree(){
  const floor=new THREE.Mesh(new THREE.CircleGeometry(3.3,64),new THREE.MeshBasicMaterial({color:0x1b5940,transparent:true,opacity:.18,side:THREE.DoubleSide}));
  floor.rotation.x=-Math.PI/2;floor.position.y=-.12;treeRoot.add(floor);
  const trunk=new THREE.Mesh(new THREE.CylinderGeometry(.28,.4,1.3,16),new THREE.MeshStandardMaterial({color:0x795035,roughness:.85}));trunk.position.y=.62;treeRoot.add(trunk);
- // Dark inner core; the visible silhouette is formed by overlapping pine boughs.
- const core=new THREE.Mesh(new THREE.ConeGeometry(2.18,4.05,64,8),new THREE.MeshStandardMaterial({color:0x0b4c2e,roughness:1,flatShading:false}));
- core.position.y=2.58;treeRoot.add(core);
- const branchMats=[0x145f38,0x176b3e,0x1b7544,0x125633].map(c=>new THREE.MeshStandardMaterial({color:c,roughness:1}));
- const leafGeo=new THREE.SphereGeometry(1,7,5);
- const axis=new THREE.Vector3(0,1,0);
- // Each whorl has many downward-sweeping branches, like a real fir tree.
- for(let layer=0;layer<10;layer++){
-  const t=layer/9,y=.82+t*2.92,r=2.02*(1-t)+.16;
-  const count=layer<3?13:11;
+ // A real fir silhouette: trunk and separate radial, downward-sweeping boughs.
+ const trunk=new THREE.Mesh(new THREE.CylinderGeometry(.12,.2,3.9,12),new THREE.MeshStandardMaterial({color:0x70462d,roughness:1}));
+ trunk.position.y=1.95;treeRoot.add(trunk);
+ const branchMats=[0x145f38,0x176b3e,0x1b7544,0x125633,0x207b49].map(c=>new THREE.MeshStandardMaterial({color:c,roughness:1}));
+ const leafGeo=new THREE.SphereGeometry(1,8,6);
+ const up=new THREE.Vector3(0,1,0);
+ for(let layer=0;layer<13;layer++){
+  const t=layer/12,y=.72+t*3.12,r=2.05*(1-t)+.10;
+  const count=layer<4?16:13;
   for(let n=0;n<count;n++){
-   const a=(n/count)*Math.PI*2+layer*.31;
-   const len=r*(.78+(.08*Math.sin(n*7+layer)));
-   const dir=new THREE.Vector3(Math.cos(a),-.28,Math.sin(a)).normalize();
-   const start=new THREE.Vector3(Math.cos(a)*.12,y,Math.sin(a)*.12);
-   const end=start.clone().add(dir.clone().multiplyScalar(len));
+   const a=n/count*Math.PI*2+layer*.27;
+   const len=r*(.88+.08*Math.sin(n*5+layer));
+   const dir=new THREE.Vector3(Math.cos(a),-.34,Math.sin(a)).normalize();
+   const start=new THREE.Vector3(Math.cos(a)*.1,y,Math.sin(a)*.1);
+   const end=start.clone().addScaledVector(dir,len);
    const mid=start.clone().add(end).multiplyScalar(.5);
-   const branch=new THREE.Mesh(new THREE.ConeGeometry(.115,len,7,1),branchMats[(n+layer)%branchMats.length]);
-   branch.position.copy(mid);branch.quaternion.setFromUnitVectors(axis,dir);
-   treeRoot.add(branch);
-   // Small overlapping leaf clusters soften the outline and hide the geometric core.
-   for(let q=1;q<=5;q++){
-    const p=start.clone().lerp(end,q/5);
-    const clump=new THREE.Mesh(leafGeo,branchMats[(n+q+layer)%branchMats.length]);
-    clump.position.copy(p);clump.scale.set(.22*(1-t*.45),.105,.16*(1-t*.35));
-    clump.rotation.y=a;clump.rotation.z=-.22;treeRoot.add(clump);
+   const mat=branchMats[(n+layer)%branchMats.length];
+   const bough=new THREE.Mesh(new THREE.ConeGeometry(.13,len,8,1),mat);
+   bough.position.copy(mid);bough.quaternion.setFromUnitVectors(up,dir);treeRoot.add(bough);
+   // Dense, overlapping needle clusters along each branch create a soft, leafy edge.
+   for(let q=1;q<=8;q++){
+    const p=start.clone().lerp(end,q/8);
+    const clump=new THREE.Mesh(leafGeo,mat);
+    const w=(.24*(1-t*.48))*(.75+.25*Math.sin(q*2+n));
+    clump.position.copy(p);clump.scale.set(w,.105*(1-t*.35),.17*(1-t*.3));
+    clump.rotation.y=a;clump.rotation.z=-.25;treeRoot.add(clump);
    }
+   const tip=new THREE.Mesh(leafGeo,mat);tip.position.copy(end);tip.scale.set(.17,.09,.13);tip.rotation.y=a;treeRoot.add(tip);
   }
  }
- const starShape=new THREE.Shape();for(let k=0;k<10;k++){const a=Math.PI/2+k*Math.PI/5,r=k%2===0?.43:.19,x=Math.cos(a)*r,y=Math.sin(a)*r;if(k===0)starShape.moveTo(x,y);else starShape.lineTo(x,y)}starShape.closePath();
- const star=new THREE.Mesh(new THREE.ExtrudeGeometry(starShape,{depth:.09,bevelEnabled:true,bevelSegments:3,steps:1,bevelSize:.035,bevelThickness:.035}),new THREE.MeshStandardMaterial({color:0xffdf8c,emissive:0xffc34f,emissiveIntensity:1.6,metalness:.35,roughness:.3}));star.position.set(0,4.25,-.05);treeRoot.add(star);
+const starShape=new THREE.Shape();for(let k=0;k<10;k++){const a=Math.PI/2+k*Math.PI/5,r=k%2===0?.43:.19,x=Math.cos(a)*r,y=Math.sin(a)*r;if(k===0)starShape.moveTo(x,y);else starShape.lineTo(x,y)}starShape.closePath();
+ const star=new THREE.Mesh(new THREE.ExtrudeGeometry(starShape,{depth:.09,bevelEnabled:true,bevelSegments:3,steps:1,bevelSize:.035,bevelThickness:.035}),new THREE.MeshStandardMaterial({color:0xffdf8c,emissive:0xffc34f,emissiveIntensity:1.6,metalness:.35,roughness:.3}));star.position.set(0,4.12,-.05);star.rotation.z=.08;treeRoot.add(star);
  const starLight=new THREE.PointLight(0xffd77a,15,7);starLight.position.y=5.2;treeRoot.add(starLight);
  // Garland spirals around the whole tree.
- const pts=[];for(let i=0;i<=420;i++){const t=i/420,y=.72+t*3.22,r=2.34-t*2.22,a=t*Math.PI*20;pts.push(new THREE.Vector3(Math.cos(a)*r,y,Math.sin(a)*r))}
+ const pts=[];for(let i=0;i<=420;i++){const t=i/420,y=.78+t*3.0,r=2.18-t*2.08,a=t*Math.PI*18;pts.push(new THREE.Vector3(Math.cos(a)*r,y,Math.sin(a)*r))}
  const garland=new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts),320,.025,6,false),new THREE.MeshStandardMaterial({color:0xe7c77d,emissive:0x8a5c20,emissiveIntensity:.65,metalness:.55,roughness:.35}));treeRoot.add(garland);
  const lights=[];for(let i=0;i<96;i++){const t=(i+.5)/96,a=i*2.399,r=2.28-t*1.98,y=.78+t*4.12;
   const m=new THREE.Mesh(new THREE.SphereGeometry(.055,8,8),new THREE.MeshStandardMaterial({color:i%3===0?0xffd77a:i%3===1?0xa6e6c0:0xffa8a0,emissive:i%3===0?0xffb83d:0x367c62,emissiveIntensity:1.5}));
