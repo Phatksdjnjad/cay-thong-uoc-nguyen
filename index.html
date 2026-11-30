@@ -227,6 +227,32 @@ body[data-season="newyear"] .brand-icon,body[data-season="tet"] .brand-icon{colo
 body[data-season="tet"] .season-label{color:#ffd36d}
 body[data-season="newyear"] .tree-caption{color:#e8d8a5}
 body[data-season="tet"] .tree-caption{color:#ffd88b}
+
+/* Everyday theme: calm, welcoming and free of holiday-only decorations. */
+body[data-season="neutral"]{
+ --bg:#14231f;--bg2:#203c34;--panel:rgba(25,49,42,.82);
+ --line:rgba(205,225,210,.17);--gold:#c8d9b9;--cream:#f2f5ec;
+ --muted:#bdc9bf;--mint:#b8d5c0;--red:#cf8e7c;
+ background:
+  radial-gradient(ellipse at 50% 12%,rgba(107,151,123,.28),transparent 44%),
+  radial-gradient(ellipse at 10% 78%,rgba(183,201,160,.10),transparent 34%),
+  linear-gradient(145deg,#172a23 0%,#263f35 52%,#101d18 100%);
+}
+body[data-season="neutral"] .ambient:before{background:#b8d6bd;opacity:.13}
+body[data-season="neutral"] .ambient:after{background:#6eaa8a;opacity:.12}
+body[data-season="neutral"] .brand-icon{background:linear-gradient(145deg,#dce9d5,#8eae96);color:#183528;box-shadow:0 0 0 5px rgba(184,214,189,.08),0 10px 34px rgba(100,150,117,.18)}
+body[data-season="neutral"] .intro h1 span{background:linear-gradient(110deg,#e5f0d9,#b9d8c2 55%,#d9e3c8);-webkit-background-clip:text;background-clip:text;color:transparent}
+body[data-season="neutral"] .eyebrow{color:#c5d9c6}
+body[data-season="neutral"] .stat strong,body[data-season="neutral"] .side h2{color:#c8dfc9}
+body[data-season="neutral"] .tree-caption{color:#d3e3d1}
+body[data-season="neutral"] .glass{background:linear-gradient(145deg,rgba(227,241,226,.09),rgba(255,255,255,.035));border-color:rgba(205,225,210,.18)}
+body[data-season="neutral"] .music-dock{border-color:rgba(190,220,196,.25);background:linear-gradient(135deg,rgba(37,72,55,.97),rgba(17,39,29,.97))}
+body[data-season="neutral"] .music-toggle{background:linear-gradient(145deg,#dce9d5,#9cbea2);color:#183528;border-color:#dce9d566}
+body[data-season="neutral"] .music-toggle.next-track{background:#ffffff10;color:#d5e5d1;border-color:#dce9d544}
+body[data-season="neutral"] #snow,body[data-season="neutral"] #snowBtn{display:none!important}
+body[data-season="neutral"] .season-label{color:#c8dfc9}
+body[data-season="neutral"] .bottom-text strong{color:#d5e5d1}
+
 </style>
 </head>
 <body>
@@ -278,13 +304,33 @@ function getFestivalSeason(now=new Date()){
 }
 function applyFestivalSeason(){
  const season=getFestivalSeason();document.body.dataset.season=season.id;
- document.documentElement.style.setProperty('--season-accent',season.id==='tet'?'#ffd36d':season.id==='newyear'?'#f5d27b':'#e9c783');
- const meta=document.querySelector('meta[name="theme-color"]');if(meta)meta.content=season.id==='tet'?'#681b20':season.id==='newyear'?'#1b2850':'#071a19';
+ document.documentElement.style.setProperty('--season-accent',season.id==='tet'?'#ffd36d':season.id==='newyear'?'#f5d27b':season.id==='neutral'?'#b9d8c2':'#e9c783');
+ const meta=document.querySelector('meta[name="theme-color"]');if(meta)meta.content=season.id==='tet'?'#681b20':season.id==='newyear'?'#1b2850':season.id==='neutral'?'#14231f':'#071a19';
  document.title='Cây Thông Ước Nguyện — '+season.label;
  const sub=document.querySelector('.brand-sub');if(sub){sub.textContent=season.icon+' '+season.label;sub.insertAdjacentHTML('afterend','<div class="season-label">'+season.icon+' '+season.label+'</div>')}
  const caption=document.querySelector('.tree-caption');if(caption)caption.textContent=season.caption;
  const heading=document.querySelector('.side .glass h2');if(heading)heading.textContent=season.title;
  const intro=document.querySelector('.side .glass p');if(intro)intro.textContent=season.message;
+ const eyebrow=document.querySelector('.intro .eyebrow'),title=document.querySelector('.intro h1'),description=document.querySelector('.intro p');
+ if(season.id==='neutral'){
+  if(eyebrow)eyebrow.textContent='Một góc nhỏ cho những điều tốt đẹp';
+  if(title)title.innerHTML='Gửi gắm điều ước,<br><span>lan tỏa yêu thương.</span>';
+  if(description)description.textContent='Một nơi bình yên để gửi lời chúc, chia sẻ niềm vui và lưu giữ những điều ý nghĩa mỗi ngày.';
+  const countdown=document.getElementById('countdown');if(countdown)countdown.hidden=true;
+  const snowBtn=document.getElementById('snowBtn');if(snowBtn)snowBtn.hidden=true;
+  const snow=document.getElementById('snow');if(snow)snow.hidden=true;
+  const feature=document.querySelector('.feature-row:last-child');
+  if(feature){const strong=feature.querySelector('strong'),span=feature.querySelector('span');if(strong)strong.textContent='Không gian bình yên';if(span)span.textContent='Một góc nhỏ dành cho những lời chúc mỗi ngày.';const icon=feature.querySelector('.feature-icon');if(icon)icon.textContent='🌿'}
+  const cardBtn=document.getElementById('cardBtn');if(cardBtn)cardBtn.textContent='✉ Tạo thiệp lời chúc';
+ }else{
+  if(eyebrow)eyebrow.textContent='Mùa của yêu thương · 2026';
+  if(title)title.innerHTML='Điều ước nhỏ,<br><span>ánh sáng diệu kỳ.</span>';
+  if(description)description.textContent=season.id==='tet'?'Gửi nhau những lời chúc bình an, may mắn và đủ đầy trong năm mới.':season.id==='newyear'?'Khép lại điều cũ, mở ra năm mới với thật nhiều hy vọng và niềm vui.':'Mỗi quả châu là một lời nhắn, mỗi ánh đèn là một niềm vui. Hãy để cây thông lưu giữ những điều ấm áp nhất của mùa Giáng Sinh.';
+  const countdown=document.getElementById('countdown');if(countdown)countdown.hidden=false;
+  const snowBtn=document.getElementById('snowBtn');if(snowBtn)snowBtn.hidden=false;
+  const snow=document.getElementById('snow');if(snow)snow.hidden=false;
+  const cardBtn=document.getElementById('cardBtn');if(cardBtn)cardBtn.textContent=season.id==='tet'?'🧧 Tạo thiệp chúc Tết':season.id==='newyear'?'🎆 Tạo thiệp năm mới':'🎄 Tạo thiệp Giáng Sinh';
+ }
 }
 applyFestivalSeason();
 const KEY='wish-tree-premium-v3';
