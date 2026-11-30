@@ -492,8 +492,8 @@ async function syncPendingWishes(){
   console.warn('Đồng bộ lời chúc đang chờ chưa thành công:',error.message);
  }finally{syncingPending=false;}
 }
-addEventListener('online',()=>{if(cloudClient)syncPendingWishes();else connectCloud();});
-document.addEventListener('visibilitychange',()=>{if(!document.hidden&&navigator.onLine){if(cloudClient)syncPendingWishes();else connectCloud();}});
+addEventListener('online',()=>{if(!cloudReady)connectCloud();else syncPendingWishes();});
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&navigator.onLine){if(!cloudReady)connectCloud();else syncPendingWishes();}});
 function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}function toast(s){$('toast').textContent=s;$('toast').classList.add('show');clearTimeout(toastTimer);toastTimer=setTimeout(()=>$('toast').classList.remove('show'),2400)}function open(id){$(id).classList.add('open');document.body.style.overflow='hidden';const f=$(id).querySelector('input,textarea,button');if(f)setTimeout(()=>f.focus(),80)}function close(id){$(id).classList.remove('open');if(id==='viewModal'&&location.hash.startsWith('#wish='))history.replaceState(null,'',location.pathname+location.search);if(!document.querySelector('.modal.open')){document.body.style.overflow='';if(lastFocus?.isConnected)lastFocus.focus()}}
 // Nhạc Noel không lời: giữ giai điệu Jingle Bells rõ ràng, nhịp vui tươi.
 let audioCtx=null, masterGain=null, musicTimer=null, musicStep=0;
