@@ -322,15 +322,18 @@ function playMusicNote(){
  const step=musicStep%melody.length;
  const chord=chords[Math.floor(musicStep/8)%chords.length];
 
- // Hợp âm nền nhẹ, không lấn át giai điệu chính.
+ // Lớp hợp âm kéo dài nhẹ để các nốt nối với nhau, không bị rời rạc.
  if(musicStep%8===0){
-  chord.forEach((f,k)=>playTone(f,1.7,k===0?.022:.014,'sine',.08));
-  playTone(chord[0]/2,1.2,.035,'triangle',.04);
+  chord.forEach((f,k)=>playTone(f,2.65,k===0?.018:.012,'sine',.22));
+  playTone(chord[0]/2,2.35,.025,'triangle',.2);
  }
 
- // Một tiếng chuông chính và một lớp ngân rất nhẹ để nghe rõ từng nốt.
- playTone(melody[step],.255,.20,'sine',.008);
- playTone(melody[step],.20,.055,'triangle',.008);
+ // Chuông Noel ấm hơn: nốt ngân qua nhịp kế tiếp và có họa âm dịu.
+ const note=melody[step];
+ playTone(note,.365,.145,'sine',.035);
+ playTone(note*2,.24,.018,'sine',.025);
+ // Lớp đệm quãng tám thấp giúp giai điệu có thân âm, liền mạch hơn.
+ playTone(note/2,.31,.022,'triangle',.045);
  musicStep++;
 }
 function musicUI(playing){
@@ -357,7 +360,7 @@ async function startMusic(){
   if(musicTimer)return;
   musicStep=0;playMusicNote();musicTimer=setInterval(()=>{
    if(audioCtx&&audioCtx.state==='running')playMusicNote();
-  },320);
+  },300);
   musicUI(true);
  }catch(error){
   console.error('Music playback error:',error);
