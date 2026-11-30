@@ -413,10 +413,35 @@ function init3DTree(){
  const floor=new THREE.Mesh(new THREE.CircleGeometry(3.3,64),new THREE.MeshBasicMaterial({color:0x1b5940,transparent:true,opacity:.18,side:THREE.DoubleSide}));
  floor.rotation.x=-Math.PI/2;floor.position.y=-.12;treeRoot.add(floor);
  const trunk=new THREE.Mesh(new THREE.CylinderGeometry(.28,.4,1.3,16),new THREE.MeshStandardMaterial({color:0x795035,roughness:.85}));trunk.position.y=.62;treeRoot.add(trunk);
- // One continuous tree silhouette with soft, layered branch skirts.
- const profile=[new THREE.Vector2(.24,.58),new THREE.Vector2(2.28,.58),new THREE.Vector2(2.42,.72),new THREE.Vector2(2.34,.82),new THREE.Vector2(2.08,1.02),new THREE.Vector2(1.88,1.18),new THREE.Vector2(2,1.25),new THREE.Vector2(1.88,1.38),new THREE.Vector2(1.58,1.63),new THREE.Vector2(1.43,1.78),new THREE.Vector2(1.56,1.86),new THREE.Vector2(1.43,2),new THREE.Vector2(1.16,2.24),new THREE.Vector2(1.02,2.4),new THREE.Vector2(1.14,2.48),new THREE.Vector2(1,2.62),new THREE.Vector2(.78,2.84),new THREE.Vector2(.64,3),new THREE.Vector2(.76,3.08),new THREE.Vector2(.61,3.22),new THREE.Vector2(.4,3.45),new THREE.Vector2(.24,3.66),new THREE.Vector2(.08,3.88),new THREE.Vector2(0,4.02)];
- const foliage=new THREE.Mesh(new THREE.LatheGeometry(profile,96),new THREE.MeshStandardMaterial({color:0x12623d,roughness:.94,metalness:0}));treeRoot.add(foliage);
- for(let k=0;k<4;k++){const y=.9+k*.78,r=[2.18,1.72,1.28,.78][k];for(let n=0;n<28;n++){const a=n*Math.PI*2/28+(k%2)*.09;const tip=new THREE.Mesh(new THREE.SphereGeometry(.105-k*.012,8,6),new THREE.MeshStandardMaterial({color:k%2?0x176d43:0x1a7548,roughness:1}));tip.scale.set(1.5,.55,.85);tip.position.set(Math.cos(a)*r,y,Math.sin(a)*r);treeRoot.add(tip)}}
+ // Dark inner core; the visible silhouette is formed by overlapping pine boughs.
+ const core=new THREE.Mesh(new THREE.ConeGeometry(2.18,4.05,64,8),new THREE.MeshStandardMaterial({color:0x0b4c2e,roughness:1,flatShading:false}));
+ core.position.y=2.58;treeRoot.add(core);
+ const branchMats=[0x145f38,0x176b3e,0x1b7544,0x125633].map(c=>new THREE.MeshStandardMaterial({color:c,roughness:1}));
+ const leafGeo=new THREE.SphereGeometry(1,7,5);
+ const axis=new THREE.Vector3(0,1,0);
+ // Each whorl has many downward-sweeping branches, like a real fir tree.
+ for(let layer=0;layer<10;layer++){
+  const t=layer/9,y=.82+t*2.92,r=2.02*(1-t)+.16;
+  const count=layer<3?13:11;
+  for(let n=0;n<count;n++){
+   const a=(n/count)*Math.PI*2+layer*.31;
+   const len=r*(.78+(.08*Math.sin(n*7+layer)));
+   const dir=new THREE.Vector3(Math.cos(a),-.28,Math.sin(a)).normalize();
+   const start=new THREE.Vector3(Math.cos(a)*.12,y,Math.sin(a)*.12);
+   const end=start.clone().add(dir.clone().multiplyScalar(len));
+   const mid=start.clone().add(end).multiplyScalar(.5);
+   const branch=new THREE.Mesh(new THREE.ConeGeometry(.115,len,7,1),branchMats[(n+layer)%branchMats.length]);
+   branch.position.copy(mid);branch.quaternion.setFromUnitVectors(axis,dir);branch.rotateX(Math.PI);
+   treeRoot.add(branch);
+   // Small overlapping leaf clusters soften the outline and hide the geometric core.
+   for(let q=1;q<=5;q++){
+    const p=start.clone().lerp(end,q/5);
+    const clump=new THREE.Mesh(leafGeo,branchMats[(n+q+layer)%branchMats.length]);
+    clump.position.copy(p);clump.scale.set(.22*(1-t*.45),.105,.16*(1-t*.35));
+    clump.rotation.y=a;clump.rotation.z=-.22;treeRoot.add(clump);
+   }
+  }
+ }
  const starShape=new THREE.Shape();for(let k=0;k<10;k++){const a=Math.PI/2+k*Math.PI/5,r=k%2===0?.43:.19,x=Math.cos(a)*r,y=Math.sin(a)*r;if(k===0)starShape.moveTo(x,y);else starShape.lineTo(x,y)}starShape.closePath();
  const star=new THREE.Mesh(new THREE.ExtrudeGeometry(starShape,{depth:.09,bevelEnabled:true,bevelSegments:3,steps:1,bevelSize:.035,bevelThickness:.035}),new THREE.MeshStandardMaterial({color:0xffdf8c,emissive:0xffc34f,emissiveIntensity:1.6,metalness:.35,roughness:.3}));star.position.set(0,4.25,-.05);treeRoot.add(star);
  const starLight=new THREE.PointLight(0xffd77a,15,7);starLight.position.y=5.2;treeRoot.add(starLight);
