@@ -410,7 +410,7 @@ const roomNames={'cong-dong':'Cộng đồng','lop-hoc':'Lớp học','gia-dinh'
 const colors=['#d94e4e','#e7c36e','#5d9d8b','#8e9ed0','#e4a4a2','#c9d7b1','#b78bce','#f0a66a'];
 const reduceMotion=window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 if(!['cong-dong','lop-hoc','gia-dinh','ban-be'].includes(currentRoom))currentRoom='cong-dong';
-let wishes=load(),selected=0,currentId=null,lightMode=0,snowOn=!reduceMotion&&document.body.dataset.season!=='tet',particles=[],ctx,treeCanvas,treeCtx,raf,snowRaf,toastTimer,ornamentPoints=[];
+let wishes=load(),selected=0,currentId=null,lightMode=0,snowOn=!reduceMotion&&document.body.dataset.season==='christmas',particles=[],ctx,treeCanvas,treeCtx,raf,snowRaf,toastTimer,ornamentPoints=[];
 const $=id=>document.getElementById(id);const musicDock=document.querySelector('.music-dock');function load(){try{let x=JSON.parse(localStorage.getItem(KEY));return Array.isArray(x)?x:[]}catch{return []}}function save(){try{localStorage.setItem(KEY,JSON.stringify(wishes))}catch{toast('Trình duyệt không cho phép lưu dữ liệu.')}}
 let cloudClient=null,cloudChannel=null,cloudReady=false;
 const CLOUD_URL='https://zdknwexdfcntvjycargk.supabase.co';
@@ -654,7 +654,7 @@ function init3DTree(){
  const auroraMat=[0x39c7a0,0x55b9d0,0x8bdc9b].map(c=>new THREE.MeshBasicMaterial({color:c,transparent:true,opacity:.16,depthWrite:false}));
  for(let band=0;band<3;band++){const points=[];for(let j=0;j<=24;j++){const x=-15+j*1.25,y=8.2+Math.sin(j*.34+band*.9)*.8+Math.sin(j*.16+band)*.45-band*.58;points.push(new THREE.Vector3(x,y,-20.8+band*.03))}const curve=new THREE.CatmullRomCurve3(points);const ribbon=new THREE.Mesh(new THREE.TubeGeometry(curve,100,.19+band*.035,8,false),auroraMat[band]);skyGroup.add(ribbon)}
  villageRoot=new THREE.Group();treeScene.add(villageRoot);treeRoot=new THREE.Group();treeScene.add(treeRoot);
- const floor=new THREE.Mesh(new THREE.CircleGeometry(11.5,128),new THREE.MeshStandardMaterial({color:activeSeason==='tet'?0x78904c:0xf4f5ed,roughness:.95,metalness:0,side:THREE.DoubleSide}));
+ const floor=new THREE.Mesh(new THREE.CircleGeometry(11.5,128),new THREE.MeshStandardMaterial({color:activeSeason==='tet'?0x78904c:activeSeason==='newyear'?0x344a3b:0xf4f5ed,roughness:.95,metalness:0,side:THREE.DoubleSide}));
  floor.rotation.x=-Math.PI/2;floor.position.y=-.12;villageRoot.add(floor);
  // Clearly visible brown trunk beneath the particle canopy.
  const bark=new THREE.MeshStandardMaterial({color:0x79502f,roughness:1});
@@ -764,8 +764,8 @@ function init3DTree(){
  // Small wrapped gifts beside the trunk.
  const giftColors=[0xb52e37,0x236b50,0xd8a63f];
  for(let n=0;n<3;n++){const a=n*Math.PI*2/3+.3,r=.62,box=new THREE.Mesh(new THREE.BoxGeometry(.38,.34,.34),new THREE.MeshStandardMaterial({color:giftColors[n],roughness:.65}));box.position.set(Math.cos(a)*r,.22,Math.sin(a)*r);box.rotation.y=a;villageRoot.add(box);const ribbon=new THREE.Mesh(new THREE.BoxGeometry(.07,.36,.36),new THREE.MeshStandardMaterial({color:0xf4d58a,metalness:.2}));ribbon.position.copy(box.position);ribbon.rotation.y=a;villageRoot.add(ribbon)}
- // Ông già Noel chỉ xuất hiện trong các mùa Giáng Sinh và Tết Tây.
- if(activeSeason!=='tet'){
+ // Ông già Noel chỉ xuất hiện trong mùa Giáng Sinh.
+ if(activeSeason==='christmas'){
  const santa=new THREE.Group();santa.position.set(1.68,.10,1.08);santa.scale.setScalar(.9);villageRoot.add(santa);
  const sm=(c,r=.82,m=0)=>new THREE.MeshStandardMaterial({color:c,roughness:r,metalness:m});
  const red=sm(0xb91425),red2=sm(0xd52b37),fur=sm(0xfff5e5),skin=sm(0xf4c29b),black=sm(0x241d1b),gold=sm(0xf5c44e,.35,.4);
@@ -812,10 +812,10 @@ function init3DTree(){
  }
 // A complete miniature village surrounding the central tree.
  const villageMat=(c,r=.82,m=0)=>new THREE.MeshStandardMaterial({color:c,roughness:r,metalness:m});
- const snowWhite=villageMat(activeSeason==='tet'?0xf5e8c8:0xf4f5ed),snowShade=villageMat(activeSeason==='tet'?0xd8b878:0xd8e5e4),wood=villageMat(0x70452f),woodLight=villageMat(activeSeason==='tet'?0xb87842:0x98603c),roofRed=villageMat(activeSeason==='tet'?0xb52b32:0x9d3030),roofBlue=villageMat(activeSeason==='tet'?0x8d2630:0x31566a),windowGold=new THREE.MeshStandardMaterial({color:0xffd879,emissive:0xffb52e,emissiveIntensity:1.15}),villageDark=villageMat(0x292d30),villageGreen=villageMat(0x18583a);
+ const snowWhite=villageMat(activeSeason==='tet'?0xf5e8c8:activeSeason==='newyear'?0x8a9278:0xf4f5ed),snowShade=villageMat(activeSeason==='tet'?0xd8b878:activeSeason==='newyear'?0x9b8d68:0xd8e5e4),wood=villageMat(0x70452f),woodLight=villageMat(activeSeason==='tet'?0xb87842:activeSeason==='newyear'?0x9b7048:0x98603c),roofRed=villageMat(activeSeason==='tet'?0xb52b32:activeSeason==='newyear'?0x8f3035:0x9d3030),roofBlue=villageMat(activeSeason==='tet'?0x8d2630:activeSeason==='newyear'?0x3d526c:0x31566a),windowGold=new THREE.MeshStandardMaterial({color:0xffd879,emissive:0xffb52e,emissiveIntensity:1.15}),villageDark=villageMat(0x292d30),villageGreen=villageMat(0x18583a);
  // Snowy raised island under the railway and cottages.
   // Mặt tuyết liền mạch, không còn bệ tròn nổi tách biệt.
- const snowTop=new THREE.Mesh(new THREE.CircleGeometry(11.5,128),villageMat(activeSeason==='tet'?0x81934d:0xf4f5ed));snowTop.rotation.x=-Math.PI/2;snowTop.position.y=-.13;villageRoot.add(snowTop);
+ const snowTop=new THREE.Mesh(new THREE.CircleGeometry(11.5,128),villageMat(activeSeason==='tet'?0x81934d:activeSeason==='newyear'?0x425a43:0xf4f5ed));snowTop.rotation.x=-Math.PI/2;snowTop.position.y=-.13;villageRoot.add(snowTop);
  // Cozy timber cottages with pitched snowy roofs, glowing windows and doors.
  villageSmoke=[];villageLanterns=[];villageFirs=[];
  function makeCottage(x,z,rot,scale,roofColor){
@@ -831,7 +831,7 @@ function init3DTree(){
   const roofMat=villageMat(roofColor,.88),roofSnow=snowWhite;
   for(const side of [-1,1]){
    const panel=new THREE.Mesh(new THREE.BoxGeometry(.72,.12,1.18),roofMat);panel.position.set(side*.25,1.0,0);panel.rotation.z=-side*.62;g.add(panel);
-   if(activeSeason!=='tet'){const cap=new THREE.Mesh(new THREE.BoxGeometry(.76,.055,1.2),roofSnow);cap.position.set(side*.25,1.075,0);cap.rotation.z=-side*.62;g.add(cap);}
+   if(activeSeason==='christmas'){const cap=new THREE.Mesh(new THREE.BoxGeometry(.76,.055,1.2),roofSnow);cap.position.set(side*.25,1.075,0);cap.rotation.z=-side*.62;g.add(cap);}
   }
   const chimney=new THREE.Mesh(new THREE.BoxGeometry(.16,.38,.17),wood);chimney.position.set(-.3,1.16,-.18);g.add(chimney);
   // Khói ống khói bay lên chậm, tạo chuyển động nhẹ cho từng căn nhà.
@@ -857,12 +857,12 @@ function init3DTree(){
  makeCottage(4.65,-5.05,-.35,.48,0x9b3030);
  // Snowy hills soften the horizon behind the houses.
  for(const h of [[-6.1,-3.4,1.35,.42],[6.1,-3.4,1.35,.42],[-2.8,-6.1,1.7,.48],[2.8,-6.1,1.7,.48]]){
-  const hill=new THREE.Mesh(new THREE.SphereGeometry(1,18,12),villageMat(activeSeason==='tet'?0x71884a:0xf4f5ed));hill.position.set(h[0],-.22,h[1]);hill.scale.set(h[2],h[3],.85);villageRoot.add(hill);
+  const hill=new THREE.Mesh(new THREE.SphereGeometry(1,18,12),villageMat(activeSeason==='tet'?0x71884a:activeSeason==='newyear'?0x344d3a:0xf4f5ed));hill.position.set(h[0],-.22,h[1]);hill.scale.set(h[2],h[3],.85);villageRoot.add(hill);
  }
  // A small frozen pond with a snowy bank, away from the central railway.
- const pondBank=new THREE.Mesh(new THREE.CircleGeometry(1.18,48),villageMat(activeSeason==='tet'?0x9b8a54:0xf4f5ed));pondBank.rotation.x=-Math.PI/2;pondBank.position.set(-6.35,-.105,-.05);pondBank.scale.set(1.35,.72,1);villageRoot.add(pondBank);
- const pond=new THREE.Mesh(new THREE.CircleGeometry(1,48),new THREE.MeshStandardMaterial({color:activeSeason==='tet'?0x4b9e91:0x8fcbd0,metalness:.22,roughness:.18,transparent:true,opacity:.9}));pond.rotation.x=-Math.PI/2;pond.position.set(-6.35,-.09,-.05);pond.scale.set(1.32,.7,1);villageRoot.add(pond);
- if(activeSeason!=='tet')for(let n=0;n<3;n++){const ring=new THREE.Mesh(new THREE.TorusGeometry(.28+n*.2,.012,6,48),new THREE.MeshBasicMaterial({color:0xe6ffff,transparent:true,opacity:.55}));ring.rotation.x=Math.PI/2;ring.position.set(-6.35,-.075+n*.001,-.05);ring.scale.set(1.25,.68,1);villageRoot.add(ring)}
+ const pondBank=new THREE.Mesh(new THREE.CircleGeometry(1.18,48),villageMat(activeSeason==='tet'?0x9b8a54:activeSeason==='newyear'?0x756e50:0xf4f5ed));pondBank.rotation.x=-Math.PI/2;pondBank.position.set(-6.35,-.105,-.05);pondBank.scale.set(1.35,.72,1);villageRoot.add(pondBank);
+ const pond=new THREE.Mesh(new THREE.CircleGeometry(1,48),new THREE.MeshStandardMaterial({color:activeSeason==='tet'?0x4b9e91:activeSeason==='newyear'?0x284f60:0x8fcbd0,metalness:.22,roughness:.18,transparent:true,opacity:.9}));pond.rotation.x=-Math.PI/2;pond.position.set(-6.35,-.09,-.05);pond.scale.set(1.32,.7,1);villageRoot.add(pond);
+ if(activeSeason==='christmas')for(let n=0;n<3;n++){const ring=new THREE.Mesh(new THREE.TorusGeometry(.28+n*.2,.012,6,48),new THREE.MeshBasicMaterial({color:0xe6ffff,transparent:true,opacity:.55}));ring.rotation.x=Math.PI/2;ring.position.set(-6.35,-.075+n*.001,-.05);ring.scale.set(1.25,.68,1);villageRoot.add(ring)}
 
  // Small snow-covered firs scattered between the houses.
  function makeVillageFir(x,z,h){
@@ -870,11 +870,11 @@ function init3DTree(){
   const trunk=new THREE.Mesh(new THREE.CylinderGeometry(.055,.08,.38,8),wood);trunk.position.y=.19;g.add(trunk);
   for(let k=0;k<3;k++){
    const r=.34*(1-k*.22),cone=new THREE.Mesh(new THREE.ConeGeometry(r,h*.38,9),villageGreen);cone.position.y=.42+k*h*.22;g.add(cone);
-   if(activeSeason!=='tet'){const snowCap=new THREE.Mesh(new THREE.ConeGeometry(r*.92,h*.22,9),snowWhite);snowCap.position.y=.52+k*h*.22;g.add(snowCap);}
+   if(activeSeason==='christmas'){const snowCap=new THREE.Mesh(new THREE.ConeGeometry(r*.92,h*.22,9),snowWhite);snowCap.position.y=.52+k*h*.22;g.add(snowCap);}
   }
  }
- if(activeSeason!=='tet')[[ -4.15,.9,.95],[4.15,.9,.95],[-4.05,-2.45,1.15],[4.05,-2.45,1.15],[-2.65,-3.85,.85],[2.65,-3.85,.85]].forEach(p=>makeVillageFir(p[0],p[1],p[2]));
- if(activeSeason!=='tet')[[-6.0,-2.65,1.15],[6.0,-2.65,1.15],[-5.65,-4.25,.9],[5.65,-4.25,.9],[-7.0,.9,.85],[7.0,.9,.85]].forEach(p=>makeVillageFir(p[0],p[1],p[2]));
+ if(activeSeason==='christmas')[[ -4.15,.9,.95],[4.15,.9,.95],[-4.05,-2.45,1.15],[4.05,-2.45,1.15],[-2.65,-3.85,.85],[2.65,-3.85,.85]].forEach(p=>makeVillageFir(p[0],p[1],p[2]));
+ if(activeSeason==='christmas')[[-6.0,-2.65,1.15],[6.0,-2.65,1.15],[-5.65,-4.25,.9],[5.65,-4.25,.9],[-7.0,.9,.85],[7.0,.9,.85]].forEach(p=>makeVillageFir(p[0],p[1],p[2]));
  // Lồng đèn đỏ vàng trong làng ngày Tết.
  function makeLantern(x,z){
   const g=new THREE.Group();g.position.set(x,-.12,z);villageRoot.add(g);
@@ -927,7 +927,7 @@ function init3DTree(){
   const hat=new THREE.Mesh(new THREE.CylinderGeometry(.14,.14,.12,10),villageDark);hat.position.y=.84;g.add(hat);
   const brim=new THREE.Mesh(new THREE.CylinderGeometry(.2,.2,.045,10),villageDark);brim.position.y=.77;g.add(brim);
  }
- if(activeSeason!=='tet'){makeSnowman(-4.15,1.85);makeSnowman(4.15,1.85);}
+ if(activeSeason==='christmas'){makeSnowman(-4.15,1.85);makeSnowman(4.15,1.85);}
  // Những hộp quà nhỏ rải quanh lối đi vào quảng trường.
  function makeGift(x,z,color,size=.42){
   const g=new THREE.Group();g.position.set(x,-.1,z);g.scale.setScalar(.78);villageRoot.add(g);
@@ -1230,7 +1230,7 @@ $('copyBtn').onclick=()=>{if(navigator.clipboard){navigator.clipboard.writeText(
 let snowCanvas=$('snow'),snowCtx=snowCanvas.getContext('2d');function resizeSnow(){snowCanvas.width=innerWidth*devicePixelRatio;snowCanvas.height=innerHeight*devicePixelRatio;snowCtx.setTransform(devicePixelRatio,0,0,devicePixelRatio,0,0);particles=Array.from({length:Math.min(850,Math.max(320,Math.floor(innerWidth/1.8)))},()=>{const depth=Math.random();return{x:Math.random()*innerWidth,y:Math.random()*innerHeight,r:.35+Math.pow(depth,2)*1.55,v:.28+depth*1.15,a:.16+depth*.48,drift:.08+depth*.3}})}function snowFrame(){if(!snowOn)return;snowCtx.clearRect(0,0,innerWidth,innerHeight);for(let p of particles){snowCtx.beginPath();snowCtx.arc(p.x,p.y,p.r,0,Math.PI*2);snowCtx.fillStyle=`rgba(255,255,255,${p.a})`;snowCtx.fill();p.y+=p.v;p.x+=Math.sin(p.y*.008+performance.now()*.00025)*p.drift;if(p.y>innerHeight+4){p.y=-4;p.x=Math.random()*innerWidth}}snowRaf=requestAnimationFrame(snowFrame)}addEventListener('resize',resizeSnow);
 // Canvas hit-testing: select a hanging ornament.
 treeCanvas=$('treeCanvas');treeCanvas.style.touchAction='none';try{init3DTree()}catch(error){console.warn('Không khởi tạo được cây 3D:',error);treeRenderer=null;treeScene=null;treeRoot=null;document.querySelector('.tree-hint').textContent='Thiết bị chưa hỗ trợ hiển thị 3D. Hãy thử trình duyệt khác.';}drawTree();addEventListener('resize',resize3DTree);
-resizeSnow();if(snowOn)snowFrame();if(document.body.dataset.season==='tet'){$('snow').hidden=true;$('snowBtn').hidden=true;}renderPicker();stats();updateCountdown();setInterval(updateCountdown,60000);animateTree();connectCloud();
+resizeSnow();if(snowOn)snowFrame();if(document.body.dataset.season!=='christmas'){$('snow').hidden=true;$('snowBtn').hidden=true;}renderPicker();stats();updateCountdown();setInterval(updateCountdown,60000);animateTree();connectCloud();
 let sharedWish='';try{sharedWish=decodeURIComponent(location.hash.replace(/^#wish=/,''))}catch{}if(location.hash.startsWith('#wish=')&&sharedWish)showWish(sharedWish,false);
 })();
 </script>
