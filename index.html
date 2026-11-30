@@ -586,7 +586,7 @@ function stopMusic(){
 }
 $('musicToggle').addEventListener('click',()=>musicTimer?stopMusic():startMusic());
 $('musicTitle').textContent=musicSeason==='christmas'?'Giai điệu Giáng Sinh':seasonalTracks[musicSeason]?.name||'Nhạc nền tự động';
-// Thử phát ngay khi tải trang; nếu trình duyệt chặn, phát lại ở lần tương tác đầu tiên.
+// Chỉ khởi tạo âm thanh sau thao tác thật của người dùng để tuân thủ chính sách autoplay.
 let musicUnlockDone=false;
 async function unlockMusic(){
  if(musicUnlockDone||musicTimer)return;
@@ -596,7 +596,6 @@ async function unlockMusic(){
 window.addEventListener('pointerdown',unlockMusic,{once:true,passive:true});
 window.addEventListener('keydown',unlockMusic,{once:true});
 window.addEventListener('touchstart',unlockMusic,{once:true,passive:true});
-startMusic();
 $('musicNext').addEventListener('click',()=>{if(musicSeason!=='christmas'){musicStep=0;if(musicTimer){clearTimeout(musicTimer);musicTimer=true;scheduleMusic();}toast('Nhạc '+(seasonalTracks[musicSeason]?.name||'theo mùa')+' sẽ tiếp tục phát.');return;}trackIndex=(trackIndex+1)%melodies.length;melody=melodies[trackIndex];musicStep=0;let labels=['Giai điệu chuông Noel','Đêm đông ấm áp','Ánh sao mùa lễ'];$('musicTitle').textContent=labels[trackIndex];if(musicTimer){clearTimeout(musicTimer);musicTimer=true;scheduleMusic();}toast('Đã đổi sang '+labels[trackIndex]);});
 $('sortWish').addEventListener('change',renderList);
 $('roomSelect').value=currentRoom in roomNames?currentRoom:'cong-dong';
@@ -812,6 +811,7 @@ function init3DTree(){
  }
 // A complete miniature village surrounding the central tree.
  const villageMat=(c,r=.82,m=0)=>new THREE.MeshStandardMaterial({color:c,roughness:r,metalness:m});
+ const gold=villageMat(0xf5c44e,.35,.4);
  const snowWhite=villageMat(activeSeason==='tet'?0xf5e8c8:activeSeason==='newyear'?0x8a9278:activeSeason==='neutral'?0xd9c99b:0xf4f5ed),snowShade=villageMat(activeSeason==='tet'?0xd8b878:activeSeason==='newyear'?0x9b8d68:activeSeason==='neutral'?0xb5a77b:0xd8e5e4),wood=villageMat(0x70452f),woodLight=villageMat(activeSeason==='tet'?0xb87842:activeSeason==='newyear'?0x9b7048:activeSeason==='neutral'?0x9a704b:0x98603c),roofRed=villageMat(activeSeason==='tet'?0xb52b32:activeSeason==='newyear'?0x8f3035:activeSeason==='neutral'?0x98734d:0x9d3030),roofBlue=villageMat(activeSeason==='tet'?0x8d2630:activeSeason==='newyear'?0x3d526c:activeSeason==='neutral'?0x627b69:0x31566a),windowGold=new THREE.MeshStandardMaterial({color:0xffd879,emissive:0xffb52e,emissiveIntensity:1.15}),villageDark=villageMat(0x292d30),villageGreen=villageMat(0x18583a);
  // Snowy raised island under the railway and cottages.
   // Mặt tuyết liền mạch, không còn bệ tròn nổi tách biệt.
