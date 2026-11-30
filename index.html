@@ -1105,8 +1105,11 @@ const ornamentGroups={
 };
 function renderPicker(){
  const box=$('ornamentPicker');box.replaceChildren();
- const q=$('ornamentSearch').value.trim().toLocaleLowerCase('vi'),cat=$('ornamentCategory').value;
- const list=ornaments.filter(o=>(cat==='all'||(ornamentGroups[cat]||[]).includes(o))&&(!q||o.includes(q)));
+ const q=$('ornamentSearch').value.trim().toLocaleLowerCase('vi'),cat=$('ornamentCategory').value,season=document.body.dataset.season||'neutral';
+ const seasonItems={christmas:['🎁','🔔','⭐','❄️','🦌','🎀','☃️','🕯️','🧦','🌲','🛷','🎄','🎅','🤶','🧑‍🎄','⛄','🌨️','🌠'],newyear:['🎆','🎇','🎊','🎉','🎈','🪩','⭐','🌟','💫','🎐','🎏','🎍'],tet:['🧧','🏮','🪔','🎋','🎍','🎎','🎏','🌼','🌸','🍊','🌻','💐'],neutral:['🌿','🌱','🌳','🌼','🌷','🌻','🪴','🦋','🌈','☀️','💐','🍀','🌹']};
+ const seasonNames={christmas:'Giáng Sinh',newyear:'Năm mới',tet:'Tết',neutral:'Ngày thường'};
+ const seasonOption=$('ornamentCategory').querySelector('option[value="christmas"]');if(seasonOption)seasonOption.textContent=seasonNames[season]+' đặc trưng';
+ const list=ornaments.filter(o=>(cat==='all'||(cat==='christmas'?seasonItems[season].includes(o):(ornamentGroups[cat]||[]).includes(o)))&&(!q||o.includes(q)));
  $('ornamentCountHint').textContent=list.length+' / '+ornaments.length+' lựa chọn';
  list.forEach(o=>{
   const i=ornaments.indexOf(o),b=document.createElement('button');
