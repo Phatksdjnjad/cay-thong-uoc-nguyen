@@ -485,7 +485,7 @@ function init3DTree(){
 }
 function drawTree(){
  if(!treeRoot)return;
- treeWishMeshes.forEach(o=>{treeRoot.remove(o);if(o.material?.map)o.material.map.dispose();o.material?.dispose()});treeWishMeshes=[];
+ treeWishMeshes.forEach(o=>{treeRoot.remove(o);o.traverse(child=>{if(child.geometry)child.geometry.dispose();if(child.material){if(child.material.map)child.material.map.dispose();child.material.dispose()}})});treeWishMeshes=[];
  const list=wishes.filter(w=>(w.roomId||'cong-dong')===currentRoom),n=list.length;
  list.forEach((wish,i)=>{
   const t=(i+.5)/Math.max(n,1);
