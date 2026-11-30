@@ -378,6 +378,9 @@ function applyFestivalSeason(){
  document.documentElement.style.setProperty('--season-accent',season.id==='tet'?'#ffd36d':season.id==='newyear'?'#f5d27b':season.id==='neutral'?'#b9d8c2':'#e9c783');
  const meta=document.querySelector('meta[name="theme-color"]');if(meta)meta.content=season.id==='tet'?'#681b20':season.id==='newyear'?'#1b2850':season.id==='neutral'?'#14231f':'#071a19';
  document.title='Cây Thông Ước Nguyện — '+season.label;
+ const pageDescription=season.id==='tet'?'Gửi lời chúc Tết, trao nhau may mắn và lưu giữ những điều ước đầu xuân.':season.id==='newyear'?'Gửi lời chúc năm mới, chia sẻ hy vọng và khởi đầu tốt đẹp.':season.id==='christmas'?'Gửi lời chúc Giáng Sinh, treo quả châu và lan tỏa yêu thương.':'Gửi lời chúc mỗi ngày, chia sẻ niềm vui và lưu giữ những điều ý nghĩa.';
+ const desc=document.querySelector('meta[name="description"]'),ogTitle=document.querySelector('meta[property="og:title"]'),ogDesc=document.querySelector('meta[property="og:description"]');
+ if(desc)desc.content=pageDescription;if(ogTitle)ogTitle.content=document.title;if(ogDesc)ogDesc.content=pageDescription;
  const sub=document.querySelector('.brand-sub');if(sub){sub.textContent=season.icon+' '+season.label;sub.insertAdjacentHTML('afterend','<div class="season-label">'+season.icon+' '+season.label+'</div>')}
  const caption=document.querySelector('.tree-caption');if(caption)caption.textContent=season.caption;
  const heading=document.querySelector('.side .glass h2');if(heading)heading.textContent=season.title;
@@ -1147,7 +1150,7 @@ $('likeBtn').onclick=async()=>{
  w.likes=Number(data)||w.likes+1;liked.push(w.id);
  try{localStorage.setItem('wish-tree-liked-v1',JSON.stringify(liked))}catch{}
  $('viewLikes').textContent=w.likes;save();stats();if($('listModal').classList.contains('open'))renderList();toast('Đã gửi một trái tim ♡');
-};$('shareWish').onclick=()=>{let w=wishes.find(x=>x.id===currentId);if(!w)return;let text=`${w.message} — ${w.sender}`;const url=location.origin+location.pathname+location.search+'#wish='+encodeURIComponent(w.id);if(navigator.share)navigator.share({title:'Lời chúc Giáng Sinh',text,url}).catch(()=>{});else if(navigator.clipboard)navigator.clipboard.writeText(text+'\\n'+url).then(()=>toast('Đã sao chép lời chúc và liên kết'))};$('randomBtn').onclick=()=>{let pool=wishes.filter(w=>(w.roomId||'cong-dong')===currentRoom&&w.id!==currentId);if(!pool.length)pool=wishes.filter(w=>(w.roomId||'cong-dong')===currentRoom);if(pool.length)showWish(pool[Math.floor(Math.random()*pool.length)].id)};
+};$('shareWish').onclick=()=>{let w=wishes.find(x=>x.id===currentId);if(!w)return;let text=`${w.message} — ${w.sender}`;const url=location.origin+location.pathname+location.search+'#wish='+encodeURIComponent(w.id);if(navigator.share)navigator.share({title:({christmas:'Lời chúc Giáng Sinh',newyear:'Lời chúc năm mới',tet:'Lời chúc Tết',neutral:'Lời chúc yêu thương'}[document.body.dataset.season]||'Lời chúc yêu thương'),text,url}).catch(()=>{});else if(navigator.clipboard)navigator.clipboard.writeText(text+'\\n'+url).then(()=>toast('Đã sao chép lời chúc và liên kết'))};$('randomBtn').onclick=()=>{let pool=wishes.filter(w=>(w.roomId||'cong-dong')===currentRoom&&w.id!==currentId);if(!pool.length)pool=wishes.filter(w=>(w.roomId||'cong-dong')===currentRoom);if(pool.length)showWish(pool[Math.floor(Math.random()*pool.length)].id)};
 async function makeWishCard(w){
  if(!w)return;
  await document.fonts.ready;
@@ -1196,10 +1199,10 @@ async function makeWishCard(w){
  }
  if(season==='christmas'){pineBranch(70,80,1);pineBranch(1130,80,-1)}
  // Red bow at the top center.
- x.save();x.translate(600,75);x.fillStyle='#a81720';x.strokeStyle='#f0bd61';x.lineWidth=3;
+ x.save();x.translate(600,75);x.fillStyle=season==='tet'?'#d52f35':season==='newyear'?'#e7c46b':'#a81720';x.strokeStyle=theme.frame;x.lineWidth=3;
  x.beginPath();x.moveTo(-18,0);x.quadraticCurveTo(-170,-105,-155,-8);x.quadraticCurveTo(-115,48,-18,10);x.fill();x.stroke();
  x.beginPath();x.moveTo(18,0);x.quadraticCurveTo(170,-105,155,-8);x.quadraticCurveTo(115,48,18,10);x.fill();x.stroke();
- x.fillStyle='#d12a2d';x.beginPath();x.ellipse(0,0,25,20,0,0,Math.PI*2);x.fill();x.stroke();
+ x.fillStyle=season==='tet'?'#f2c65d':season==='newyear'?'#f5d27b':'#d12a2d';x.beginPath();x.ellipse(0,0,25,20,0,0,Math.PI*2);x.fill();x.stroke();
  x.fillStyle='#b51e26';x.beginPath();x.moveTo(-12,12);x.lineTo(-75,105);x.lineTo(-42,30);x.fill();x.beginPath();x.moveTo(12,12);x.lineTo(75,105);x.lineTo(42,30);x.fill();x.restore();
  bauble(145,235,27,'#b83e32');bauble(1055,235,27,'#c99a42');
  x.fillStyle='#ffe4a1';x.font='bold 76px Georgia,serif';x.fillText(theme.title,600,245);
@@ -1209,7 +1212,7 @@ async function makeWishCard(w){
   x.save();x.translate(px,py);x.scale(scale,scale);
   x.fillStyle='#8b5735';x.fillRect(-82,-70,164,115);
   x.fillStyle=roof;x.beginPath();x.moveTo(-105,-65);x.lineTo(0,-145);x.lineTo(105,-65);x.closePath();x.fill();
-  x.fillStyle='#f5f0dc';x.beginPath();x.moveTo(-112,-72);x.lineTo(0,-153);x.lineTo(112,-72);x.lineTo(92,-67);x.lineTo(0,-133);x.lineTo(-94,-62);x.closePath();x.fill();
+  if(season==='christmas'){x.fillStyle='#f5f0dc';x.beginPath();x.moveTo(-112,-72);x.lineTo(0,-153);x.lineTo(112,-72);x.lineTo(92,-67);x.lineTo(0,-133);x.lineTo(-94,-62);x.closePath();x.fill()}
   x.fillStyle='#ffd36d';x.shadowColor='#ffc85a';x.shadowBlur=12;x.fillRect(-55,-35,32,38);x.fillRect(25,-35,32,38);x.shadowBlur=0;
   x.fillStyle='#503524';x.fillRect(-12,-42,27,87);
   x.restore();
@@ -1222,7 +1225,7 @@ async function makeWishCard(w){
   const gr=x.createLinearGradient(-a.w,a.y,a.w,a.y+a.h);
   gr.addColorStop(0,theme.tree[0]);gr.addColorStop(.48,theme.tree[1]);gr.addColorStop(1,theme.tree[2]);
   x.fillStyle=gr;x.beginPath();x.moveTo(0,a.y-35);x.quadraticCurveTo(a.w*.62,a.y+a.h*.45,a.w,a.y+a.h);x.quadraticCurveTo(0,a.y+a.h+18,-a.w,a.y+a.h);x.quadraticCurveTo(-a.w*.62,a.y+a.h*.45,0,a.y-35);x.closePath();x.fill();
-  x.strokeStyle='#f2eee1';x.lineWidth=13;x.lineCap='round';x.beginPath();x.moveTo(-a.w*.88,a.y+a.h-5);x.quadraticCurveTo(0,a.y+a.h+15,a.w*.88,a.y+a.h-5);x.stroke();
+  if(season==='christmas'){x.strokeStyle='#f2eee1';x.lineWidth=13;x.lineCap='round';x.beginPath();x.moveTo(-a.w*.88,a.y+a.h-5);x.quadraticCurveTo(0,a.y+a.h+15,a.w*.88,a.y+a.h-5);x.stroke()}
  });
  x.fillStyle='#8d5b35';x.fillRect(-24,270,48,68);
  // Star topper.
