@@ -577,8 +577,8 @@ function init3DTree(){
   }
   const roofMat=villageMat(roofColor,.88),roofSnow=snowWhite;
   for(const side of [-1,1]){
-   const panel=new THREE.Mesh(new THREE.BoxGeometry(.72,.12,1.18),roofMat);panel.position.set(side*.25,1.0,0);panel.rotation.z=side*.62;g.add(panel);
-   const cap=new THREE.Mesh(new THREE.BoxGeometry(.76,.055,1.2),roofSnow);cap.position.set(side*.25,1.075,0);cap.rotation.z=side*.62;g.add(cap);
+   const panel=new THREE.Mesh(new THREE.BoxGeometry(.72,.12,1.18),roofMat);panel.position.set(side*.25,1.0,0);panel.rotation.z=-side*.62;g.add(panel);
+   const cap=new THREE.Mesh(new THREE.BoxGeometry(.76,.055,1.2),roofSnow);cap.position.set(side*.25,1.075,0);cap.rotation.z=-side*.62;g.add(cap);
   }
   const chimney=new THREE.Mesh(new THREE.BoxGeometry(.16,.38,.17),wood);chimney.position.set(-.3,1.16,-.18);g.add(chimney);
   const wreath=new THREE.Mesh(new THREE.TorusGeometry(.105,.025,8,18),villageGreen);wreath.position.set(.0,.76,.49);g.add(wreath);
