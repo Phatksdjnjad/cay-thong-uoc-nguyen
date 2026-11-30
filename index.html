@@ -500,7 +500,9 @@ function init3DTree(){
  const skyGroup=new THREE.Group();treeScene.add(skyGroup);
  const skyCanvas=document.createElement('canvas');skyCanvas.width=8;skyCanvas.height=256;
  const skyCtx=skyCanvas.getContext('2d'),skyGrad=skyCtx.createLinearGradient(0,0,0,256);
- skyGrad.addColorStop(0,'#071b25');skyGrad.addColorStop(.42,'#103c39');skyGrad.addColorStop(1,'#24483a');
+ const activeSeason=document.body.dataset.season||'christmas';
+ const skyStops=activeSeason==='tet'?['#310e20','#812b31','#d46a42']:activeSeason==='newyear'?['#08172f','#243b70','#536b91']:['#071b25','#103c39','#24483a'];
+ skyGrad.addColorStop(0,skyStops[0]);skyGrad.addColorStop(.42,skyStops[1]);skyGrad.addColorStop(1,skyStops[2]);
  skyCtx.fillStyle=skyGrad;skyCtx.fillRect(0,0,8,256);
  const skyTex=new THREE.CanvasTexture(skyCanvas);skyTex.colorSpace=THREE.SRGBColorSpace;
  const skyBack=new THREE.Mesh(new THREE.PlaneGeometry(70,42),new THREE.MeshBasicMaterial({map:skyTex,depthWrite:false}));
@@ -819,6 +821,33 @@ function init3DTree(){
   const seat=new THREE.Mesh(new THREE.BoxGeometry(.65,.09,.22),woodLight);seat.position.y=.34;bench.add(seat);
   for(const x of [-.25,.25]){const leg=new THREE.Mesh(new THREE.BoxGeometry(.07,.34,.08),wood);leg.position.set(x,.17,0);bench.add(leg)}
   const back=new THREE.Mesh(new THREE.BoxGeometry(.65,.28,.07),woodLight);back.position.set(0,.52,-.09);bench.add(back);
+ }
+ // Seasonal decorations belong to the fixed village, not the rotating tree.
+ const seasonalDecor=new THREE.Group();villageRoot.add(seasonalDecor);
+ if(activeSeason==='newyear'){
+  [[-7.2,11.7,0xffd36d],[.2,13.1,0xff8e79],[7,11.2,0x9bdcff]].forEach((p,idx)=>{
+   const burst=new THREE.Group();burst.position.set(p[0],p[1],-8+idx*.2);seasonalDecor.add(burst);
+   const mat=new THREE.MeshBasicMaterial({color:p[2],transparent:true,opacity:.9});
+   for(let k=0;k<18;k++){const a=k*Math.PI*2/18,r=.75+(k%3)*.12;const spark=new THREE.Mesh(new THREE.SphereGeometry(.045,7,6),mat);spark.position.set(Math.cos(a)*r,Math.sin(a)*r,0);burst.add(spark);const ray=new THREE.Mesh(new THREE.CylinderGeometry(.012,.018,.34,5),mat);ray.position.set(Math.cos(a)*r*.72,Math.sin(a)*r*.72,0);ray.rotation.z=-a+Math.PI/2;burst.add(ray)}
+   burst.add(new THREE.Mesh(new THREE.SphereGeometry(.09,10,8),new THREE.MeshBasicMaterial({color:0xfff1c5})));
+  });
+  const pos=[];for(let i=0;i<150;i++)pos.push((Math.random()-.5)*18,2+Math.random()*12,-7-Math.random()*4);
+  const geo=new THREE.BufferGeometry();geo.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));seasonalDecor.add(new THREE.Points(geo,new THREE.PointsMaterial({color:0xffd36d,size:.055,transparent:true,opacity:.8})));
+ }else if(activeSeason==='tet'){
+  const blossomColors=[0xffa9bd,0xffd0d8,0xffd56f];
+  for(const side of [-1,1]){
+   const tree=new THREE.Group();tree.position.set(side*7.1,-.12,1);tree.scale.setScalar(1.35);seasonalDecor.add(tree);
+   const trunkMat=new THREE.MeshStandardMaterial({color:0x68432f,roughness:1});
+   const trunk=new THREE.Mesh(new THREE.CylinderGeometry(.09,.16,2.5,9),trunkMat);trunk.position.y=1.25;tree.add(trunk);
+   for(let k=0;k<7;k++){const a=k*Math.PI*2/7,branch=new THREE.Mesh(new THREE.CylinderGeometry(.025,.065,1.25,7),trunkMat);branch.position.set(Math.cos(a)*.48,1.85+Math.sin(k*2)*.18,Math.sin(a)*.38);branch.rotation.z=-Math.cos(a)*.72;branch.rotation.x=Math.sin(a)*.65;tree.add(branch);
+    for(let j=0;j<8;j++){const ang=a+(j%3-1)*.55,flower=new THREE.Group();flower.position.set(Math.cos(ang)*(.48+j*.06),1.65+j*.09+Math.sin(j*1.8)*.16,Math.sin(ang)*(.38+j*.05));tree.add(flower);
+     for(let pet=0;pet<5;pet++){const pa=pet*Math.PI*2/5,mat=new THREE.MeshStandardMaterial({color:blossomColors[(j+pet)%3],roughness:.55});const fl=new THREE.Mesh(new THREE.SphereGeometry(.095,8,7),mat);fl.position.set(Math.cos(pa)*.09,Math.sin(pa)*.09,0);fl.scale.set(1,.78,.55);flower.add(fl)}
+     flower.add(new THREE.Mesh(new THREE.SphereGeometry(.035,7,6),new THREE.MeshBasicMaterial({color:0xffe58a})));
+    }
+   }
+  }
+  const gold=new THREE.MeshStandardMaterial({color:0xf5cf72,metalness:.35,roughness:.4});
+  for(let i=0;i<5;i++){const lantern=new THREE.Group();lantern.position.set(-4+i*2,2.5+(i%2)*.35,2.6);seasonalDecor.add(lantern);const red=new THREE.MeshStandardMaterial({color:0xb8202d,emissive:0x5a080d,emissiveIntensity:.35,roughness:.5});const body=new THREE.Mesh(new THREE.SphereGeometry(.28,14,12),red);body.scale.y=1.25;lantern.add(body);const cap=new THREE.Mesh(new THREE.CylinderGeometry(.13,.13,.08,10),gold);cap.position.y=.36;lantern.add(cap);const tassel=new THREE.Mesh(new THREE.CylinderGeometry(.018,.01,.28,6),gold);tassel.position.y=-.48;lantern.add(tassel);const glow=new THREE.PointLight(0xff684c,1.1,3);glow.position.y=-.02;lantern.add(glow)}
  }
  treeRaycaster=new THREE.Raycaster();treePointer=new THREE.Vector2();treeAutoRotate=!reduceMotion;
  // Zoom keeps the tree centered; wheel on desktop and pinch on touch screens.
