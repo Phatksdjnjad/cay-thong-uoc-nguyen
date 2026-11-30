@@ -850,7 +850,7 @@ function stats(){const list=wishes.filter(w=>(w.roomId||'cong-dong')===currentRo
 function roundedPath(c,x,y,w,h,r){c.beginPath();c.moveTo(x+r,y);c.arcTo(x+w,y,x+w,y+h,r);c.arcTo(x+w,y+h,x,y+h,r);c.arcTo(x,y+h,x,y,r);c.arcTo(x,y,x+w,y,r);c.closePath()}
 let treeRenderer=null,treeScene=null,treeCamera=null,treeRoot=null,villageRoot=null,treeRaycaster=null,treePointer=null,treeWishMeshes=[],treeDrag=null,treeAutoRotate=true;
 let refreshDailySky=()=>{};
-let villageSmoke=[],villageLanterns=[],villageFirs=[];
+let villageSmoke=[],villageLanterns=[],villageFirs=[],villageWindowMaterial=null;
 function makeEmojiSprite(symbol){
  const cv=document.createElement('canvas');cv.width=128;cv.height=128;const cx=cv.getContext('2d');
  cx.font='88px "Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif';cx.textAlign='center';cx.textBaseline='middle';cx.shadowColor='#f5d58a';cx.shadowBlur=18;cx.fillText(symbol||'🎄',64,68);
@@ -919,6 +919,8 @@ function init3DTree(){
  refreshDailySky=()=>{
   const now=getVietnamWallClockDate(),hour=now.getHours()+now.getMinutes()/60;
   const isDay=followsClock&&hour>=6&&hour<18;
+  const isNight=hour>=18||hour<6;
+  if(villageWindowMaterial)villageWindowMaterial.emissiveIntensity=isNight?2.4:0.18;
   if(followsClock){
    const stops=hour>=18?['#071426','#102a45','#243d58']:hour>=17?['#d77d68','#e8b58e','#e9d5b4']:hour<7?['#6e9fc3','#d9c6aa','#f0d4a8']:['#70b8e8','#b8dce8','#f7d8a3'];
    const grad=skyCtx.createLinearGradient(0,0,0,256);grad.addColorStop(0,stops[0]);grad.addColorStop(.48,stops[1]);grad.addColorStop(1,stops[2]);
@@ -1141,10 +1143,11 @@ function init3DTree(){
 // A complete miniature village surrounding the central tree.
  const villageMat=(c,r=.82,m=0)=>new THREE.MeshStandardMaterial({color:c,roughness:r,metalness:m});
  const gold=villageMat(0xf5c44e,.35,.4);
- const snowWhite=villageMat(activeSeason==='tet'?0xf5e8c8:activeSeason==='newyear'?0x8a9278:activeSeason==='neutral'?0xd9c99b:0xf4f5ed),snowShade=villageMat(activeSeason==='tet'?0xd8b878:activeSeason==='newyear'?0x9b8d68:activeSeason==='neutral'?0xb5a77b:0xd8e5e4),wood=villageMat(0x70452f),woodLight=villageMat(activeSeason==='tet'?0xb87842:activeSeason==='newyear'?0x9b7048:activeSeason==='neutral'?0x9a704b:0x98603c),roofRed=villageMat(activeSeason==='tet'?0xb52b32:activeSeason==='newyear'?0x8f3035:activeSeason==='neutral'?0x98734d:0x9d3030),roofBlue=villageMat(activeSeason==='tet'?0x8d2630:activeSeason==='newyear'?0x3d526c:activeSeason==='neutral'?0x627b69:0x31566a),windowGold=new THREE.MeshStandardMaterial({color:0xffd879,emissive:0xffb52e,emissiveIntensity:1.15}),villageDark=villageMat(0x292d30),villageGreen=villageMat(0x18583a);
+ const snowWhite=villageMat(activeSeason==='tet'?0xf5e8c8:activeSeason==='newyear'?0x8a9278:activeSeason==='neutral'?0xd9c99b:0xf4f5ed),snowShade=villageMat(activeSeason==='tet'?0xd8b878:activeSeason==='newyear'?0x9b8d68:activeSeason==='neutral'?0xb5a77b:0xd8e5e4),wood=villageMat(0x70452f),woodLight=villageMat(activeSeason==='tet'?0xb87842:activeSeason==='newyear'?0x9b7048:activeSeason==='neutral'?0x9a704b:0x98603c),roofRed=villageMat(activeSeason==='tet'?0xb52b32:activeSeason==='newyear'?0x8f3035:activeSeason==='neutral'?0x98734d:0x9d3030),roofBlue=villageMat(activeSeason==='tet'?0x8d2630:activeSeason==='newyear'?0x3d526c:activeSeason==='neutral'?0x627b69:0x31566a),windowGold=new THREE.MeshStandardMaterial({color:0xffd879,emissive:0xffb52e,emissiveIntensity:0.18}),villageDark=villageMat(0x292d30),villageGreen=villageMat(0x18583a);
  // Snowy raised island under the railway and cottages.
   // Mặt tuyết liền mạch, không còn bệ tròn nổi tách biệt.
- const snowTop=new THREE.Mesh(new THREE.CircleGeometry(11.5,128),villageMat(activeSeason==='tet'?0x81934d:activeSeason==='newyear'?0x425a43:activeSeason==='neutral'?0x6f8b4e:0xf4f5ed));snowTop.rotation.x=-Math.PI/2;snowTop.position.y=-.13;villageRoot.add(snowTop);
+ villageWindowMaterial=windowGold;
+  const snowTop=new THREE.Mesh(new THREE.CircleGeometry(11.5,128),villageMat(activeSeason==='tet'?0x81934d:activeSeason==='newyear'?0x425a43:activeSeason==='neutral'?0x6f8b4e:0xf4f5ed));snowTop.rotation.x=-Math.PI/2;snowTop.position.y=-.13;villageRoot.add(snowTop);
  // Cozy timber cottages with pitched snowy roofs, glowing windows and doors.
  villageSmoke=[];villageLanterns=[];villageFirs=[];
  function makeCottage(x,z,rot,scale,roofColor){
