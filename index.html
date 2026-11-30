@@ -1245,14 +1245,26 @@ async function makeWishCard(w){
   x.fillStyle=color;x.fillRect(px-w/2,py-h,w,h);x.fillStyle='#f7d78b';x.fillRect(px-w*.09,py-h,w*.18,h);x.fillRect(px-w/2,py-h*.18,w,h*.13);
   x.strokeStyle='#f7d78b';x.lineWidth=7;x.beginPath();x.ellipse(px-w*.12,py-h-9,w*.13,10,-.5,0,Math.PI*2);x.ellipse(px+w*.12,py-h-9,w*.13,10,.5,0,Math.PI*2);x.stroke();
  }
- gift(385,1035,95,95,'#bd2e32');gift(505,1040,115,125,'#d59a37');gift(710,1040,110,110,'#b92b32');
- x.fillStyle='#f7f3e8';x.beginPath();x.arc(850,930,65,0,Math.PI*2);x.fill();x.beginPath();x.arc(850,1020,82,0,Math.PI*2);x.fill();
- x.fillStyle='#b72d2d';x.fillRect(793,955,115,19);x.fillStyle='#f7f3e8';x.beginPath();x.arc(850,880,70,Math.PI,Math.PI*2);x.fill();x.fillStyle='#b72d2d';x.beginPath();x.arc(850,880,72,Math.PI,Math.PI*2);x.fill();
- x.fillStyle='#242b28';x.beginPath();x.arc(830,920,7,0,Math.PI*2);x.arc(870,920,7,0,Math.PI*2);x.fill();
- x.fillStyle='#d97935';x.beginPath();x.moveTo(850,934);x.lineTo(890,944);x.lineTo(850,952);x.fill();
- // Snow foreground and floating flakes.
- x.fillStyle='#edf0e8';x.beginPath();x.moveTo(90,1065);x.quadraticCurveTo(260,1010,390,1060);x.quadraticCurveTo(600,1100,790,1055);x.quadraticCurveTo(980,1005,1110,1065);x.lineTo(1110,1120);x.lineTo(90,1120);x.closePath();x.fill();
- for(let k=0;k<55;k++){const px=85+(k*197)%1030,py=390+(k*83)%680;x.fillStyle='rgba(255,255,255,'+(.3+(k%4)*.13)+')';x.beginPath();x.arc(px,py,2+(k%3),0,Math.PI*2);x.fill()}
+ if(season==='christmas'){
+  gift(385,1035,95,95,'#bd2e32');gift(505,1040,115,125,'#d59a37');gift(710,1040,110,110,'#b92b32');
+  x.fillStyle='#f7f3e8';x.beginPath();x.arc(850,930,65,0,Math.PI*2);x.fill();x.beginPath();x.arc(850,1020,82,0,Math.PI*2);x.fill();
+  x.fillStyle='#b72d2d';x.fillRect(793,955,115,19);x.fillStyle='#f7f3e8';x.beginPath();x.arc(850,880,70,Math.PI,Math.PI*2);x.fill();x.fillStyle='#b72d2d';x.beginPath();x.arc(850,880,72,Math.PI,Math.PI*2);x.fill();
+  x.fillStyle='#242b28';x.beginPath();x.arc(830,920,7,0,Math.PI*2);x.arc(870,920,7,0,Math.PI*2);x.fill();
+  x.fillStyle='#d97935';x.beginPath();x.moveTo(850,934);x.lineTo(890,944);x.lineTo(850,952);x.fill();
+ }else if(season==='tet'){
+  for(let i=0;i<5;i++){const px=280+i*160,py=1020+(i%2)*18;x.fillStyle='#b8202d';x.fillRect(px-26,py-78,52,78);x.fillStyle=theme.frame;x.fillRect(px-32,py-84,64,8);x.fillRect(px-4,py-78,8,78);x.fillStyle=theme.frame;x.font='bold 25px Georgia';x.fillText('✿',px,py-38)}
+ }else if(season==='newyear'){
+  for(let i=0;i<4;i++){const px=280+i*210,py=1015+(i%2)*18;x.strokeStyle=theme.balls[i%2];x.lineWidth=7;x.beginPath();for(let k=0;k<12;k++){const a=k*Math.PI/6,r=k%2?20:48;x.lineTo(px+Math.cos(a)*r,py+Math.sin(a)*r)}x.closePath();x.stroke();x.fillStyle=theme.frame;x.beginPath();x.arc(px,py,8,0,Math.PI*2);x.fill()}
+ }else{
+  for(let i=0;i<7;i++){const px=190+i*135,py=1020+(i%2)*14;x.fillStyle=i%2?'#9fc69d':'#d9c18b';x.beginPath();x.ellipse(px,py,16,34,i*.6,0,Math.PI*2);x.fill();x.fillStyle='#f4e6c6';x.beginPath();x.arc(px+8,py-24,8,0,Math.PI*2);x.fill()}
+ }
+ // Snow only belongs to Christmas; other seasons use their own ground colors.
+ if(season==='christmas'){
+  x.fillStyle='#edf0e8';x.beginPath();x.moveTo(90,1065);x.quadraticCurveTo(260,1010,390,1060);x.quadraticCurveTo(600,1100,790,1055);x.quadraticCurveTo(980,1005,1110,1065);x.lineTo(1110,1120);x.lineTo(90,1120);x.closePath();x.fill();
+  for(let k=0;k<55;k++){const px=85+(k*197)%1030,py=390+(k*83)%680;x.fillStyle='rgba(255,255,255,'+(.3+(k%4)*.13)+')';x.beginPath();x.arc(px,py,2+(k%3),0,Math.PI*2);x.fill()}
+ }else{
+  x.fillStyle=season==='tet'?'#8b482c':season==='newyear'?'#243c52':'#557a55';x.beginPath();x.moveTo(90,1065);x.quadraticCurveTo(260,1010,390,1060);x.quadraticCurveTo(600,1100,790,1055);x.quadraticCurveTo(980,1005,1110,1065);x.lineTo(1110,1120);x.lineTo(90,1120);x.closePath();x.fill();
+ }
  // Greeting and dynamic sender/recipient fields.
  x.strokeStyle='#e7c778';x.lineWidth=3;x.beginPath();x.moveTo(245,1160);x.lineTo(955,1160);x.stroke();
  x.fillStyle='#f3d17c';x.font='34px Georgia,serif';x.fillText('✧',600,1160);
