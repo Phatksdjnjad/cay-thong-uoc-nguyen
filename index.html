@@ -250,9 +250,9 @@ main{max-width:1320px;padding:30px 34px 46px}
 <div class="modal" id="viewModal" role="dialog" aria-modal="true" aria-labelledby="viewTitle"><div class="dialog"><div class="dialog-head"><div><h3 id="viewTitle">Một lời chúc dành cho bạn</h3><p>Món quà nhỏ trên cây thông.</p></div><button class="close" data-close="viewModal" aria-label="Đóng">×</button></div><div class="wish-view"><div class="wish-symbol" id="viewSymbol">🎁</div><div class="wish-to" id="viewTo">GỬI ĐẾN BẠN</div><div class="wish-message" id="viewMessage"></div><div class="wish-from" id="viewFrom"></div><div class="wish-meta" id="viewDate"></div><div class="view-actions"><button class="btn" id="likeBtn">♡ Gửi một trái tim <span id="viewLikes">0</span></button><button class="btn" id="shareWish">⧉ Chia sẻ</button><button class="btn" id="reportWish">⚑ Báo cáo</button><button class="btn" id="wishCard">🎁 Tạo thiệp</button></div></div></div></div>
 <div class="modal" id="listModal" role="dialog" aria-modal="true" aria-labelledby="listTitle"><div class="dialog wide"><div class="dialog-head"><div><h3 id="listTitle">Những lời chúc</h3><p>Tất cả những điều dễ thương được gửi đến cây thông.</p></div><button class="close" data-close="listModal" aria-label="Đóng">×</button></div><div class="search-wrap"><input id="search" type="search" placeholder="Tìm theo tên hoặc nội dung lời chúc..."><select id="sortWish" aria-label="Sắp xếp lời chúc"><option value="new">Mới nhất</option><option value="likes">Được yêu thích</option><option value="old">Cũ nhất</option></select></div><div class="wish-list" id="wishList"></div></div></div>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
-<script src="https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-<script>
+<script type="module">
+import * as THREE from "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js";
 (()=>{'use strict';
 const KEY='wish-tree-premium-v3';
 let currentRoom=new URLSearchParams(location.search).get('room')||'cong-dong';
@@ -451,7 +451,7 @@ function makeEmojiSprite(symbol){
  return new THREE.Sprite(mat);
 }
 function init3DTree(){
- if(!window.THREE){$('treeHint')?.replaceChildren(document.createTextNode('Không tải được thư viện 3D'));return false}
+ if(!THREE){$('treeHint')?.replaceChildren(document.createTextNode('Không tải được thư viện 3D'));return false}
  treeScene=new THREE.Scene();
  treeCamera=new THREE.PerspectiveCamera(34,treeCanvas.clientWidth/treeCanvas.clientHeight,.1,100);
  treeCamera.position.set(0,5.4,19.2);treeCamera.lookAt(0,2.45,0);
