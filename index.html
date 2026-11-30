@@ -476,6 +476,28 @@ function init3DTree(){
  // Small wrapped gifts beside the trunk.
  const giftColors=[0xb52e37,0x236b50,0xd8a63f];
  for(let n=0;n<3;n++){const a=n*Math.PI*2/3+.3,r=.62,box=new THREE.Mesh(new THREE.BoxGeometry(.38,.34,.34),new THREE.MeshStandardMaterial({color:giftColors[n],roughness:.65}));box.position.set(Math.cos(a)*r,.22,Math.sin(a)*r);box.rotation.y=a;treeRoot.add(box);const ribbon=new THREE.Mesh(new THREE.BoxGeometry(.07,.36,.36),new THREE.MeshStandardMaterial({color:0xf4d58a,metalness:.2}));ribbon.position.copy(box.position);ribbon.rotation.y=a;treeRoot.add(ribbon)}
+ // A friendly 3D Santa standing beside the gifts.
+ const santa=new THREE.Group();santa.position.set(1.62,.12,1.05);santa.scale.setScalar(.78);treeRoot.add(santa);
+ const santaMat=(color,roughness=.82)=>new THREE.MeshStandardMaterial({color,roughness});
+ const red=santaMat(0xb51f2b),white=santaMat(0xfff2df),skin=santaMat(0xf2bd91),black=santaMat(0x29252a),gold=santaMat(0xf4c34f,.4);
+ const ball=(x,y,z,r,mat)=>{const m=new THREE.Mesh(new THREE.SphereGeometry(r,16,12),mat);m.position.set(x,y,z);santa.add(m);return m};
+ const coat=new THREE.Mesh(new THREE.CapsuleGeometry(.24,.38,5,12),red);coat.position.y=.55;santa.add(coat);
+ const belt=new THREE.Mesh(new THREE.CylinderGeometry(.245,.245,.075,20),black);belt.position.y=.48;santa.add(belt);
+ const buckle=new THREE.Mesh(new THREE.BoxGeometry(.09,.09,.035),gold);buckle.position.set(0,.48,.245);santa.add(buckle);
+ ball(0,1.02,.02,.22,skin);
+ const beard=new THREE.Mesh(new THREE.ConeGeometry(.19,.29,16),white);beard.position.set(0,.81,.12);beard.rotation.x=-.12;santa.add(beard);
+ ball(-.075,1.04,.205,.035,white);ball(.075,1.04,.205,.035,white);
+ const hatBase=new THREE.Mesh(new THREE.CylinderGeometry(.22,.22,.075,20),white);hatBase.position.y=1.21;santa.add(hatBase);
+ const hat=new THREE.Mesh(new THREE.ConeGeometry(.17,.38,16),red);hat.position.set(.015,1.41,.01);hat.rotation.z=-.16;santa.add(hat);
+ ball(-.02,1.61,.01,.065,white);
+ for(const side of [-1,1]){
+  const arm=new THREE.Mesh(new THREE.CapsuleGeometry(.075,.24,4,8),red);arm.position.set(side*.29,.65,.02);arm.rotation.z=side*.55;santa.add(arm);
+  ball(side*.39,.49,.08,.075,white);
+  const leg=new THREE.Mesh(new THREE.CylinderGeometry(.075,.08,.2,10),black);leg.position.set(side*.12,.19,.02);santa.add(leg);
+  const boot=new THREE.Mesh(new THREE.SphereGeometry(.105,12,8),black);boot.scale.set(1,.65,1.35);boot.position.set(side*.12,.09,.08);santa.add(boot);
+ }
+ ball(0,.87,.24,.07,white);
+
  treeRaycaster=new THREE.Raycaster();treePointer=new THREE.Vector2();treeAutoRotate=!reduceMotion;
  treeCanvas.addEventListener('pointerdown',e=>{treeDrag={x:e.clientX,y:e.clientY,moved:false};treeCanvas.setPointerCapture(e.pointerId);treeAutoRotate=false});
  treeCanvas.addEventListener('pointermove',e=>{if(!treeDrag)return;const dx=e.clientX-treeDrag.x,dy=e.clientY-treeDrag.y;if(Math.abs(dx)+Math.abs(dy)>3)treeDrag.moved=true;treeRoot.rotation.y+=dx*.009;treeCamera.position.y=Math.max(2.6,Math.min(6.2,treeCamera.position.y+dy*.012));treeCamera.lookAt(0,3.2,0);treeDrag.x=e.clientX;treeDrag.y=e.clientY});
