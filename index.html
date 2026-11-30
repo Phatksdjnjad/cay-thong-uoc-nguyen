@@ -251,11 +251,11 @@ body[data-season="tet"] .tree-caption{color:#ffd88b}
 </main>
 <div class="music-dock" role="group" aria-label="Điều khiển nhạc nền">
  <button class="music-toggle" id="musicToggle" type="button" aria-label="Phát nhạc nền" aria-pressed="false"><span id="musicIcon">▶</span></button><button class="music-toggle next-track" id="musicNext" type="button" aria-label="Đổi giai điệu">↻</button>
- <div class="music-info"><strong>Giai điệu Giáng Sinh</strong><span id="musicStatus">Nhạc nền · Đang tắt</span></div>
+ <div class="music-info"><strong id="musicTitle">Nhạc nền tự động</strong><span id="musicStatus">Đang khởi tạo nhạc…</span></div>
  <label class="volume-wrap" title="Âm lượng"><span aria-hidden="true">♪</span><input id="musicVolume" type="range" min="0" max="1" step="0.05" value="1" aria-label="Âm lượng nhạc nền"></label>
 </div>
 <!-- Nhạc nền không lời được tạo trực tiếp bằng Web Audio API; không cần tải thêm tệp âm thanh. -->
-<footer class="footer">MADE WITH ✦ FOR A WARMER CHRISTMAS · Lời chúc chỉ xuất hiện khi có người gửi · Mỗi vật trang trí là một lời chúc thật</footer>
+<footer class="footer">MADE WITH ✦ FOR EVERY SEASON · Lời chúc chỉ xuất hiện khi có người gửi · Mỗi vật trang trí là một lời chúc thật</footer>
 
 <div class="modal" id="addModal" role="dialog" aria-modal="true" aria-labelledby="addTitle"><div class="dialog"><div class="dialog-head"><div><h3 id="addTitle">Treo một lời chúc</h3><p>Chọn quả châu và gửi đi điều tốt đẹp.</p></div><button class="close" data-close="addModal" aria-label="Đóng">×</button></div><form class="form" id="wishForm"><div class="field"><label for="sender">Tên của bạn</label><input id="sender" maxlength="32" placeholder="Ví dụ: Minh Anh" required></div><div class="field"><label for="recipient">Gửi đến (không bắt buộc)</label><input id="recipient" maxlength="45" placeholder="Ví dụ: Cả lớp 10 Tin"></div><div class="field"><label>Chọn vật trang trí bạn muốn treo</label><input id="ornamentSearch" type="search" placeholder="Tìm vật trang trí..." aria-label="Tìm vật trang trí"><select id="ornamentCategory" aria-label="Nhóm vật trang trí"><option value="all">Tất cả vật trang trí</option><option value="christmas">Giáng Sinh</option><option value="animals">Động vật</option><option value="food">Bánh kẹo & đồ uống</option><option value="nature">Hoa lá & thiên nhiên</option><option value="hearts">Trái tim & cảm xúc</option><option value="objects">Đồ vật & đồ chơi</option></select><div class="ornament-picker" id="ornamentPicker"></div><div class="hint"><span>Chọn biểu tượng bạn thích để treo lên cây.</span><span id="ornamentCountHint">0 lựa chọn</span></div></div><div class="field"><label for="message">Lời chúc của bạn</label><textarea id="message" maxlength="240" placeholder="Viết điều bạn muốn gửi gắm..." required></textarea><div class="hint"><span>Hãy viết bằng sự chân thành nhé.</span><span id="charCount">0/240</span></div></div><label class="switchline"><span><strong>Gửi ẩn danh</strong><span>Tên của bạn sẽ hiển thị là Người bạn bí mật.</span></span><input class="switch" type="checkbox" id="anonymous"></label><div class="form-foot"><button type="button" class="btn" data-close="addModal">Để sau</button><button type="submit" class="btn primary">Treo lên cây ✦</button></div></form></div></div>
 <div class="modal" id="viewModal" role="dialog" aria-modal="true" aria-labelledby="viewTitle"><div class="dialog"><div class="dialog-head"><div><h3 id="viewTitle">Một lời chúc dành cho bạn</h3><p>Món quà nhỏ trên cây thông.</p></div><button class="close" data-close="viewModal" aria-label="Đóng">×</button></div><div class="wish-view"><div class="wish-symbol" id="viewSymbol">🎁</div><div class="wish-to" id="viewTo">GỬI ĐẾN BẠN</div><div class="wish-message" id="viewMessage"></div><div class="wish-from" id="viewFrom"></div><div class="wish-meta" id="viewDate"></div><div class="view-actions"><button class="btn" id="likeBtn">♡ Gửi một trái tim <span id="viewLikes">0</span></button><button class="btn" id="shareWish">⧉ Chia sẻ</button><button class="btn" id="reportWish">⚑ Báo cáo</button><button class="btn" id="wishCard">🎁 Tạo thiệp</button></div></div></div></div>
@@ -393,16 +393,18 @@ function playBass(freq,dur){
  osc.start(now);osc.stop(now+dur);
 }
 function playMusicNote(){
- let note,beats;
- if(trackIndex===0){
-  [note,beats]=bellScore[musicStep%bellScore.length];
+ let note,beats=1;
+ const seasonal=seasonalTracks[musicSeason];
+ if(musicSeason==='christmas'){
+  if(trackIndex===0)[note,beats]=bellScore[musicStep%bellScore.length];
+  else note=melody[musicStep%melody.length];
  }else{
-  note=melody[musicStep%melody.length];
-  beats=1;
+  note=seasonal.notes[musicStep%seasonal.notes.length];
  }
  const dur=beatTime*beats;
- const bar=Math.floor(musicStep/4)%chordBars.length;
- const chord=chordBars[bar];
+ const activeChords=musicSeason==='christmas'?chordBars:seasonal.chords;
+ const bar=Math.floor(musicStep/4)%activeChords.length;
+ const chord=activeChords[bar];
  // Đệm kiểu nhịp Noel: bass ở phách mạnh, hợp âm ngắn ở phách nhẹ.
  if(musicStep%4===0){
   playTone(chord[0],dur*3.7,.007,'sine',.16);
@@ -421,12 +423,18 @@ function scheduleMusic(){
  const dur=playMusicNote();
  musicTimer=setTimeout(scheduleMusic,dur*1000);
 }
+const musicSeason=getFestivalSeason().id;
+const seasonalTracks={
+ newyear:{name:'Giai điệu chào năm mới',notes:[523.25,659.25,783.99,1046.5,783.99,659.25,587.33,698.46,880,1046.5,880,783.99,659.25,783.99,1046.5,1318.51,1046.5,880,783.99,659.25,587.33,659.25,783.99,1046.5],chords:[[261.63,329.63,392],[293.66,369.99,440],[349.23,440,523.25],[392,493.88,587.33]]},
+ tet:{name:'Giai điệu Tết sum vầy',notes:[392,440,523.25,587.33,659.25,587.33,523.25,440,392,523.25,587.33,659.25,783.99,659.25,587.33,523.25,440,523.25,659.25,587.33,523.25,440,392,440],chords:[[261.63,329.63,392],[220,261.63,329.63],[293.66,369.99,440],[261.63,329.63,392]]},
+ neutral:{name:'Giai điệu dịu dàng',notes:[523.25,587.33,659.25,783.99,659.25,587.33,523.25,440,493.88,587.33,659.25,587.33,523.25,493.88,440,392],chords:[[261.63,329.63,392],[220,261.63,329.63],[174.61,220,261.63],[196,246.94,293.66]]}
+};
 function musicUI(playing){
  musicDock.classList.toggle('playing',playing);
  $('musicIcon').textContent=playing?'Ⅱ':'▶';
  $('musicToggle').setAttribute('aria-label',playing?'Tạm dừng nhạc nền':'Phát nhạc nền');
  $('musicToggle').setAttribute('aria-pressed',String(playing));
- $('musicStatus').textContent=playing?'Nhạc Noel không lời · Đang phát':'Nhạc nền · Đang tắt';
+ $('musicStatus').textContent=playing?((seasonalTracks[musicSeason]?.name)||'Nhạc Giáng Sinh')+' · Đang phát':'Đang chờ trình duyệt cho phép phát nhạc';
 }
 async function startMusic(){
  try{
@@ -460,7 +468,19 @@ function stopMusic(){
  musicUI(false);
 }
 $('musicToggle').addEventListener('click',()=>musicTimer?stopMusic():startMusic());
-$('musicNext').addEventListener('click',()=>{trackIndex=(trackIndex+1)%melodies.length;melody=melodies[trackIndex];musicStep=0;let labels=['Giai điệu chuông Noel','Đêm đông ấm áp','Ánh sao mùa lễ'];document.querySelector('.music-info strong').textContent=labels[trackIndex];if(musicTimer){clearTimeout(musicTimer);musicTimer=true;scheduleMusic();}toast('Đã đổi sang '+labels[trackIndex]);});
+$('musicTitle').textContent=musicSeason==='christmas'?'Giai điệu Giáng Sinh':seasonalTracks[musicSeason]?.name||'Nhạc nền tự động';
+// Thử phát ngay khi tải trang; nếu trình duyệt chặn, phát lại ở lần tương tác đầu tiên.
+let musicUnlockDone=false;
+async function unlockMusic(){
+ if(musicUnlockDone||musicTimer)return;
+ musicUnlockDone=true;
+ await startMusic();
+}
+window.addEventListener('pointerdown',unlockMusic,{once:true,passive:true});
+window.addEventListener('keydown',unlockMusic,{once:true});
+window.addEventListener('touchstart',unlockMusic,{once:true,passive:true});
+startMusic();
+$('musicNext').addEventListener('click',()=>{if(musicSeason!=='christmas'){musicStep=0;if(musicTimer){clearTimeout(musicTimer);musicTimer=true;scheduleMusic();}toast('Nhạc '+(seasonalTracks[musicSeason]?.name||'theo mùa')+' sẽ tiếp tục phát.');return;}trackIndex=(trackIndex+1)%melodies.length;melody=melodies[trackIndex];musicStep=0;let labels=['Giai điệu chuông Noel','Đêm đông ấm áp','Ánh sao mùa lễ'];$('musicTitle').textContent=labels[trackIndex];if(musicTimer){clearTimeout(musicTimer);musicTimer=true;scheduleMusic();}toast('Đã đổi sang '+labels[trackIndex]);});
 $('sortWish').addEventListener('change',renderList);
 $('roomSelect').value=currentRoom in roomNames?currentRoom:'cong-dong';
 $('roomSelect').addEventListener('change',e=>{currentRoom=e.target.value;let u=new URL(location.href);u.searchParams.set('room',currentRoom);history.replaceState(null,'',u);stats();drawTree();if($('listModal').classList.contains('open'))renderList();$('roomHint').textContent='Không gian '+(roomNames[currentRoom]||'Cộng đồng')+' · liên kết có thể chia sẻ cho mọi người.';});
