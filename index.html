@@ -872,9 +872,9 @@ function init3DTree(){
  treeRenderer.setPixelRatio(Math.min(devicePixelRatio,2));
  treeRenderer.setSize(treeCanvas.clientWidth,treeCanvas.clientHeight,false);
  treeRenderer.outputColorSpace=THREE.SRGBColorSpace;
- treeRenderer.toneMapping=THREE.ACESFilmicToneMapping;treeRenderer.toneMappingExposure=1.25;
- treeScene.add(new THREE.HemisphereLight(0xdfffea,0x183126,2.1));
- const key=new THREE.DirectionalLight(0xffe5b2,3.2);key.position.set(-5,9,8);treeScene.add(key);
+ treeRenderer.toneMapping=THREE.ACESFilmicToneMapping;treeRenderer.toneMappingExposure=1.0;
+ treeScene.add(new THREE.HemisphereLight(0xdfffea,0x183126,1.25));
+ const key=new THREE.DirectionalLight(0xffe5b2,2.0);key.position.set(-5,9,8);treeScene.add(key);
  const rim=new THREE.PointLight(0x6ed6a0,24,20);rim.position.set(4,5,-5);treeScene.add(rim);
  // A fixed winter night sky behind the village (independent from the rotating tree).
  const skyGroup=new THREE.Group();treeScene.add(skyGroup);
@@ -927,8 +927,8 @@ function init3DTree(){
   sun.visible=isDay;sunGlow.visible=isDay;moon.visible=!isDay;moonGlow.visible=!isDay;moonShade.visible=!isDay;skyStars.visible=!isDay;auroraGroup.visible=!isDay;
   if(followsClock){
    const villageNight=hour>=18;
-   if(villageWindowMaterial)villageWindowMaterial.emissiveIntensity=villageNight?2.4:0;
-   villageLanterns.forEach(({light})=>{light.userData.baseIntensity=villageNight?4.2:0;light.intensity=light.userData.baseIntensity;});
+   if(villageWindowMaterial)villageWindowMaterial.emissiveIntensity=villageNight?3.1:0;
+   villageLanterns.forEach(({light})=>{light.userData.baseIntensity=villageNight?5.8:0;light.intensity=light.userData.baseIntensity;});
   }
  };
  refreshDailySky();
