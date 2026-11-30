@@ -1,0 +1,46 @@
+{
+  "name": "cay-thong-uoc-nguyen",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Cây Thông Ước Nguyện",
+  "scripts": {
+    "prepare:web": "node scripts/prepare-web.mjs",
+    "app:android": "npm run prepare:web && cap sync android",
+    "app:ios": "npm run prepare:web && cap sync ios",
+    "app:windows": "npm run prepare:web && electron-builder --win nsis portable"
+  },
+  "dependencies": {
+    "@capacitor/android": "^7.4.3",
+    "@capacitor/core": "^7.4.3",
+    "@capacitor/ios": "^7.4.3"
+  },
+  "devDependencies": {
+    "@capacitor/cli": "^7.4.3",
+    "electron": "^38.0.0",
+    "electron-builder": "^26.0.12"
+  },
+  "build": {
+    "appId": "vn.caythonguocnguyen.app",
+    "productName": "Cay Thong Uoc Nguyen",
+    "directories": {
+      "output": "release"
+    },
+    "files": [
+      "electron/**/*",
+      "www/**/*",
+      "package.json"
+    ],
+    "win": {
+      "target": [
+        "nsis",
+        "portable"
+      ]
+    },
+    "nsis": {
+      "oneClick": false,
+      "allowToChangeInstallationDirectory": true,
+      "createDesktopShortcut": true,
+      "createStartMenuShortcut": true
+    }
+  }
+}
