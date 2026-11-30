@@ -442,6 +442,7 @@ let lastFocus=null;document.querySelectorAll('[data-close]').forEach(b=>b.addEve
 function stats(){const list=wishes.filter(w=>(w.roomId||'cong-dong')===currentRoom),total=list.length,likes=list.reduce((a,w)=>a+(Number(w.likes)||0),0);$('wishCount').textContent=total;$('navCount').textContent=total;$('ornamentCount').textContent=total;$('heartCount').textContent=likes;$('treeOwner').textContent=roomNames[currentRoom]||'Không gian riêng';const star=$('starWishCount');if(star)star.textContent=total;}
 function roundedPath(c,x,y,w,h,r){c.beginPath();c.moveTo(x+r,y);c.arcTo(x+w,y,x+w,y+h,r);c.arcTo(x+w,y+h,x,y+h,r);c.arcTo(x,y+h,x,y,r);c.arcTo(x,y,x+w,y,r);c.closePath()}
 let treeRenderer=null,treeScene=null,treeCamera=null,treeRoot=null,treeRaycaster=null,treePointer=null,treeWishMeshes=[],treeDrag=null,treeAutoRotate=true;
+let villageSmoke=[],villageLanterns=[],villageFirs=[];
 function makeEmojiSprite(symbol){
  const cv=document.createElement('canvas');cv.width=128;cv.height=128;const cx=cv.getContext('2d');
  cx.font='88px "Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif';cx.textAlign='center';cx.textBaseline='middle';cx.shadowColor='#f5d58a';cx.shadowBlur=18;cx.fillText(symbol||'🎄',64,68);
@@ -624,7 +625,7 @@ function init3DTree(){
  const island=new THREE.Mesh(new THREE.CylinderGeometry(5.05,4.92,.22,96),snowShade);island.position.y=-.25;treeRoot.add(island);
  const snowTop=new THREE.Mesh(new THREE.CircleGeometry(4.98,96),snowWhite);snowTop.rotation.x=-Math.PI/2;snowTop.position.y=-.13;treeRoot.add(snowTop);
  // Cozy timber cottages with pitched snowy roofs, glowing windows and doors.
- const villageSmoke=[],villageLanterns=[],villageFirs=[];
+ villageSmoke=[];villageLanterns=[];villageFirs=[];
  function makeCottage(x,z,rot,scale,roofColor){
   const g=new THREE.Group();g.position.set(x,-.08,z);g.rotation.y=rot;g.scale.setScalar(scale);treeRoot.add(g);
   const body=new THREE.Mesh(new THREE.BoxGeometry(1.08,.78,.88),woodLight);body.position.y=.48;g.add(body);
