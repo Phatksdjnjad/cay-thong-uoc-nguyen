@@ -407,7 +407,7 @@ function getCalendarOccasion(now=new Date()){
  const lunarItem=lunarEvents[lunar.month+'-'+lunar.day];
  if(lunarItem){const [name,icon,message,color]=lunarItem;return {id:'lunar-'+lunar.month+'-'+lunar.day,name,icon,message,color,date:now,lunar:true}}
  const easter=getEasterDate(y);
- if(+now===+easter)return {id:'easter-'+y,name:'Lễ Phục Sinh',icon:'🐣',message:'Chúc một mùa Phục Sinh an lành và hy vọng. ',color:'#a6b8d6',date:now};
+ if(now.getFullYear()===easter.getFullYear()&&now.getMonth()===easter.getMonth()&&now.getDate()===easter.getDate())return {id:'easter-'+y,name:'Lễ Phục Sinh',icon:'🐣',message:'Chúc một mùa Phục Sinh an lành và hy vọng. ',color:'#a6b8d6',date:now};
  if(m===11&&now.getDay()===4&&Math.ceil(d/7)===4)return {id:'thanksgiving-'+y,name:'Lễ Tạ Ơn',icon:'🧡',message:'Dành một chút thời gian để biết ơn những điều tốt đẹp. ',color:'#d9a66b',date:now};
  return null;
 }
@@ -765,7 +765,23 @@ function init3DTree(){
  const skyCanvas=document.createElement('canvas');skyCanvas.width=8;skyCanvas.height=256;
  const skyCtx=skyCanvas.getContext('2d'),skyGrad=skyCtx.createLinearGradient(0,0,0,256);
  const activeSeason=document.body.dataset.season||'christmas';
- const skyStops=activeSeason==='tet'?['#310e20','#812b31','#d46a42']:activeSeason==='newyear'?['#08172f','#243b70','#536b91']:activeSeason==='neutral'?['#75b9d8','#b8d9d0','#e4d9b5']:['#071b25','#103c39','#24483a'];
+ const occasion=getCalendarOccasion();
+ const occasionId=occasion?.id||'';
+ const scenePresets={
+  'fixed-01-01':{sky:['#101c3c','#394c78','#d58d62'],ground:0x637d55,tree:[0x1d4772,0x398b9d,0xd6ae55,0x8fc9d2,0xffe4a0],accent:0xffd16e,kind:'fireworks'},
+  'fixed-02-14':{sky:['#35182f','#82465d','#e5a4a1'],ground:0x806078,tree:[0x713b55,0xa64d72,0xd77d9a,0xf0b7b9,0xffd6d0],accent:0xff9db5,kind:'hearts'},
+  'fixed-03-08':{sky:['#283c39','#759b78','#e5c8a5'],ground:0x78915e,tree:[0x285b3d,0x4e8d58,0x8eb66b,0xe6b85b,0xf4d98c],accent:0xf5c96f,kind:'blossoms'},
+  'fixed-04-22':{sky:['#123c59','#4b9a9b','#d6dfad'],ground:0x527d50,tree:[0x174b3c,0x287a55,0x55a66d,0x91c879,0xd1df9b],accent:0x8bd8a0,kind:'earth'},
+  'fixed-06-01':{sky:['#28628a','#80c5d5','#f4d6a0'],ground:0x79a95f,tree:[0x287a53,0x49a76a,0x8bc76d,0xf1cf70,0xffe6a1],accent:0xffd36d,kind:'balloons'},
+  'fixed-10-31':{sky:['#160f2c','#4a2858','#bd603d'],ground:0x3e4939,tree:[0x263b2c,0x42563a,0x714a36,0x9b6138,0xd38b42],accent:0xff9a45,kind:'pumpkins'},
+  'fixed-11-20':{sky:['#263d53','#718a9b','#e3c7a0'],ground:0x687c58,tree:[0x315c48,0x55845e,0x8baa70,0xc9a86a,0xe9d3a0],accent:0xe8c783,kind:'books'},
+  'fixed-12-25':{sky:['#071b25','#103c39','#24483a'],ground:0xe9eee3,tree:[0x174b35,0x28794b,0x3da65c,0xe0b54e,0xffe7a0],accent:0xffd77d,kind:'snow'},
+  'lunar-15-8':{sky:['#101d43','#3a477c','#d58a62'],ground:0x687e4c,tree:[0x174c42,0x2d795c,0x69a875,0xe5b75c,0xffdf92],accent:0xffd36d,kind:'lanterns'},
+  'lunar-1-1':{sky:['#3c1420','#8f302e','#e7a14e'],ground:0x805536,tree:[0x174b32,0x287448,0x9c3038,0xe2a83d,0xffdf83],accent:0xffd36d,kind:'tet'},
+  'lunar-15-1':{sky:['#171b42','#464d82','#e2a56d'],ground:0x687d51,tree:[0x24533d,0x4c8752,0x9cbd72,0xe9c36d,0xffe7a0],accent:0xffd36d,kind:'lanterns'}
+ };
+ const scenePreset=scenePresets[occasionId]||null;
+ const skyStops=scenePreset?.sky||(activeSeason==='tet'?['#310e20','#812b31','#d46a42']:activeSeason==='newyear'?['#08172f','#243b70','#536b91']:activeSeason==='neutral'?['#75b9d8','#b8d9d0','#e4d9b5']:['#071b25','#103c39','#24483a']);
  skyGrad.addColorStop(0,skyStops[0]);skyGrad.addColorStop(.42,skyStops[1]);skyGrad.addColorStop(1,skyStops[2]);
  skyCtx.fillStyle=skyGrad;skyCtx.fillRect(0,0,8,256);
  const skyTex=new THREE.CanvasTexture(skyCanvas);skyTex.colorSpace=THREE.SRGBColorSpace;
@@ -781,7 +797,7 @@ function init3DTree(){
  const auroraMat=[0x39c7a0,0x55b9d0,0x8bdc9b].map(c=>new THREE.MeshBasicMaterial({color:c,transparent:true,opacity:.16,depthWrite:false}));
  for(let band=0;band<3;band++){const points=[];for(let j=0;j<=24;j++){const x=-15+j*1.25,y=8.2+Math.sin(j*.34+band*.9)*.8+Math.sin(j*.16+band)*.45-band*.58;points.push(new THREE.Vector3(x,y,-20.8+band*.03))}const curve=new THREE.CatmullRomCurve3(points);const ribbon=new THREE.Mesh(new THREE.TubeGeometry(curve,100,.19+band*.035,8,false),auroraMat[band]);skyGroup.add(ribbon)}
  villageRoot=new THREE.Group();treeScene.add(villageRoot);treeRoot=new THREE.Group();treeScene.add(treeRoot);
- const floor=new THREE.Mesh(new THREE.CircleGeometry(11.5,128),new THREE.MeshStandardMaterial({color:activeSeason==='tet'?0x78904c:activeSeason==='newyear'?0x344a3b:activeSeason==='neutral'?0x66834b:0xf4f5ed,roughness:.95,metalness:0,side:THREE.DoubleSide}));
+ const floor=new THREE.Mesh(new THREE.CircleGeometry(11.5,128),new THREE.MeshStandardMaterial({color:scenePreset?.ground??(activeSeason==='tet'?0x78904c:activeSeason==='newyear'?0x344a3b:activeSeason==='neutral'?0x66834b:0xf4f5ed),roughness:.95,metalness:0,side:THREE.DoubleSide}));
  floor.rotation.x=-Math.PI/2;floor.position.y=-.12;villageRoot.add(floor);
  // Clearly visible brown trunk beneath the particle canopy.
  const bark=new THREE.MeshStandardMaterial({color:0x79502f,roughness:1});
@@ -794,7 +810,7 @@ function init3DTree(){
  const particlePositions=[],particleColors=[],particleSizes=[];
  // Tán cây có bảng màu riêng cho từng mùa.
  const treePalettes={christmas:[0xf07a42,0xffc83d,0x36b85c,0x38a9d6,0x9b68d5],newyear:[0x174477,0x267d9b,0x4bb8b0,0xe5b94f,0xffe7a0],tet:[0x174b32,0x287448,0x9c3038,0xe2a83d,0xffdf83],neutral:[0x244f35,0x347447,0x4e9254,0x78a65d,0xa6bd76]};
- const palette=(treePalettes[activeSeason]||treePalettes.christmas).map(c=>new THREE.Color(c));
+ const palette=(scenePreset?.tree||treePalettes[activeSeason]||treePalettes.christmas).map(c=>new THREE.Color(c));
  for(let i=0;i<42000;i++){
   // Broad, overlapping boughs: particles fill each branch instead of forming thin spokes.
   const layer=Math.floor(Math.random()*9),level=layer/8;
@@ -827,7 +843,7 @@ function init3DTree(){
  treeRoot.userData.cloud=cloud;
  // Ánh sáng và trang trí trên tán cây cũng đổi theo mùa.
  const lightPalettes={christmas:[0xffe2a0,0xc9f4e5,0xffc7b5,0xffffff],newyear:[0xffe7a0,0x9deaff,0xffffff,0x65d5c8],tet:[0xffdf83,0xff5b45,0xffc84d,0xfff0c2],neutral:[0xfff2c2,0xd9efb5,0xffe6d2,0xc8dfb2]};
- const lightColors=lightPalettes[activeSeason]||lightPalettes.christmas;
+ const lightColors=scenePreset?[scenePreset.accent,0xfff0c2,0xffffff,0x9ed9c1]:(lightPalettes[activeSeason]||lightPalettes.christmas);
  const lights=[];for(let i=0;i<(activeSeason==='neutral'?95:210);i++){
   const t=Math.random(),a=i*2.399,r=2.28*(1-t*.94)*(.72+Math.random()*.28),y=.72+t*3.82;
   const m=new THREE.Mesh(new THREE.SphereGeometry(.026+Math.random()*.022,7,6),new THREE.MeshBasicMaterial({color:lightColors[i%lightColors.length]}));
