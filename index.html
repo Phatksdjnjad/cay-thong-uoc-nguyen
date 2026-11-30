@@ -850,7 +850,7 @@ function stats(){const list=wishes.filter(w=>(w.roomId||'cong-dong')===currentRo
 function roundedPath(c,x,y,w,h,r){c.beginPath();c.moveTo(x+r,y);c.arcTo(x+w,y,x+w,y+h,r);c.arcTo(x+w,y+h,x,y+h,r);c.arcTo(x,y+h,x,y,r);c.arcTo(x,y,x+w,y,r);c.closePath()}
 let treeRenderer=null,treeScene=null,treeCamera=null,treeRoot=null,villageRoot=null,treeRaycaster=null,treePointer=null,treeWishMeshes=[],treeDrag=null,treeAutoRotate=true;
 let refreshDailySky=()=>{};
-let villageSmoke=[],villageLanterns=[],villageFirs=[],villageWindowMaterial=null;
+let villageSmoke=[],villageLanterns=[],villageWindowLights=[],villageFirs=[],villageWindowMaterial=null;
 function makeEmojiSprite(symbol){
  const cv=document.createElement('canvas');cv.width=128;cv.height=128;const cx=cv.getContext('2d');
  cx.font='88px "Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif';cx.textAlign='center';cx.textBaseline='middle';cx.shadowColor='#f5d58a';cx.shadowBlur=18;cx.fillText(symbol||'🎄',64,68);
@@ -928,6 +928,7 @@ function init3DTree(){
   if(followsClock){
    const villageNight=hour>=18;
    if(villageWindowMaterial)villageWindowMaterial.emissiveIntensity=villageNight?3.1:0;
+   villageWindowLights.forEach(light=>{light.intensity=villageNight?1.8:0;});
    villageLanterns.forEach(({light})=>{light.userData.baseIntensity=villageNight?5.8:0;light.intensity=light.userData.baseIntensity;});
   }
  };
@@ -1152,7 +1153,7 @@ function init3DTree(){
  villageWindowMaterial=windowGold;
   const snowTop=new THREE.Mesh(new THREE.CircleGeometry(11.5,128),villageMat(activeSeason==='tet'?0x81934d:activeSeason==='newyear'?0x425a43:activeSeason==='neutral'?0x6f8b4e:0xf4f5ed));snowTop.rotation.x=-Math.PI/2;snowTop.position.y=-.13;villageRoot.add(snowTop);
  // Cozy timber cottages with pitched snowy roofs, glowing windows and doors.
- villageSmoke=[];villageLanterns=[];villageFirs=[];
+ villageSmoke=[];villageLanterns=[];villageWindowLights=[];villageFirs=[];
  function makeCottage(x,z,rot,scale,roofColor){
   const g=new THREE.Group();g.position.set(x,-.08,z);g.rotation.y=rot;g.scale.setScalar(scale);villageRoot.add(g);
   const body=new THREE.Mesh(new THREE.BoxGeometry(1.08,.78,.88),woodLight);body.position.y=.48;g.add(body);
@@ -1163,7 +1164,8 @@ function init3DTree(){
    const pane=new THREE.Mesh(new THREE.BoxGeometry(.19,.22,.025),windowGold);pane.position.set(wx,.61,.505);g.add(pane);
    const cross=new THREE.Mesh(new THREE.BoxGeometry(.025,.23,.018),wood);cross.position.set(wx,.61,.523);g.add(cross);
   }
-  const roofMat=villageMat(roofColor,.88),roofSnow=snowWhite;
+  const windowGlow=new THREE.PointLight(0xffb84d,0,2.6);windowGlow.position.set(0,.62,.78);g.add(windowGlow);villageWindowLights.push(windowGlow);
+   const roofMat=villageMat(roofColor,.88),roofSnow=snowWhite;
   for(const side of [-1,1]){
    const panel=new THREE.Mesh(new THREE.BoxGeometry(.72,.12,1.18),roofMat);panel.position.set(side*.25,1.0,0);panel.rotation.z=-side*.62;g.add(panel);
    if(activeSeason==='christmas'){const cap=new THREE.Mesh(new THREE.BoxGeometry(.76,.055,1.2),roofSnow);cap.position.set(side*.25,1.075,0);cap.rotation.z=-side*.62;g.add(cap);}
