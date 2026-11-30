@@ -423,17 +423,28 @@ async function connectCloud(){
  try{
   if(!window.supabase||!window.supabase.createClient)return;
   cloudClient=window.supabase.createClient(CLOUD_URL,CLOUD_KEY);
-  const {data:known,error:knownError}=await cloudClient.from('wishes').select('client_id');
-  if(knownError)throw knownError;
-  const ids=new Set((known||[]).map(x=>x.client_id).filter(Boolean));
+  // Đọc theo từng trang để không bỏ sót dữ liệu khi cây có hơn 500 lời chúc.
+  const known=[];
+  for(let start=0;;start+=500){
+   const {data:page,error}=await cloudClient.from('wishes').select('client_id').range(start,start+499);
+   if(error)throw error;
+   known.push(...(page||[]));
+   if(!page||page.length<500)break;
+  }
+  const ids=new Set(known.map(x=>x.client_id).filter(Boolean));
   const local=wishes.filter(w=>!ids.has(w.id));
   for(const w of local){
    const {error}=await cloudClient.from('wishes').insert({client_id:w.id,sender:w.sender,recipient:w.recipient||'Bạn',message:w.message,symbol:w.symbol||'🎄',room_id:w.roomId||'cong-dong'});
    if(error&&error.code!=='23505')console.warn('Không đồng bộ được lời chúc cũ:',error.message);
   }
-  const {data,error}=await cloudClient.from('wishes').select('*').order('created_at',{ascending:false}).limit(500);
-  if(error)throw error;
-  const remote=(data||[]).map(fromCloud),remoteIds=new Set(remote.map(w=>w.id));
+  const data=[];
+  for(let start=0;;start+=500){
+   const {data:page,error}=await cloudClient.from('wishes').select('*').order('created_at',{ascending:false}).range(start,start+499);
+   if(error)throw error;
+   data.push(...(page||[]));
+   if(!page||page.length<500)break;
+  }
+  const remote=data.map(fromCloud),remoteIds=new Set(remote.map(w=>w.id));
   const localOnly=wishes.filter(w=>!remoteIds.has(w.id));
   wishes=[...remote,...localOnly];
   save();stats();drawTree();cloudReady=true;
