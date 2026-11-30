@@ -1209,6 +1209,13 @@ async function makeWishCard(w){
   const gold='#f2d48a',white='#fff8e9';
   const cardDownload=()=>{const names={christmas:'thiep-giang-sinh.png',newyear:'thiep-nam-moi.png',tet:'thiep-chuc-tet.png',neutral:'thiep-loi-chuc-moi-ngay.png'};const a=document.createElement('a');a.download=names[season];a.href=c.toDataURL('image/png');a.click();toast('Đã tạo thiệp '+({christmas:'Giáng Sinh',newyear:'năm mới',tet:'Tết',neutral:'lời chúc mỗi ngày'}[season])+' ✨')};
   const rounded=(px,py,w,h,r,color)=>{x.fillStyle=color;x.beginPath();x.roundRect(px,py,w,h,r);x.fill()};
+  // Canvas text uses a Vietnamese-capable sans-serif fallback and shrinks to fit.
+  const fontVN='Arial, "Noto Sans", sans-serif';
+  const fitText=(value,px,py,max,fontSize,minSize=20,weight='bold')=>{
+   let size=fontSize;x.textAlign='center';
+   do{x.font=weight+' '+size+'px '+fontVN;if(x.measureText(String(value)).width<=max)break;size-=2}while(size>minSize);
+   x.fillText(String(value),px,py);
+  };
   const line=(px,py,qx,qy,color=gold,width=3)=>{x.strokeStyle=color;x.lineWidth=width;x.beginPath();x.moveTo(px,py);x.lineTo(qx,qy);x.stroke()};
   const wrap=(txt,px,py,max,font,color,lineH=52)=>{x.font=font;x.fillStyle=color;const words=String(txt).split(/\s+/);let row='',rows=[];for(const word of words){const t=row?row+' '+word:word;if(x.measureText(t).width>max&&row){rows.push(row);row=word}else row=t}if(row)rows.push(row);rows.slice(0,3).forEach((v,i)=>x.fillText(v,px,py+i*lineH));return Math.min(rows.length,3)*lineH};
   const footer=(py=1300)=>{line(260,py-55,940,py-55);x.fillStyle=white;x.font='bold 32px Arial';x.fillText('Gửi đến: '+String(w.recipient||'Bạn').slice(0,42),600,py);x.font='bold 35px Arial';x.fillText('Thân gửi, '+String(w.sender||'Một người bạn').slice(0,42),600,py+65);x.font='24px Arial';x.fillStyle=gold;x.fillText('CÂY THÔNG ƯỚC NGUYỆN · 2026',600,py+115)};
@@ -1216,7 +1223,7 @@ async function makeWishCard(w){
    const g=x.createLinearGradient(0,0,0,1500);g.addColorStop(0,'#07513a');g.addColorStop(1,'#031c18');x.fillStyle=g;x.fillRect(0,0,1200,1500);
    x.strokeStyle='#e8c879';x.lineWidth=7;x.strokeRect(35,35,1130,1430);x.lineWidth=2;x.strokeRect(55,55,1090,1390);
    for(let i=0;i<18;i++){const px=70+i*62;x.fillStyle=i%2?'#2d7848':'#b72b31';x.beginPath();x.arc(px,95+(i%3)*12,9,0,Math.PI*2);x.fill()}
-   x.fillStyle=gold;x.font='bold 74px Georgia';x.fillText('MERRY CHRISTMAS',600,205);x.font='30px Georgia';x.fillText('✦ MÙA AN LÀNH VÀ ẤM ÁP ✦',600,275);
+   x.fillStyle=gold;fitText('MERRY CHRISTMAS',600,205,1020,74,42);x.font='30px '+fontVN;x.fillText('✦ MÙA AN LÀNH VÀ ẤM ÁP ✦',600,275);
    // Snowy fir tree with glowing spiral.
    x.save();x.translate(600,775);
    for(let i=0;i<5;i++){const y=-350+i*105,ww=100+i*54;x.fillStyle=['#2d9661','#19734c','#105b3d','#0b4a34','#073d2d'][i];x.beginPath();x.moveTo(0,y-70);x.lineTo(ww,y+95);x.lineTo(-ww,y+95);x.closePath();x.fill();x.strokeStyle='#f5f0df';x.lineWidth=12;x.beginPath();x.moveTo(-ww*.65,y+75);x.quadraticCurveTo(0,y+105,ww*.65,y+75);x.stroke()}
@@ -1228,8 +1235,9 @@ async function makeWishCard(w){
   }else if(season==='newyear'){
    const g=x.createLinearGradient(0,0,0,1500);g.addColorStop(0,'#06142f');g.addColorStop(.6,'#142d57');g.addColorStop(1,'#080f24');x.fillStyle=g;x.fillRect(0,0,1200,1500);
    x.strokeStyle='#eacb7a';x.lineWidth=5;x.strokeRect(35,35,1130,1430);
-   x.fillStyle=gold;x.font='30px Georgia';x.fillText('A NEW CHAPTER BEGINS',600,150);
-   x.font='bold 150px Georgia';x.shadowColor='#f6d27a';x.shadowBlur=30;x.fillText('2027',600,330);x.shadowBlur=0;
+   x.fillStyle=gold;x.font='30px '+fontVN;x.fillText('A NEW CHAPTER BEGINS',600,150);
+   const nextYear=new Date().getFullYear()+(new Date().getMonth()===11?1:1);
+   x.font='bold 150px '+fontVN;x.shadowColor='#f6d27a';x.shadowBlur=30;x.fillText(String(nextYear),600,330);x.shadowBlur=0;
    function burst(px,py,r,color){x.strokeStyle=color;x.lineWidth=5;for(let k=0;k<20;k++){const a=k*Math.PI/10;x.beginPath();x.moveTo(px+Math.cos(a)*r*.25,py+Math.sin(a)*r*.25);x.lineTo(px+Math.cos(a)*r,py+Math.sin(a)*r);x.stroke()}}
    burst(190,480,95,'#f3c76c');burst(1000,500,110,'#72d9ed');burst(330,700,55,'#e78bb5');burst(880,760,65,'#f4d98c');
    x.fillStyle='#101c34';x.beginPath();x.moveTo(0,1030);for(let i=0;i<12;i++){const px=i*110;x.lineTo(px,1030-(i%3)*55);x.lineTo(px+35,1030-(i%3)*55);x.lineTo(px+35,920-(i%2)*35);x.lineTo(px+75,920-(i%2)*35);x.lineTo(px+75,1030-(i%3)*55)}x.lineTo(1200,1030);x.lineTo(1200,1150);x.lineTo(0,1150);x.fill();
@@ -1242,8 +1250,8 @@ async function makeWishCard(w){
    // Apricot and peach blossom branches around a large spring medallion.
    function flower(px,py,r,color){x.fillStyle=color;for(let k=0;k<5;k++){const a=k*Math.PI*2/5;x.beginPath();x.ellipse(px+Math.cos(a)*r*.55,py+Math.sin(a)*r*.55,r*.34,r*.58,a,0,Math.PI*2);x.fill()}x.fillStyle='#f8d875';x.beginPath();x.arc(px,py,r*.2,0,Math.PI*2);x.fill()}
    for(let i=0;i<9;i++){flower(100+i*28,390+(i%3)*35,22,'#f4c64f');flower(910+i*25,410+(i%2)*30,22,'#f3a6ad')}
-   x.fillStyle='#f8dc91';x.font='bold 76px Georgia';x.fillText('CHÚC MỪNG NĂM MỚI',600,205);
-   x.font='32px Georgia';x.fillText('XUÂN AN KHANG · VẠN SỰ NHƯ Ý',600,280);
+   x.fillStyle='#f8dc91';fitText('CHÚC MỪNG NĂM MỚI',600,205,1040,76,38);
+   x.font='32px '+fontVN;x.fillText('XUÂN AN KHANG · VẠN SỰ NHƯ Ý',600,280);
    x.fillStyle='#f4d47b';x.beginPath();x.ellipse(600,710,340,340,0,0,Math.PI*2);x.fill();x.fillStyle='#9c202c';x.beginPath();x.ellipse(600,710,318,318,0,0,Math.PI*2);x.fill();
    x.fillStyle='#f6d77f';x.font='bold 190px Georgia';x.fillText('福',600,760);
    for(let i=0;i<5;i++){const px=250+i*175;x.fillStyle='#d72e35';x.beginPath();x.ellipse(px,1040,48,68,0,0,Math.PI*2);x.fill();x.strokeStyle='#f5d47a';x.lineWidth=5;x.stroke();x.fillStyle='#f5d47a';x.font='bold 28px Georgia';x.fillText('LỘC',px,1045)}
@@ -1255,11 +1263,14 @@ async function makeWishCard(w){
    // Minimal botanical composition, no festival decorations.
    x.strokeStyle='#64856c';x.lineWidth=9;x.beginPath();x.moveTo(130,620);x.bezierCurveTo(260,430,250,250,420,150);x.stroke();
    for(let i=0;i<10;i++){const px=150+i*28,py=600-i*44;x.fillStyle=i%2?'#7c9c78':'#a7b98b';x.beginPath();x.ellipse(px,py,22,48,-.6,0,Math.PI*2);x.fill()}
-   x.fillStyle='#3b6149';x.font='italic 52px Georgia';x.fillText('A LITTLE WISH',600,270);
-   x.fillStyle='#9b8961';x.font='28px Georgia';x.fillText('GỬI ĐIỀU TỐT ĐẸP MỖI NGÀY',600,335);
+   x.fillStyle='#3b6149';fitText('A LITTLE WISH',600,270,850,58,38,'bold');
+   x.fillStyle='#9b8961';x.font='28px '+fontVN;x.fillText('GỬI ĐIỀU TỐT ĐẸP MỖI NGÀY',600,335);
    x.fillStyle='#66846a';x.beginPath();x.arc(600,720,235,0,Math.PI*2);x.fill();x.fillStyle='#eef1df';x.beginPath();x.arc(600,720,218,0,Math.PI*2);x.fill();
-   x.fillStyle='#496b50';x.font='bold 55px Georgia';x.fillText('✿',600,700);
-   x.fillStyle='#496b50';x.font='italic 42px Georgia';wrap(w.message||'Chúc bạn mỗi ngày đều có thật nhiều niềm vui!',600,1040,930,'italic 42px Georgia','#355842',55);
+   // A complete botanical emblem replaces the empty circle.
+   x.strokeStyle='#66846a';x.lineWidth=12;x.lineCap='round';x.beginPath();x.moveTo(600,875);x.quadraticCurveTo(570,735,620,585);x.stroke();
+   for(let k=0;k<6;k++){const py=835-k*43,side=k%2?1:-1,px=600+side*(24+k*5);x.fillStyle=k%2?'#a8bd91':'#77977a';x.beginPath();x.ellipse(px,py,25,48,side*.65,0,Math.PI*2);x.fill()}
+   x.fillStyle='#d6ad70';x.beginPath();x.arc(600,560,18,0,Math.PI*2);x.fill();
+   x.fillStyle='#496b50';wrap(w.message||'Chúc bạn mỗi ngày đều có thật nhiều niềm vui!',600,1040,930,'italic 42px '+fontVN,'#355842',55);
    line(260,1190,940,1190,'#8b9d79',2);
    x.fillStyle='#496b50';x.font='30px Arial';x.fillText('Gửi đến: '+String(w.recipient||'Bạn').slice(0,42),600,1260);x.font='bold 34px Arial';x.fillText('Thân gửi, '+String(w.sender||'Một người bạn').slice(0,42),600,1325);
    x.font='24px Arial';x.fillText('CÂY THÔNG ƯỚC NGUYỆN · 2026',600,1400);
