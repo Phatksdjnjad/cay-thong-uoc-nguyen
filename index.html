@@ -474,11 +474,11 @@ function init3DTree(){
  for(const rr of [2.55,2.78]){const rail=new THREE.Mesh(new THREE.TorusGeometry(rr,.035,8,120),railMat);rail.rotation.x=Math.PI/2;rail.position.y=.02;treeRoot.add(rail)}
  for(let n=0;n<42;n++){const a=n*Math.PI*2/42,sl=new THREE.Mesh(new THREE.BoxGeometry(.28,.045,.11),new THREE.MeshStandardMaterial({color:0x68452d,roughness:.8}));sl.position.set(Math.cos(a)*2.665,.015,Math.sin(a)*2.665);sl.rotation.y=-a;treeRoot.add(sl)}
  // A tiny Christmas express train running around the circular track.
- const train=new THREE.Group();train.position.set(0,.12,2.665);train.rotation.y=0;treeRoot.add(train);treeRoot.userData.train=train;treeRoot.userData.trainAngle=0;treeRoot.userData.trainWheels=[];
+ const train=new THREE.Group();train.position.set(0,-.02,0);treeRoot.add(train);treeRoot.userData.train=train;treeRoot.userData.trainAngle=0;treeRoot.userData.trainWheels=[];
  const tm=c=>new THREE.MeshStandardMaterial({color:c,roughness:.55,metalness:.18});
  const trainRed=tm(0xb92732),trainGreen=tm(0x176344),trainGold=tm(0xf2c45b),trainDark=tm(0x292a2a),trainGlass=tm(0x9bd8e8);
  function trainBox(parent,x,y,z,w,h,d,mat){const o=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),mat);o.position.set(x,y,z);parent.add(o);return o}
- function trainWheel(parent,x,z){const o=new THREE.Mesh(new THREE.CylinderGeometry(.085,.085,.055,16),trainDark);o.rotation.x=Math.PI/2;o.position.set(x,.09,z);parent.add(o);const hub=new THREE.Mesh(new THREE.CylinderGeometry(.033,.033,.06,12),trainGold);hub.rotation.x=Math.PI/2;hub.position.copy(o.position);parent.add(hub);treeRoot.userData.trainWheels.push(o)}
+ function trainWheel(parent,x,z){const o=new THREE.Mesh(new THREE.CylinderGeometry(.085,.085,.055,16),trainDark);o.rotation.x=Math.PI/2;o.position.set(x,.14,z);parent.add(o);const hub=new THREE.Mesh(new THREE.CylinderGeometry(.033,.033,.06,12),trainGold);hub.rotation.x=Math.PI/2;hub.position.copy(o.position);parent.add(hub);treeRoot.userData.trainWheels.push(o)}
  // Locomotive.
  const engine=new THREE.Group();train.add(engine);
  trainBox(engine,0,.24,0,.58,.25,.32,trainRed);
@@ -488,14 +488,14 @@ function init3DTree(){
  const chimney=new THREE.Mesh(new THREE.CylinderGeometry(.055,.075,.19,12),trainDark);chimney.position.set(.38,.59,0);engine.add(chimney);
  const chimneyTop=new THREE.Mesh(new THREE.CylinderGeometry(.09,.07,.045,12),trainGold);chimneyTop.position.set(.38,.69,0);engine.add(chimneyTop);
  const frontLamp=new THREE.Mesh(new THREE.SphereGeometry(.07,12,10),new THREE.MeshStandardMaterial({color:0xffe6a0,emissive:0xffc34d,emissiveIntensity:1.1}));frontLamp.position.set(.34,.35,.19);engine.add(frontLamp);
- for(const x of [-.19,.22])for(const z of [-.19,.19])trainWheel(engine,x,z);
+ for(const x of [-.19,.22])for(const z of [-.115,.115])trainWheel(engine,x,z);
  // Two colorful little wagons carrying presents.
  for(let n=0;n<2;n++){
   const wagon=new THREE.Group();wagon.position.x=-.72-n*.68;train.add(wagon);
   trainBox(wagon,0,.23,0,.48,.13,.34,n?trainGreen:trainRed);
   trainBox(wagon,0,.37,0,.39,.18,.27,trainGold);
   trainBox(wagon,-.03,.49,0,.17,.08,.17,trainRed);
-  for(const x of [-.15,.15])for(const z of [-.19,.19])trainWheel(wagon,x,z);
+  for(const x of [-.15,.15])for(const z of [-.115,.115])trainWheel(wagon,x,z);
  }
  // Tiny snowman and warm lanterns decorate the open spaces around the track.
  const snowMat=tm(0xfff7e9),scarfMat=tm(0xb52b35),coalMat=tm(0x282b30);
@@ -601,7 +601,7 @@ function drawTree(){
 
 function resize3DTree(){if(!treeRenderer||!treeCamera)return;const w=treeCanvas.clientWidth||600,h=treeCanvas.clientHeight||600;treeRenderer.setSize(w,h,false);treeCamera.aspect=w/h;treeCamera.updateProjectionMatrix()}
 function pulseTree(){const scene=document.querySelector('.tree-scene');if(!scene)return;scene.classList.remove('arriving');void scene.offsetWidth;scene.classList.add('arriving');setTimeout(()=>scene.classList.remove('arriving'),950);}
-let lastTreeFrame=0;function animateTree(now=0){if(document.hidden)return;if(treeRenderer&&treeScene&&treeRoot){if(treeAutoRotate&&!treeDrag)treeRoot.rotation.y+=.0035;const train=treeRoot.userData.train;if(train){const a=(treeRoot.userData.trainAngle||0)+.0032;treeRoot.userData.trainAngle=a;const r=2.665;train.position.set(Math.sin(a)*r,.12,Math.cos(a)*r);train.rotation.y=a;const wheels=treeRoot.userData.trainWheels||[];wheels.forEach(w=>{w.rotation.y+=.055})}const ls=treeRoot.userData.lights||[];ls.forEach((o,i)=>{const k=.8+Math.sin(now*.0028+i*1.7)*.25;o.scale.setScalar(k)});const cloud=treeRoot.userData.cloud;if(cloud)cloud.rotation.y=Math.sin(now*.00025)*.018;treeRenderer.render(treeScene,treeCamera)}if(treeRenderer&&(!reduceMotion||treeDrag))raf=requestAnimationFrame(animateTree)}
+let lastTreeFrame=0;function animateTree(now=0){if(document.hidden)return;if(treeRenderer&&treeScene&&treeRoot){if(treeAutoRotate&&!treeDrag)treeRoot.rotation.y+=.0035;const train=treeRoot.userData.train;if(train){const a=(treeRoot.userData.trainAngle||0)+.0022;treeRoot.userData.trainAngle=a;const r=2.665;train.children.forEach(car=>{const offset=car.position.x;const theta=a+offset/r;car.position.set(Math.sin(theta)*r,car.position.y,Math.cos(theta)*r);car.rotation.y=theta});const wheels=treeRoot.userData.trainWheels||[];wheels.forEach(w=>{w.rotation.z+=.055})}const ls=treeRoot.userData.lights||[];ls.forEach((o,i)=>{const k=.8+Math.sin(now*.0028+i*1.7)*.25;o.scale.setScalar(k)});const cloud=treeRoot.userData.cloud;if(cloud)cloud.rotation.y=Math.sin(now*.00025)*.018;treeRenderer.render(treeScene,treeCamera)}if(treeRenderer&&(!reduceMotion||treeDrag))raf=requestAnimationFrame(animateTree)}
 document.addEventListener('visibilitychange',()=>{if(document.hidden){cancelAnimationFrame(raf);cancelAnimationFrame(snowRaf)}else{raf=requestAnimationFrame(animateTree);if(snowOn)snowFrame()}});
 const ornamentGroups={
  christmas:['🎁','🔔','⭐','❄️','🦌','🎀','☃️','🕯️','🧦','🌟','🪽','🌲','🛷','✨','🎄','🎅','🤶','🧑‍🎄','⛄','🌨️','🌠','🎊','🎉','🧧','🏮','🪔','🎐','🎍','🎋','🎎'],
