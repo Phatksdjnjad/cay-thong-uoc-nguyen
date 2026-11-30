@@ -1427,7 +1427,9 @@ async function makeWishCard(w){
  await document.fonts.ready;
  const season=document.body.dataset.season||'neutral';
  const themes={christmas:{bg:['#073b2b','#05291f','#031b17'],frame:'#e9c778',tree:['#27875a','#11613f','#06412d'],balls:['#eac15f','#c93c35'],title:'MERRY CHRISTMAS',sub:'✦ MÙA GIÁNG SINH 2026 ✦',greeting:'Chúc bạn một mùa Giáng Sinh an lành!'},newyear:{bg:['#071d3c','#102c50','#061426'],frame:'#f2cf76',tree:['#3d7c82','#1c5368','#12334c'],balls:['#f2cf76','#68c9e8'],title:'HAPPY NEW YEAR',sub:'✦ CHÀO NĂM MỚI ✦',greeting:'Chúc bạn một năm mới bình an và rực rỡ!'},tet:{bg:['#651b25','#8e2930','#3b101b'],frame:'#f5d16c',tree:['#4b8b48','#286c3b','#174d32'],balls:['#f4d16c','#d83b35'],title:'CHÚC MỪNG NĂM MỚI',sub:'✦ XUÂN AN KHANG - VẠN SỰ NHƯ Ý ✦',greeting:'Chúc bạn một mùa xuân an vui và hạnh phúc!'},neutral:{bg:['#244c38','#315f49','#172f29'],frame:'#d7c69b',tree:['#75a65c','#4d854c','#2d603e'],balls:['#d9c18b','#9cc6a1'],title:'A LITTLE WISH',sub:'✦ GỬI ĐIỀU TỐT ĐẸP MỖI NGÀY ✦',greeting:'Chúc bạn mỗi ngày đều có thật nhiều niềm vui!'}};
- const theme=themes[season]||themes.neutral;
+ const occasion=getCalendarOccasion();
+ const baseTheme=themes[season]||themes.neutral;
+ const theme=occasion?{...baseTheme,frame:occasion.color,balls:[occasion.color,...baseTheme.balls.slice(1)],title:occasion.name.toLocaleUpperCase('vi-VN'),sub:occasion.message,greeting:occasion.message}:baseTheme;
  const c=document.createElement('canvas');c.width=1200;c.height=1500;
  const x=c.getContext('2d');
  x.textAlign='center';x.textBaseline='middle';
@@ -1674,8 +1676,8 @@ async function makeWishCard(w){
  x.fillStyle='#f0cb70';x.font='bold 27px Georgia,serif';x.fillText('◇  MERRY & BRIGHT  ◇',600,1450);
  const cardNames={christmas:'thiep-giang-sinh.png',newyear:'thiep-nam-moi.png',tet:'thiep-chuc-tet.png',neutral:'thiep-loi-chuc-moi-ngay.png'};
  const seasonLabels={christmas:'Giáng Sinh',newyear:'năm mới',tet:'Tết',neutral:'lời chúc mỗi ngày'};
- const a=document.createElement('a');a.download=cardNames[season]||cardNames.neutral;a.href=c.toDataURL('image/png');a.click();
- toast('Đã tạo thiệp '+(seasonLabels[season]||'mới')+' ✨');
+ const a=document.createElement('a');a.download=(occasion?'thiep-'+occasion.id+'-':'')+(cardNames[season]||cardNames.neutral);a.href=c.toDataURL('image/png');a.click();
+ toast('Đã tạo thiệp '+(occasion?occasion.name:(seasonLabels[season]||'mới'))+' ✨');
 }
 $('cardBtn').onclick=()=>{const pool=wishes.filter(w=>(w.roomId||'cong-dong')===currentRoom);if(!pool.length){toast('Hãy gửi lời chúc đầu tiên để tạo thiệp nhé ✨');return;}makeWishCard(pool[pool.length-1]);};
 $('wishCard').onclick=()=>makeWishCard(wishes.find(w=>w.id===currentId));
