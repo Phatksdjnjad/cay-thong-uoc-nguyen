@@ -416,11 +416,11 @@ function init3DTree(){
  const particlePositions=[],particleColors=[],particleSizes=[];
  const colorTop=new THREE.Color(0xf28a48),colorGold=new THREE.Color(0xffd45d),colorGreen=new THREE.Color(0x8bdc87),colorBlue=new THREE.Color(0x79c9ed),colorViolet=new THREE.Color(0xb9a4f2);
  const palette=[colorTop,colorGold,colorGreen,colorBlue,colorViolet];
- for(let i=0;i<8200;i++){
+ for(let i=0;i<18000;i++){
   const t=Math.random(),y=.62+t*3.92;
   const layer=Math.floor(t*11),local=(t*11)-layer;
-  const maxR=2.35*(1-t*.94);
-  const branchWave=.86+.14*Math.sin(local*Math.PI);
+  const maxR=2.22*(1-t*.94);
+  const branchWave=.88+.12*Math.sin(local*Math.PI);
   const angle=Math.random()*Math.PI*2;
   const radius=maxR*branchWave*Math.sqrt(Math.random());
   const x=Math.cos(angle)*radius,z=Math.sin(angle)*radius;
@@ -428,14 +428,14 @@ function init3DTree(){
   const c=new THREE.Color();
   const band=Math.min(3,Math.floor(t*4));
   c.copy(palette[band]).lerp(palette[Math.min(4,band+1)],(t*4)%1);
-  c.multiplyScalar(.78+Math.random()*.42);
+  c.multiplyScalar(1.05+Math.random()*.32);
   particleColors.push(c.r,c.g,c.b);
   particleSizes.push(.018+Math.random()*.035);
  }
  const particleGeo=new THREE.BufferGeometry();
  particleGeo.setAttribute('position',new THREE.Float32BufferAttribute(particlePositions,3));
  particleGeo.setAttribute('color',new THREE.Float32BufferAttribute(particleColors,3));
- const particleMat=new THREE.PointsMaterial({size:.052,vertexColors:true,transparent:true,opacity:.94,depthWrite:false,sizeAttenuation:true});
+ const particleMat=new THREE.PointsMaterial({size:.072,vertexColors:true,transparent:true,opacity:.98,depthWrite:false,sizeAttenuation:true});
  const cloud=new THREE.Points(particleGeo,particleMat);treeRoot.add(cloud);
  treeRoot.userData.cloud=cloud;
  // Fine sparkling lights sprinkled over the foliage.
@@ -446,13 +446,13 @@ function init3DTree(){
  }
  treeRoot.userData.lights=lights;
  // Warm glowing spiral ribbon following the tree's taper.
- const pts=[];for(let i=0;i<=520;i++){const t=i/520,y=.78+t*3.62,r=2.34*(1-t*.94),a=t*Math.PI*22;pts.push(new THREE.Vector3(Math.cos(a)*r,y,Math.sin(a)*r))}
- const garland=new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts),420,.018,6,false),new THREE.MeshStandardMaterial({color:0xffd77d,emissive:0xffb53d,emissiveIntensity:1.15,metalness:.35,roughness:.28}));
+ const pts=[];for(let i=0;i<=360;i++){const t=i/360,y=.78+t*3.62,r=2.04*(1-t*.94),a=t*Math.PI*14;pts.push(new THREE.Vector3(Math.cos(a)*r,y,Math.sin(a)*r))}
+ const garland=new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts),360,.022,6,false),new THREE.MeshStandardMaterial({color:0xffd77d,emissive:0xffb53d,emissiveIntensity:1.15,metalness:.35,roughness:.28}));
  treeRoot.add(garland);
  // Five-point golden star topper.
- const starShape=new THREE.Shape();for(let k=0;k<10;k++){const a=Math.PI/2+k*Math.PI/5,r=k%2===0?.34:.15,x=Math.cos(a)*r,y=Math.sin(a)*r;if(k===0)starShape.moveTo(x,y);else starShape.lineTo(x,y)}starShape.closePath();
+ const starShape=new THREE.Shape();for(let k=0;k<10;k++){const a=Math.PI/2+k*Math.PI/5,r=k%2===0?.42:.18,x=Math.cos(a)*r,y=Math.sin(a)*r;if(k===0)starShape.moveTo(x,y);else starShape.lineTo(x,y)}starShape.closePath();
  const star=new THREE.Mesh(new THREE.ExtrudeGeometry(starShape,{depth:.09,bevelEnabled:true,bevelSegments:3,steps:1,bevelSize:.025,bevelThickness:.025}),new THREE.MeshStandardMaterial({color:0xffd45c,emissive:0xffa900,emissiveIntensity:1.8,metalness:.35,roughness:.25}));
- star.position.set(0,4.58,-.06);treeRoot.add(star);
+ star.position.set(0,4.62,.02);star.rotation.z=.12;treeRoot.add(star);
  const starLight=new THREE.PointLight(0xffd77a,12,6);starLight.position.set(0,4.65,0);treeRoot.add(starLight);
  // Circular toy-train rails and sleepers at the foot of the tree.
  const railMat=new THREE.MeshStandardMaterial({color:0x9a642d,metalness:.55,roughness:.38});
@@ -473,7 +473,7 @@ function drawTree(){
  treeWishMeshes.forEach(o=>{treeRoot.remove(o);if(o.material?.map)o.material.map.dispose();o.material?.dispose()});treeWishMeshes=[];
  const list=wishes.filter(w=>(w.roomId||'cong-dong')===currentRoom),n=list.length;
  list.forEach((wish,i)=>{
-  const t=(i+.5)/Math.max(n,1),a=i*2.399,rad=2.22*(1-t*.94),y=.9+t*3.52;
+  const t=(i+.5)/Math.max(n,1),a=i*2.399,rad=1.92*(1-t*.94),y=.9+t*3.52;
   const x=Math.cos(a)*rad,z=Math.sin(a)*rad;
   const bead=new THREE.Mesh(new THREE.SphereGeometry(.16,16,12),new THREE.MeshStandardMaterial({color:colors[i%colors.length],metalness:.55,roughness:.25,emissive:0x6a4015,emissiveIntensity:.25}));
   bead.position.set(x,y,z);bead.userData.wishId=wish.id;treeRoot.add(bead);treeWishMeshes.push(bead);
