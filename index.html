@@ -421,28 +421,29 @@ function init3DTree(){
 
  // Particle-based evergreen: thousands of colored points form layered, feathery branches.
  const particlePositions=[],particleColors=[],particleSizes=[];
- const colorTop=new THREE.Color(0xf28a48),colorGold=new THREE.Color(0xffd45d),colorGreen=new THREE.Color(0x8bdc87),colorBlue=new THREE.Color(0x79c9ed),colorViolet=new THREE.Color(0xb9a4f2);
+ const colorTop=new THREE.Color(0xf07a42),colorGold=new THREE.Color(0xffc83d),colorGreen=new THREE.Color(0x36b85c),colorBlue=new THREE.Color(0x38a9d6),colorViolet=new THREE.Color(0x9b68d5);
  const palette=[colorTop,colorGold,colorGreen,colorBlue,colorViolet];
  for(let i=0;i<18000;i++){
   const t=Math.random(),y=.62+t*3.92;
   const layer=Math.floor(t*11),local=(t*11)-layer;
   const maxR=2.22*(1-t*.94);
-  const branchWave=.88+.12*Math.sin(local*Math.PI);
+  const branchWave=.90+.10*Math.sin(local*Math.PI);
   const angle=Math.random()*Math.PI*2;
-  const radius=maxR*branchWave*Math.sqrt(Math.random());
+  const edge=Math.random()<.72?(.76+Math.random()*.24):Math.sqrt(Math.random());
+  const radius=maxR*branchWave*edge;
   const x=Math.cos(angle)*radius,z=Math.sin(angle)*radius;
   particlePositions.push(x,y+(Math.random()-.5)*.13,z);
   const c=new THREE.Color();
   const band=Math.min(3,Math.floor(t*4));
   c.copy(palette[band]).lerp(palette[Math.min(4,band+1)],(t*4)%1);
-  c.multiplyScalar(1.05+Math.random()*.32);
+  c.multiplyScalar(.82+Math.random()*.28);
   particleColors.push(c.r,c.g,c.b);
-  particleSizes.push(.018+Math.random()*.035);
+  particleSizes.push(.028+Math.random()*.026);
  }
  const particleGeo=new THREE.BufferGeometry();
  particleGeo.setAttribute('position',new THREE.Float32BufferAttribute(particlePositions,3));
  particleGeo.setAttribute('color',new THREE.Float32BufferAttribute(particleColors,3));
- const particleMat=new THREE.PointsMaterial({size:.072,vertexColors:true,transparent:true,opacity:.98,depthWrite:false,sizeAttenuation:true});
+ const particleMat=new THREE.PointsMaterial({size:.064,vertexColors:true,transparent:true,opacity:.96,depthWrite:false,sizeAttenuation:true});
  const cloud=new THREE.Points(particleGeo,particleMat);treeRoot.add(cloud);
  treeRoot.userData.cloud=cloud;
  // Fine sparkling lights sprinkled over the foliage.
