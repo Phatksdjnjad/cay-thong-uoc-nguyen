@@ -255,6 +255,18 @@ body[data-season="neutral"] .bottom-text strong{color:#d5e5d1}
 
 
 .calendar-occasion{max-width:980px;margin:18px auto 0;padding:14px 20px;display:flex;align-items:center;gap:14px;border:1px solid color-mix(in srgb,var(--occasion-color,#e9c783) 42%,transparent);border-radius:18px;background:linear-gradient(110deg,color-mix(in srgb,var(--occasion-color,#e9c783) 13%,transparent),#ffffff08);color:var(--cream)}.calendar-occasion[hidden]{display:none}.calendar-occasion>span:first-child{font-size:30px}.calendar-occasion div{display:grid;gap:3px;min-width:0}.calendar-occasion strong{font-size:14px;color:var(--occasion-color,#e9c783)}.calendar-occasion small{font-size:12px;color:var(--muted)}.occasion-date{margin-left:auto;font-size:11px;color:var(--muted);white-space:nowrap}@media(max-width:600px){.calendar-occasion{padding:12px;gap:10px}.calendar-occasion small{font-size:11px}.occasion-date{font-size:10px}}\n.theme-select{max-width:150px;border:1px solid var(--line);border-radius:999px;background:#ffffff0b;color:var(--cream);padding:10px 12px;font:600 11px 'DM Sans',sans-serif;cursor:pointer;outline-offset:3px}.theme-select option{background:#18352b;color:#fff}.theme-select[hidden]{display:none}@media(max-width:760px){header{align-items:flex-start;flex-wrap:wrap}.nav{flex-wrap:wrap;justify-content:flex-end}.theme-select{max-width:125px;padding:9px 10px;font-size:10px}}
+
+/* Calendar occasions: adapt the atmosphere to an existing holiday without adding events. */
+body[data-has-occasion="true"]{
+ background:radial-gradient(ellipse at 50% 12%,var(--occasion-glow),transparent 48%),radial-gradient(ellipse at 8% 72%,color-mix(in srgb,var(--occasion-accent) 10%,transparent),transparent 38%),linear-gradient(145deg,#071b16 0%,#0b2a20 48%,#061510 100%);
+}
+body[data-has-occasion="true"] .ambient:before{background:var(--occasion-accent);opacity:.15}
+body[data-has-occasion="true"] .ambient:after{background:var(--occasion-accent);opacity:.11}
+body[data-has-occasion="true"] .intro h1 span{background:none;color:var(--occasion-accent);-webkit-text-fill-color:var(--occasion-accent)}
+body[data-has-occasion="true"] .stat strong,body[data-has-occasion="true"] .side h2{color:var(--occasion-accent)}
+body[data-has-occasion="true"] .brand-sub{color:var(--occasion-accent)}
+body[data-has-occasion="true"] .glass{border-color:color-mix(in srgb,var(--occasion-accent) 28%,transparent)}
+body[data-has-occasion="true"] .btn.primary{background:linear-gradient(135deg,color-mix(in srgb,var(--occasion-accent) 72%,#fff),var(--occasion-accent));}
 </style>
 </head>
 <body>
@@ -464,10 +476,10 @@ function applyFestivalSeason(){
  document.title='Cây Thông Ước Nguyện — '+(occasion?occasion.name:season.label);
  const desc=document.querySelector('meta[name="description"]'),ogTitle=document.querySelector('meta[property="og:title"]'),ogDesc=document.querySelector('meta[property="og:description"]');
  if(desc)desc.content=pageDescription;if(ogTitle)ogTitle.content=document.title;if(ogDesc)ogDesc.content=pageDescription;
- const sub=document.querySelector('.brand-sub');if(sub){sub.textContent=season.icon+' '+season.label;sub.insertAdjacentHTML('afterend','<div class="season-label">'+season.icon+' '+season.label+'</div>')}
+ const sub=document.querySelector('.brand-sub');if(sub)sub.textContent=occasion?(occasion.icon+' '+occasion.name):(season.icon+' '+season.label);
  const caption=document.querySelector('.tree-caption');if(caption)caption.textContent=occasion?(occasion.icon+' '+occasion.name):season.caption;
  const heading=document.querySelector('.side .glass h2');if(heading)heading.textContent=occasion?occasion.name:season.title;
- const intro=document.querySelector('.side .glass p');if(intro)intro.textContent=occasion?occasion.message:season.message;
+ const sideIntro=document.querySelector('.side .glass p');if(sideIntro)sideIntro.textContent=occasion?occasion.message:season.message;
  const eyebrow=document.querySelector('.intro .eyebrow'),title=document.querySelector('.intro h1'),description=document.querySelector('.intro p');
  if(season.id==='neutral'){
   if(eyebrow)eyebrow.textContent='Một góc nhỏ cho những điều tốt đẹp';
@@ -487,6 +499,23 @@ function applyFestivalSeason(){
   const snowBtn=document.getElementById('snowBtn');if(snowBtn)snowBtn.hidden=season.id!=='christmas';
   const snow=document.getElementById('snow');if(snow)snow.hidden=season.id!=='christmas';
   const cardBtn=document.getElementById('cardBtn');if(cardBtn)cardBtn.textContent=season.id==='tet'?'🧧 Tạo thiệp chúc Tết':season.id==='newyear'?'🎆 Tạo thiệp năm mới':'🎄 Tạo thiệp Giáng Sinh';
+ }
+ // A calendar occasion takes priority over the broad seasonal theme.
+ if(occasion){
+  document.body.dataset.hasOccasion='true';
+  document.body.style.setProperty('--occasion-accent',occasion.color);
+  document.body.style.setProperty('--occasion-glow',occasion.color+'30');
+  if(meta)meta.content=occasion.color;
+  if(eyebrow)eyebrow.textContent=occasion.icon+' HÔM NAY · '+occasion.name.toLocaleUpperCase('vi-VN');
+  if(title)title.innerHTML='Cùng gửi lời chúc,<br><span>'+occasion.name+'</span>';
+  if(description)description.textContent=occasion.message+' Hãy gửi một lời chúc để cùng lan tỏa ý nghĩa của ngày hôm nay.';
+  const feature=document.querySelector('.feature-row:last-child');
+  if(feature){const strong=feature.querySelector('strong'),span=feature.querySelector('span'),icon=feature.querySelector('.feature-icon');if(strong)strong.textContent=occasion.name;if(span)span.textContent=occasion.message;if(icon)icon.textContent=occasion.icon}
+  const cardBtn=document.getElementById('cardBtn');if(cardBtn)cardBtn.textContent=occasion.icon+' Tạo thiệp '+occasion.name;
+ }else{
+  document.body.dataset.hasOccasion='false';
+  document.body.style.removeProperty('--occasion-accent');
+  document.body.style.removeProperty('--occasion-glow');
  }
 }
 applyFestivalSeason();
