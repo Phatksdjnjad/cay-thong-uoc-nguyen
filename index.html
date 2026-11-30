@@ -1251,6 +1251,34 @@ async function makeWishCard(w){
  bauble(145,235,27,'#b83e32');bauble(1055,235,27,'#c99a42');
  x.fillStyle='#ffe4a1';x.font='bold 76px Georgia,serif';x.fillText(theme.title,600,245);
  x.fillStyle=theme.frame;x.font='bold 30px Georgia,serif';x.fillText(theme.sub,600,330);
+ // Seasonal details: each card gets its own recognizable holiday symbols.
+ function blossom(px,py,r,color){
+  x.save();x.translate(px,py);x.fillStyle=color;
+  for(let k=0;k<5;k++){const a=k*Math.PI*2/5;x.beginPath();x.ellipse(Math.cos(a)*r*.62,Math.sin(a)*r*.62,r*.34,r*.55,a,0,Math.PI*2);x.fill()}
+  x.fillStyle='#f6d36f';x.beginPath();x.arc(0,0,r*.2,0,Math.PI*2);x.fill();x.restore();
+ }
+ function lantern(px,py){
+  x.save();x.strokeStyle=theme.frame;x.lineWidth=4;x.beginPath();x.moveTo(px,py-62);x.lineTo(px,py-42);x.stroke();
+  x.fillStyle='#d52f35';x.beginPath();x.ellipse(px,py,28,40,0,0,Math.PI*2);x.fill();
+  x.fillStyle=theme.frame;x.fillRect(px-31,py-35,62,8);x.fillRect(px-31,py+28,62,8);
+  x.beginPath();x.moveTo(px,py+40);x.lineTo(px,py+66);x.stroke();x.restore();
+ }
+ function firework(px,py,r,color){
+  x.save();x.strokeStyle=color;x.lineWidth=4;x.shadowColor=color;x.shadowBlur=14;
+  for(let k=0;k<16;k++){const a=k*Math.PI/8;x.beginPath();x.moveTo(px+Math.cos(a)*r*.28,py+Math.sin(a)*r*.28);x.lineTo(px+Math.cos(a)*r,py+Math.sin(a)*r);x.stroke()}
+  x.fillStyle='#fff0bd';x.beginPath();x.arc(px,py,5,0,Math.PI*2);x.fill();x.restore();
+ }
+ if(season==='newyear'){
+  firework(210,485,58,'#f4c96d');firework(990,455,66,'#77d8ed');firework(865,620,42,'#ef91b5');
+  x.fillStyle='#fff0c0';x.font='italic 42px Georgia,serif';x.fillText('HAPPY NEW YEAR',600,440);
+ }else if(season==='tet'){
+  lantern(190,485);lantern(1010,485);
+  x.strokeStyle='#a5c66a';x.lineWidth=8;x.beginPath();x.moveTo(85,570);x.quadraticCurveTo(170,520,270,565);x.moveTo(930,565);x.quadraticCurveTo(1030,520,1115,570);x.stroke();
+  for(let i=0;i<7;i++){blossom(115+i*24,555+(i%2)*18,17,'#f4c84e');blossom(930+i*24,555+(i%2)*18,17,'#ef9baf')}
+  x.fillStyle='#ffe3a0';x.font='bold 34px Georgia,serif';x.fillText('CHÚC MỪNG NĂM MỚI',600,440);
+ }else if(season==='neutral'){
+  for(let i=0;i<9;i++){const px=130+i*118,py=470+(i%3)*32;blossom(px,py,13,i%2?'#e7c98f':'#e6a6a1')}
+ }
  // Snowy village in the distance.
  function house(px,py,scale,roof){
   x.save();x.translate(px,py);x.scale(scale,scale);
@@ -1324,8 +1352,10 @@ async function makeWishCard(w){
  x.strokeStyle='rgba(232,201,133,.55)';x.lineWidth=2;x.beginPath();x.moveTo(350,yy+155);x.lineTo(850,yy+155);x.stroke();
  x.fillStyle='#d8dfd6';x.font='24px Arial,sans-serif';x.fillText('CÂY THÔNG ƯỚC NGUYỆN  ·  2026',600,1410);
  x.fillStyle='#f0cb70';x.font='bold 27px Georgia,serif';x.fillText('◇  MERRY & BRIGHT  ◇',600,1450);
- const a=document.createElement('a');a.download='thiep-giang-sinh.png';a.href=c.toDataURL('image/png');a.click();
- toast('Đã tạo thiệp Giáng Sinh mới ✨');
+ const cardNames={christmas:'thiep-giang-sinh.png',newyear:'thiep-nam-moi.png',tet:'thiep-chuc-tet.png',neutral:'thiep-loi-chuc-moi-ngay.png'};
+ const seasonLabels={christmas:'Giáng Sinh',newyear:'năm mới',tet:'Tết',neutral:'lời chúc mỗi ngày'};
+ const a=document.createElement('a');a.download=cardNames[season]||cardNames.neutral;a.href=c.toDataURL('image/png');a.click();
+ toast('Đã tạo thiệp '+(seasonLabels[season]||'mới')+' ✨');
 }
 $('cardBtn').onclick=()=>{const pool=wishes.filter(w=>(w.roomId||'cong-dong')===currentRoom);if(!pool.length){toast('Hãy gửi lời chúc đầu tiên để tạo thiệp nhé ✨');return;}makeWishCard(pool[pool.length-1]);};
 $('wishCard').onclick=()=>makeWishCard(wishes.find(w=>w.id===currentId));
