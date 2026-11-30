@@ -492,6 +492,14 @@ function applyCalendarOccasion(){const event=getCalendarOccasion();const box=doc
 applyCalendarOccasion();
 const KEY='wish-tree-premium-v3';
 let currentRoom=new URLSearchParams(location.search).get('room')||'cong-dong';
+// Clean tracking parameters and omit the default community room from the public URL.
+{
+ const cleanUrl=new URL(location.href);
+ [...cleanUrl.searchParams.keys()].forEach(key=>{if(key.toLowerCase().startsWith('utm_'))cleanUrl.searchParams.delete(key)});
+ if(cleanUrl.searchParams.get('room')==='cong-dong')cleanUrl.searchParams.delete('room');
+ const cleanPath=cleanUrl.pathname+cleanUrl.search+cleanUrl.hash;
+ if(cleanPath!==location.pathname+location.search+location.hash)history.replaceState(null,'',cleanPath);
+}
 const roomNames={'cong-dong':'Cộng đồng','lop-hoc':'Lớp học','gia-dinh':'Gia đình','ban-be':'Bạn bè'};const ornaments=['🎁','🔔','⭐','❤️','❄️','🍬','🧸','🦌','🎀','☃️','🕯️','🍪','🧦','🌟','🍭','🪽','🌲','🧤','🛷','✨','🎄','🎅','🤶','🧑‍🎄','⛄','🌨️','🌠','💫','🪄','🪅','🧵','🪡','🧶','🪆','🎊','🎉','🎈','🪩','🪇','🥁','🎶','🎵','🍫','🍩','🧁','🍰','🍭','🍡','☕','🫖','🥛','🍎','🍊','🍒','🍓','🌰','🥜','🧣','🧥','🥾','🧳','🏠','🏡','🏰','🕊️','🪽','🦋','🐻','🐼','🐧','🦊','🐰','🐱','🐶','🐨','🦉','🦢','🦔','🦌','🐿️','🌹','🌷','🌼','🍀','🌿','🌱','🌳','🌵','🍁','🍂','🌾','🪷','💐','🌻','🪻','🪴','🪺','🪹','🪵','🪨','💎','🔮','🪞','🪟','🕰️','🧸','🎠','🎡','🎢','🚂','🚗','🚀','✈️','⛸️','🎿','🛷','🏂','⚽','🏀','🎾','🏸','🎮','🎲','🧩','📚','✉️','💌','📯','🔑','🗝️','🪙','🪄','🧿','🪬','🪭','🪮','🧧','🏮','🪔','🕯️','🫧','🪶','🪸','🪼','🐚','🌙','☀️','🌈','⚡','🔥','💖','💕','💝','💗','💛','💚','💙','💜','🤍','🩷','🩵','🧡','🤎','🩶','🖤','❣️','💟','💌','🎐','🎏','🎑','🎍','🎋','🎎','🎏','🎀','🎗️','🏵️','🥇','🥈','🥉','👑','💍','💐','🪻','🌟'];
 const colors=['#d94e4e','#e7c36e','#5d9d8b','#8e9ed0','#e4a4a2','#c9d7b1','#b78bce','#f0a66a'];
 const reduceMotion=window.matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -729,7 +737,7 @@ window.addEventListener('touchstart',unlockMusic,{once:true,passive:true});
 $('musicNext').addEventListener('click',()=>{if(musicSeason!=='christmas'){musicStep=0;if(musicTimer){clearTimeout(musicTimer);musicTimer=true;scheduleMusic();}toast('Nhạc '+(seasonalTracks[musicSeason]?.name||'theo mùa')+' sẽ tiếp tục phát.');return;}trackIndex=(trackIndex+1)%melodies.length;melody=melodies[trackIndex];musicStep=0;let labels=['Giai điệu chuông Noel','Đêm đông ấm áp','Ánh sao mùa lễ'];$('musicTitle').textContent=labels[trackIndex];if(musicTimer){clearTimeout(musicTimer);musicTimer=true;scheduleMusic();}toast('Đã đổi sang '+labels[trackIndex]);});
 $('sortWish').addEventListener('change',renderList);
 $('roomSelect').value=currentRoom in roomNames?currentRoom:'cong-dong';
-$('roomSelect').addEventListener('change',e=>{currentRoom=e.target.value;let u=new URL(location.href);u.searchParams.set('room',currentRoom);history.replaceState(null,'',u);stats();drawTree();if($('listModal').classList.contains('open'))renderList();$('roomHint').textContent='Không gian '+(roomNames[currentRoom]||'Cộng đồng')+' · liên kết có thể chia sẻ cho mọi người.';});
+$('roomSelect').addEventListener('change',e=>{currentRoom=e.target.value;let u=new URL(location.href);if(currentRoom==='cong-dong')u.searchParams.delete('room');else u.searchParams.set('room',currentRoom);[...u.searchParams.keys()].forEach(key=>{if(key.toLowerCase().startsWith('utm_'))u.searchParams.delete(key)});history.replaceState(null,'',u.pathname+u.search+u.hash);stats();drawTree();if($('listModal').classList.contains('open'))renderList();$('roomHint').textContent='Không gian '+(roomNames[currentRoom]||'Cộng đồng')+' · liên kết có thể chia sẻ cho mọi người.';});
 $('musicVolume').addEventListener('input',e=>{
  const v=Number(e.target.value);
  if(masterGain&&audioCtx&&musicTimer){
