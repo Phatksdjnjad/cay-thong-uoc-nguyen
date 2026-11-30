@@ -919,8 +919,6 @@ function init3DTree(){
  refreshDailySky=()=>{
   const now=getVietnamWallClockDate(),hour=now.getHours()+now.getMinutes()/60;
   const isDay=followsClock&&hour>=6&&hour<18;
-  const isNight=hour>=18||hour<6;
-  if(villageWindowMaterial)villageWindowMaterial.emissiveIntensity=isNight?2.4:0.18;
   if(followsClock){
    const stops=hour>=18?['#071426','#102a45','#243d58']:hour>=17?['#d77d68','#e8b58e','#e9d5b4']:hour<7?['#6e9fc3','#d9c6aa','#f0d4a8']:['#70b8e8','#b8dce8','#f7d8a3'];
    const grad=skyCtx.createLinearGradient(0,0,0,256);grad.addColorStop(0,stops[0]);grad.addColorStop(.48,stops[1]);grad.addColorStop(1,stops[2]);
@@ -929,8 +927,8 @@ function init3DTree(){
   sun.visible=isDay;sunGlow.visible=isDay;moon.visible=!isDay;moonGlow.visible=!isDay;moonShade.visible=!isDay;skyStars.visible=!isDay;auroraGroup.visible=!isDay;
   if(followsClock){
    const villageNight=hour>=18;
-   if(villageWindowMaterial)villageWindowMaterial.emissiveIntensity=villageNight?1.35:0;
-   villageLanterns.forEach(({light})=>{light.intensity=villageNight?2.8:0;});
+   if(villageWindowMaterial)villageWindowMaterial.emissiveIntensity=villageNight?2.4:0;
+   villageLanterns.forEach(({light})=>{light.userData.baseIntensity=villageNight?4.2:0;light.intensity=light.userData.baseIntensity;});
   }
  };
  refreshDailySky();
@@ -1414,7 +1412,7 @@ function drawTree(){
 
 function resize3DTree(){if(!treeRenderer||!treeCamera)return;const w=treeCanvas.clientWidth||600,h=treeCanvas.clientHeight||600;treeRenderer.setPixelRatio(Math.min(devicePixelRatio,2));treeRenderer.setSize(w,h,false);treeCamera.aspect=w/h;treeCamera.updateProjectionMatrix()}
 function pulseTree(){const scene=document.querySelector('.tree-scene');if(!scene)return;scene.classList.remove('arriving');void scene.offsetWidth;scene.classList.add('arriving');setTimeout(()=>scene.classList.remove('arriving'),950);}
-let lastTreeFrame=0,treeVisible=true;function animateTree(now=0){if(document.hidden||!treeVisible)return;if(treeRenderer&&treeScene&&treeRoot){if(treeAutoRotate&&!treeDrag)treeRoot.rotation.y+=.0035;const train=treeRoot.userData.train;if(train){const a=(treeRoot.userData.trainAngle||0)+.006;treeRoot.userData.trainAngle=a;const r=2.665;train.children.forEach(car=>{const offset=car.userData.trackOffset||0;const theta=a+offset/r;car.position.set(Math.sin(theta)*r,0,Math.cos(theta)*r);car.rotation.y=theta});const wheels=treeRoot.userData.trainWheels||[];wheels.forEach(w=>{w.rotation.z+=.19})}const ls=treeRoot.userData.lights||[];ls.forEach((o,i)=>{const k=.8+Math.sin(now*.0028+i*1.7)*.25;o.scale.setScalar(k)});const villageTime=now*.001;villageSmoke.forEach(o=>o.parts.forEach((p,i)=>{const t=(villageTime*.42+o.phase+i*.34)%1;p.position.y=1.38+t*.72;p.position.x=-.3+Math.sin(t*4+o.phase)*.09;p.scale.setScalar(.65+t*.8);p.material.opacity=.25*(1-t)}));villageFirs.forEach(o=>{o.group.rotation.z=Math.sin(villageTime*.75+o.phase)*.018});villageLanterns.forEach(o=>{o.light.intensity=1.15+Math.sin(villageTime*2.2+o.phase)*.3});const cloud=treeRoot.userData.cloud;if(cloud)cloud.rotation.y=Math.sin(now*.00025)*.018;treeRenderer.render(treeScene,treeCamera)}if(treeRenderer&&(!reduceMotion||treeDrag)&&treeVisible)raf=requestAnimationFrame(animateTree)}
+let lastTreeFrame=0,treeVisible=true;function animateTree(now=0){if(document.hidden||!treeVisible)return;if(treeRenderer&&treeScene&&treeRoot){if(treeAutoRotate&&!treeDrag)treeRoot.rotation.y+=.0035;const train=treeRoot.userData.train;if(train){const a=(treeRoot.userData.trainAngle||0)+.006;treeRoot.userData.trainAngle=a;const r=2.665;train.children.forEach(car=>{const offset=car.userData.trackOffset||0;const theta=a+offset/r;car.position.set(Math.sin(theta)*r,0,Math.cos(theta)*r);car.rotation.y=theta});const wheels=treeRoot.userData.trainWheels||[];wheels.forEach(w=>{w.rotation.z+=.19})}const ls=treeRoot.userData.lights||[];ls.forEach((o,i)=>{const k=.8+Math.sin(now*.0028+i*1.7)*.25;o.scale.setScalar(k)});const villageTime=now*.001;villageSmoke.forEach(o=>o.parts.forEach((p,i)=>{const t=(villageTime*.42+o.phase+i*.34)%1;p.position.y=1.38+t*.72;p.position.x=-.3+Math.sin(t*4+o.phase)*.09;p.scale.setScalar(.65+t*.8);p.material.opacity=.25*(1-t)}));villageFirs.forEach(o=>{o.group.rotation.z=Math.sin(villageTime*.75+o.phase)*.018});villageLanterns.forEach(o=>{const base=o.light.userData.baseIntensity??1.4;o.light.intensity=base*(.9+Math.sin(villageTime*2.2+o.phase)*.1)});const cloud=treeRoot.userData.cloud;if(cloud)cloud.rotation.y=Math.sin(now*.00025)*.018;treeRenderer.render(treeScene,treeCamera)}if(treeRenderer&&(!reduceMotion||treeDrag)&&treeVisible)raf=requestAnimationFrame(animateTree)}
 document.addEventListener('visibilitychange',()=>{if(document.hidden){cancelAnimationFrame(raf);cancelAnimationFrame(snowRaf)}else{raf=requestAnimationFrame(animateTree);if(snowOn)snowFrame()}});
 const ornamentGroups={
  christmas:['🎁','🔔','⭐','❄️','🦌','🎀','☃️','🕯️','🧦','🌟','🪽','🌲','🛷','✨','🎄','🎅','🤶','🧑‍🎄','⛄','🌨️','🌠','🎊','🎉','🧧','🏮','🪔','🎐','🎍','🎋','🎎'],
