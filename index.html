@@ -400,7 +400,7 @@ function init3DTree(){
  if(!window.THREE){$('treeHint')?.replaceChildren(document.createTextNode('Không tải được thư viện 3D'));return false}
  treeScene=new THREE.Scene();
  treeCamera=new THREE.PerspectiveCamera(34,treeCanvas.clientWidth/treeCanvas.clientHeight,.1,100);
- treeCamera.position.set(0,4.2,14.5);treeCamera.lookAt(0,3.7,0);
+ treeCamera.position.set(0,5.4,19.2);treeCamera.lookAt(0,2.45,0);
  treeRenderer=new THREE.WebGLRenderer({canvas:treeCanvas,alpha:true,antialias:true});
  treeRenderer.setPixelRatio(Math.min(devicePixelRatio,2));
  treeRenderer.setSize(treeCanvas.clientWidth,treeCanvas.clientHeight,false);
@@ -617,9 +617,7 @@ function init3DTree(){
   const post=new THREE.Mesh(new THREE.BoxGeometry(.09,.38,.09),fenceMat);post.position.set(x,.04,z);treeRoot.add(post);
   const cap=new THREE.Mesh(new THREE.SphereGeometry(.075,8,6),snowWhite);cap.position.set(x,.25,z);treeRoot.add(cap);
  }
- for(let k=0;k<2;k++){
-  const rail=new THREE.Mesh(new THREE.CylinderGeometry(.035,.035,8.1,8),fenceMat);rail.rotation.y=Math.PI/2;rail.position.set(0,.16,4.42-k*.18);treeRoot.add(rail);
- }
+ // Keep the fence as low posts only; avoid misplaced oversized vertical-looking rails.
  const path=new THREE.Mesh(new THREE.BoxGeometry(1.15,.035,1.25),snowShade);path.position.set(0,-.045,3.45);treeRoot.add(path);
  // Little benches on the outer snowy edge.
  for(const side of [-1,1]){
