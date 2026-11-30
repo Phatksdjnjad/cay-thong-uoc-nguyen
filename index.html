@@ -627,18 +627,18 @@ async function connectCloud(){
    data.push(...(page||[]));
    if(!page||page.length<500)break;
   }
-  const remote=data.map(fromCloud),remoteIds=new Set(remote.map(w=>w.id));
+  const remote=data.map(fromCloud).filter(Boolean),remoteIds=new Set(remote.map(w=>w.id));
   const localOnly=wishes.filter(w=>!remoteIds.has(w.id));
   wishes=[...remote,...localOnly];
   save();stats();drawTree();cloudReady=true;
-  const sharedId=decodeURIComponent(location.hash.replace(/^#wish=/,''));if(location.hash.startsWith('#wish=')&&sharedId)showWish(sharedId,false);
+  let sharedId='';try{sharedId=decodeURIComponent(location.hash.replace(/^#wish=/,''))}catch{}if(location.hash.startsWith('#wish=')&&sharedId)showWish(sharedId,false);
   cloudChannel=cloudClient.channel('shared-wishes')
    .on('postgres_changes',{event:'INSERT',schema:'public',table:'wishes'},payload=>{
-    const w=fromCloud(payload.new);
+    const w=fromCloud(payload.new);if(!w)return;
     if(!wishes.some(x=>x.id===w.id)){wishes.push(w);save();stats();drawTree();if($('listModal').classList.contains('open'))renderList();toast('Có một lời chúc mới vừa được treo lên cây ✨');}
    })
    .on('postgres_changes',{event:'UPDATE',schema:'public',table:'wishes'},payload=>{
-    const w=fromCloud(payload.new),i=wishes.findIndex(x=>x.id===w.id);
+    const w=fromCloud(payload.new);if(!w)return;const i=wishes.findIndex(x=>x.id===w.id);
     if(i>=0){wishes[i].likes=w.likes;save();stats();if(currentId===w.id)$('viewLikes').textContent=w.likes;if($('listModal').classList.contains('open'))renderList();}
    }).subscribe();
   console.info('Đã kết nối cây thông dùng chung.');
