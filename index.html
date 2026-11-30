@@ -463,6 +463,24 @@ function init3DTree(){
  treeScene.add(new THREE.HemisphereLight(0xdfffea,0x183126,2.1));
  const key=new THREE.DirectionalLight(0xffe5b2,3.2);key.position.set(-5,9,8);treeScene.add(key);
  const rim=new THREE.PointLight(0x6ed6a0,24,20);rim.position.set(4,5,-5);treeScene.add(rim);
+ // A fixed winter night sky behind the village (independent from the rotating tree).
+ const skyGroup=new THREE.Group();treeScene.add(skyGroup);
+ const skyCanvas=document.createElement('canvas');skyCanvas.width=8;skyCanvas.height=256;
+ const skyCtx=skyCanvas.getContext('2d'),skyGrad=skyCtx.createLinearGradient(0,0,0,256);
+ skyGrad.addColorStop(0,'#071b25');skyGrad.addColorStop(.42,'#103c39');skyGrad.addColorStop(1,'#24483a');
+ skyCtx.fillStyle=skyGrad;skyCtx.fillRect(0,0,8,256);
+ const skyTex=new THREE.CanvasTexture(skyCanvas);skyTex.colorSpace=THREE.SRGBColorSpace;
+ const skyBack=new THREE.Mesh(new THREE.PlaneGeometry(70,42),new THREE.MeshBasicMaterial({map:skyTex,depthWrite:false}));
+ skyBack.position.set(0,8,-22);skyGroup.add(skyBack);
+ const starPositions=[],starColors=[];
+ for(let i=0;i<260;i++){const x=(Math.random()-.5)*38,y=3+Math.random()*17;starPositions.push(x,y,-21.7);const c=new THREE.Color(i%5===0?0xffdfaa:0xd9eee8);starColors.push(c.r,c.g,c.b)}
+ const starGeo=new THREE.BufferGeometry();starGeo.setAttribute('position',new THREE.Float32BufferAttribute(starPositions,3));starGeo.setAttribute('color',new THREE.Float32BufferAttribute(starColors,3));
+ const skyStars=new THREE.Points(starGeo,new THREE.PointsMaterial({size:.075,vertexColors:true,transparent:true,opacity:.88,depthWrite:false}));skyGroup.add(skyStars);
+ const moonGlow=new THREE.Mesh(new THREE.CircleGeometry(.82,48),new THREE.MeshBasicMaterial({color:0x9ccfc0,transparent:true,opacity:.09,depthWrite:false}));moonGlow.position.set(-6.1,10.7,-21.5);skyGroup.add(moonGlow);
+ const moon=new THREE.Mesh(new THREE.CircleGeometry(.43,48),new THREE.MeshBasicMaterial({color:0xffedc5}));moon.position.set(-6.1,10.7,-21.35);skyGroup.add(moon);
+ const moonShade=new THREE.Mesh(new THREE.CircleGeometry(.39,48),new THREE.MeshBasicMaterial({color:0x183c3a}));moonShade.position.set(-5.88,10.82,-21.3);skyGroup.add(moonShade);
+ const auroraMat=[0x39c7a0,0x55b9d0,0x8bdc9b].map(c=>new THREE.MeshBasicMaterial({color:c,transparent:true,opacity:.16,depthWrite:false}));
+ for(let band=0;band<3;band++){const points=[];for(let j=0;j<=24;j++){const x=-15+j*1.25,y=8.2+Math.sin(j*.34+band*.9)*.8+Math.sin(j*.16+band)*.45-band*.58;points.push(new THREE.Vector3(x,y,-20.8+band*.03))}const curve=new THREE.CatmullRomCurve3(points);const ribbon=new THREE.Mesh(new THREE.TubeGeometry(curve,100,.19+band*.035,8,false),auroraMat[band]);skyGroup.add(ribbon)}
  villageRoot=new THREE.Group();treeScene.add(villageRoot);treeRoot=new THREE.Group();treeScene.add(treeRoot);
  const floor=new THREE.Mesh(new THREE.CircleGeometry(11.5,128),new THREE.MeshStandardMaterial({color:0xf4f5ed,roughness:.95,metalness:0,side:THREE.DoubleSide}));
  floor.rotation.x=-Math.PI/2;floor.position.y=-.12;villageRoot.add(floor);
