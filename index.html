@@ -410,7 +410,7 @@ function init3DTree(){
  const key=new THREE.DirectionalLight(0xffe5b2,3.2);key.position.set(-5,9,8);treeScene.add(key);
  const rim=new THREE.PointLight(0x6ed6a0,24,20);rim.position.set(4,5,-5);treeScene.add(rim);
  treeRoot=new THREE.Group();treeScene.add(treeRoot);
- const floor=new THREE.Mesh(new THREE.CircleGeometry(3.25,72),new THREE.MeshBasicMaterial({color:0x163c34,transparent:true,opacity:.24,side:THREE.DoubleSide}));
+ const floor=new THREE.Mesh(new THREE.CircleGeometry(4.85,96),new THREE.MeshStandardMaterial({color:0xdce9e5,roughness:.95,metalness:0,side:THREE.DoubleSide}));
  floor.rotation.x=-Math.PI/2;floor.position.y=-.12;treeRoot.add(floor);
  // Clearly visible brown trunk beneath the particle canopy.
  const bark=new THREE.MeshStandardMaterial({color:0x79502f,roughness:1});
@@ -558,7 +558,77 @@ function init3DTree(){
  const sack=ball(-.32,.82,-.12,.205,sm(0x8b4a25),1.05,1.25,.9);
  const sackTop=ball(-.32,1.02,-.12,.09,fur,1,.55,1);
  const sackCord=new THREE.Mesh(new THREE.TorusGeometry(.09,.018,8,20),gold);sackCord.position.set(-.32,1.0,-.12);santa.add(sackCord);
-treeRaycaster=new THREE.Raycaster();treePointer=new THREE.Vector2();treeAutoRotate=!reduceMotion;
+// A complete miniature Christmas village surrounding the central tree.
+ const villageMat=(c,r=.82,m=0)=>new THREE.MeshStandardMaterial({color:c,roughness:r,metalness:m});
+ const snowWhite=villageMat(0xf4f5ed),snowShade=villageMat(0xd8e5e4),wood=villageMat(0x70452f),woodLight=villageMat(0x98603c),roofRed=villageMat(0x9d3030),roofBlue=villageMat(0x31566a),windowGold=new THREE.MeshStandardMaterial({color:0xffd879,emissive:0xffb52e,emissiveIntensity:1.15}),villageDark=villageMat(0x292d30),villageGreen=villageMat(0x18583a);
+ // Snowy raised island under the railway and cottages.
+ const island=new THREE.Mesh(new THREE.CylinderGeometry(4.85,4.72,.22,96),snowShade);island.position.y=-.25;treeRoot.add(island);
+ const snowTop=new THREE.Mesh(new THREE.CircleGeometry(4.78,96),snowWhite);snowTop.rotation.x=-Math.PI/2;snowTop.position.y=-.13;treeRoot.add(snowTop);
+ // Cozy timber cottages with pitched snowy roofs, glowing windows and doors.
+ function makeCottage(x,z,rot,scale,roofColor){
+  const g=new THREE.Group();g.position.set(x,-.08,z);g.rotation.y=rot;g.scale.setScalar(scale);treeRoot.add(g);
+  const body=new THREE.Mesh(new THREE.BoxGeometry(1.08,.78,.88),woodLight);body.position.y=.48;g.add(body);
+  const front=new THREE.Mesh(new THREE.BoxGeometry(.34,.5,.035),wood);front.position.set(0,.34,.46);g.add(front);
+  const doorKnob=new THREE.Mesh(new THREE.SphereGeometry(.025,8,6),gold);doorKnob.position.set(.1,.34,.49);g.add(doorKnob);
+  for(const wx of [-.34,.34]){
+   const frame=new THREE.Mesh(new THREE.BoxGeometry(.25,.28,.055),snowWhite);frame.position.set(wx,.61,.47);g.add(frame);
+   const pane=new THREE.Mesh(new THREE.BoxGeometry(.19,.22,.025),windowGold);pane.position.set(wx,.61,.505);g.add(pane);
+   const cross=new THREE.Mesh(new THREE.BoxGeometry(.025,.23,.018),wood);cross.position.set(wx,.61,.523);g.add(cross);
+  }
+  const roofMat=villageMat(roofColor,.88),roofSnow=snowWhite;
+  for(const side of [-1,1]){
+   const panel=new THREE.Mesh(new THREE.BoxGeometry(.72,.12,1.18),roofMat);panel.position.set(side*.25,1.0,0);panel.rotation.z=side*.62;g.add(panel);
+   const cap=new THREE.Mesh(new THREE.BoxGeometry(.76,.055,1.2),roofSnow);cap.position.set(side*.25,1.075,0);cap.rotation.z=side*.62;g.add(cap);
+  }
+  const chimney=new THREE.Mesh(new THREE.BoxGeometry(.16,.38,.17),wood);chimney.position.set(-.3,1.16,-.18);g.add(chimney);
+  const wreath=new THREE.Mesh(new THREE.TorusGeometry(.105,.025,8,18),villageGreen);wreath.position.set(.0,.76,.49);g.add(wreath);
+  const wreathBow=new THREE.Mesh(new THREE.SphereGeometry(.045,8,6),roofRed);wreathBow.position.set(0,.88,.49);g.add(wreathBow);
+  const step=new THREE.Mesh(new THREE.BoxGeometry(.48,.09,.22),snowShade);step.position.set(0,.05,.56);g.add(step);
+  return g;
+ }
+ makeCottage(-3.72,-1.05,.22,.88,0x9b3030);
+ makeCottage(3.72,-1.05,-.22,.88,0x31566a);
+ makeCottage(-3.15,-3.15,.48,.66,0x31566a);
+ makeCottage(3.15,-3.15,-.48,.66,0x9b3030);
+ // Small snow-covered firs scattered between the houses.
+ function makeVillageFir(x,z,h){
+  const g=new THREE.Group();g.position.set(x,-.12,z);treeRoot.add(g);
+  const trunk=new THREE.Mesh(new THREE.CylinderGeometry(.055,.08,.38,8),wood);trunk.position.y=.19;g.add(trunk);
+  for(let k=0;k<3;k++){
+   const r=.34*(1-k*.22),cone=new THREE.Mesh(new THREE.ConeGeometry(r,h*.38,9),villageGreen);cone.position.y=.42+k*h*.22;g.add(cone);
+   const snowCap=new THREE.Mesh(new THREE.ConeGeometry(r*.92,h*.22,9),snowWhite);snowCap.position.y=.52+k*h*.22;g.add(snowCap);
+  }
+ }
+ [[-4.15,.9,.95],[4.15,.9,.95],[-4.05,-2.45,1.15],[4.05,-2.45,1.15],[-2.65,-3.85,.85],[2.65,-3.85,.85]].forEach(p=>makeVillageFir(p[0],p[1],p[2]));
+ // Warm lantern posts around the snowy village.
+ function makeLantern(x,z){
+  const g=new THREE.Group();g.position.set(x,-.12,z);treeRoot.add(g);
+  const pole=new THREE.Mesh(new THREE.CylinderGeometry(.035,.05,.82,10),villageMat(0x3c332b,.45,.45));pole.position.y=.41;g.add(pole);
+  const base=new THREE.Mesh(new THREE.CylinderGeometry(.12,.14,.09,12),gold);base.position.y=.07;g.add(base);
+  const glow=new THREE.Mesh(new THREE.BoxGeometry(.17,.22,.17),windowGold);glow.position.y=.91;g.add(glow);
+  const cap=new THREE.Mesh(new THREE.ConeGeometry(.15,.14,8),roofRed);cap.position.y=1.09;g.add(cap);
+  const light=new THREE.PointLight(0xffc86a,1.4,2.2);light.position.y=.92;g.add(light);
+ }
+ [[-3.15,.65],[3.15,.65],[-4.2,-1.65],[4.2,-1.65]].forEach(p=>makeLantern(p[0],p[1]));
+ // Curved fence sections and a little snowy walkway leading to the tree.
+ const fenceMat=villageMat(0x805334,.9);
+ for(let n=0;n<28;n++){
+  const a=-Math.PI*.88+n/27*Math.PI*1.76,r=4.42,x=Math.cos(a)*r,z=Math.sin(a)*r;
+  const post=new THREE.Mesh(new THREE.BoxGeometry(.09,.38,.09),fenceMat);post.position.set(x,.04,z);treeRoot.add(post);
+  const cap=new THREE.Mesh(new THREE.SphereGeometry(.075,8,6),snowWhite);cap.position.set(x,.25,z);treeRoot.add(cap);
+ }
+ for(let k=0;k<2;k++){
+  const rail=new THREE.Mesh(new THREE.CylinderGeometry(.035,.035,8.1,8),fenceMat);rail.rotation.y=Math.PI/2;rail.position.set(0,.16,4.42-k*.18);treeRoot.add(rail);
+ }
+ const path=new THREE.Mesh(new THREE.BoxGeometry(1.15,.035,1.25),snowShade);path.position.set(0,-.045,3.45);treeRoot.add(path);
+ // Little benches on the outer snowy edge.
+ for(const side of [-1,1]){
+  const bench=new THREE.Group();bench.position.set(side*3.85,-.08,2.0);bench.rotation.y=side*.25;treeRoot.add(bench);
+  const seat=new THREE.Mesh(new THREE.BoxGeometry(.65,.09,.22),woodLight);seat.position.y=.34;bench.add(seat);
+  for(const x of [-.25,.25]){const leg=new THREE.Mesh(new THREE.BoxGeometry(.07,.34,.08),wood);leg.position.set(x,.17,0);bench.add(leg)}
+  const back=new THREE.Mesh(new THREE.BoxGeometry(.65,.28,.07),woodLight);back.position.set(0,.52,-.09);bench.add(back);
+ }
+ treeRaycaster=new THREE.Raycaster();treePointer=new THREE.Vector2();treeAutoRotate=!reduceMotion;
  treeCanvas.addEventListener('pointerdown',e=>{treeDrag={x:e.clientX,y:e.clientY,moved:false};treeCanvas.setPointerCapture(e.pointerId);treeAutoRotate=false});
  treeCanvas.addEventListener('pointermove',e=>{if(!treeDrag)return;const dx=e.clientX-treeDrag.x,dy=e.clientY-treeDrag.y;if(Math.abs(dx)+Math.abs(dy)>3)treeDrag.moved=true;treeRoot.rotation.y+=dx*.009;treeCamera.position.y=Math.max(2.6,Math.min(6.2,treeCamera.position.y+dy*.012));treeCamera.lookAt(0,3.2,0);treeDrag.x=e.clientX;treeDrag.y=e.clientY});
  treeCanvas.addEventListener('pointerup',e=>{if(treeDrag&&!treeDrag.moved){const rect=treeCanvas.getBoundingClientRect();treePointer.x=((e.clientX-rect.left)/rect.width)*2-1;treePointer.y=-((e.clientY-rect.top)/rect.height)*2+1;treeRaycaster.setFromCamera(treePointer,treeCamera);const hits=treeRaycaster.intersectObjects(treeWishMeshes,true);if(hits.length&&hits[0].object.userData.wishId){showWish(hits[0].object.userData.wishId);treeAutoRotate=true}else treeAutoRotate=true;}treeDrag=null});
