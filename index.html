@@ -216,6 +216,17 @@ main{max-width:1320px;padding:30px 34px 46px}
 @media(max-width:560px){.ornament-picker{grid-template-columns:repeat(6,minmax(0,1fr));max-height:230px}.ornament-choice{font-size:21px}}
 
 #ornamentSearch,#ornamentCategory{width:100%;margin:0 0 8px;border:1px solid rgba(231,199,131,.2);border-radius:12px;background:#061b18;color:#fff4df;padding:10px 12px;font:inherit;font-size:12px}#ornamentSearch::placeholder{color:#819b8b}
+/* Seasonal themes: the village keeps its identity while colors follow the calendar. */
+body[data-season="newyear"]{--bg:#101a35;--bg2:#1b2850;--panel:rgba(22,34,68,.82);--line:rgba(231,213,160,.2);--gold:#f5d27b;--cream:#fff8e8;--muted:#c1c8df;--mint:#a8d9e8;--red:#ef9b83;background:radial-gradient(ellipse at 50% 2%,#394b7d 0,#1b2a50 34%,#0d1730 72%,#080f22 100%)}
+body[data-season="tet"]{--bg:#3b1014;--bg2:#681b20;--panel:rgba(83,20,25,.84);--line:rgba(255,220,150,.22);--gold:#ffd36d;--cream:#fff3d6;--muted:#f0c5a4;--mint:#f4c36b;--red:#ff9a65;background:radial-gradient(ellipse at 50% 2%,#a83b2b 0,#681d22 36%,#3b1119 72%,#210b12 100%)}
+body[data-season="neutral"]{--bg:#14231f;--bg2:#203c34;--panel:rgba(25,49,42,.82);--line:rgba(220,235,215,.16);--gold:#d8c18b;--cream:#f6f3e8;--muted:#bdc9bf;--mint:#a9c8b1;background:radial-gradient(ellipse at 50% 2%,#47685b 0,#263f37 35%,#152a25 72%,#0c1916 100%)}
+body[data-season="newyear"] .firefly{background:#ffe7a1;box-shadow:0 0 16px #ffe7a1}
+body[data-season="tet"] .firefly{background:#ffd36d;box-shadow:0 0 18px #ff684d}
+body[data-season="newyear"] .brand-icon,body[data-season="tet"] .brand-icon{color:var(--gold)}
+.season-label{display:inline-flex;align-items:center;gap:6px;margin-top:4px;color:var(--gold);font-size:10px;letter-spacing:.13em;text-transform:uppercase}
+body[data-season="tet"] .season-label{color:#ffd36d}
+body[data-season="newyear"] .tree-caption{color:#e8d8a5}
+body[data-season="tet"] .tree-caption{color:#ffd88b}
 </style>
 </head>
 <body>
@@ -254,6 +265,28 @@ main{max-width:1320px;padding:30px 34px 46px}
 <script type="module">
 import * as THREE from "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js";
 (()=>{'use strict';
+function getFestivalSeason(now=new Date()){
+ const y=now.getFullYear(),md=y=>new Date(Date.UTC(y,0,1));
+ const tetDates={2026:'2026-02-17',2027:'2027-02-06',2028:'2028-01-26',2029:'2029-02-13',2030:'2030-02-03',2031:'2031-01-23',2032:'2032-02-11',2033:'2033-01-31',2034:'2034-02-19',2035:'2035-02-08',2036:'2036-01-28',2037:'2037-02-15',2038:'2038-02-04',2039:'2039-01-24',2040:'2040-02-12'};
+ const day=Date.UTC(y,now.getMonth(),now.getDate());
+ const nearTet=Object.values(tetDates).some(v=>{const t=Date.parse(v+'T00:00:00Z');return Math.abs(day-t)<=7*86400000});
+ if(nearTet)return {id:'tet',label:'Tết Nguyên Đán',icon:'🧧',caption:'Chúc Mừng Năm Mới',title:'Tết sum vầy',message:'Gửi nhau những lời chúc bình an, may mắn và đủ đầy.'};
+ const m=now.getMonth()+1,d=now.getDate();
+ if(m===12&&d>=1&&d<=25)return {id:'christmas',label:'Giáng Sinh',icon:'🎄',caption:'Merry Christmas',title:'Một mùa lễ hội thật dịu dàng',message:'Gửi một lời chúc ấm áp và lan tỏa yêu thương.'};
+ if((m===12&&d>=26)||(m===1&&d<=1))return {id:'newyear',label:'Tết Tây',icon:'🎆',caption:'Happy New Year',title:'Chào năm mới',message:'Khép lại điều cũ, mở ra một năm mới nhiều hy vọng.'};
+ return {id:'neutral',label:'Ngày thường',icon:'✨',caption:'Wishes all year round',title:'Những lời chúc luôn ở đây',message:'Dù là ngày nào, một lời chúc chân thành vẫn luôn có ý nghĩa.'};
+}
+function applyFestivalSeason(){
+ const season=getFestivalSeason();document.body.dataset.season=season.id;
+ document.documentElement.style.setProperty('--season-accent',season.id==='tet'?'#ffd36d':season.id==='newyear'?'#f5d27b':'#e9c783');
+ const meta=document.querySelector('meta[name="theme-color"]');if(meta)meta.content=season.id==='tet'?'#681b20':season.id==='newyear'?'#1b2850':'#071a19';
+ document.title='Cây Thông Ước Nguyện — '+season.label;
+ const sub=document.querySelector('.brand-sub');if(sub){sub.textContent=season.icon+' '+season.label;sub.insertAdjacentHTML('afterend','<div class="season-label">'+season.icon+' '+season.label+'</div>')}
+ const caption=document.querySelector('.tree-caption');if(caption)caption.textContent=season.caption;
+ const heading=document.querySelector('.side .glass h2');if(heading)heading.textContent=season.title;
+ const intro=document.querySelector('.side .glass p');if(intro)intro.textContent=season.message;
+}
+applyFestivalSeason();
 const KEY='wish-tree-premium-v3';
 let currentRoom=new URLSearchParams(location.search).get('room')||'cong-dong';
 const roomNames={'cong-dong':'Cộng đồng','lop-hoc':'Lớp học','gia-dinh':'Gia đình','ban-be':'Bạn bè'};const ornaments=['🎁','🔔','⭐','❤️','❄️','🍬','🧸','🦌','🎀','☃️','🕯️','🍪','🧦','🌟','🍭','🪽','🌲','🧤','🛷','✨','🎄','🎅','🤶','🧑‍🎄','⛄','🌨️','🌠','💫','🪄','🪅','🧵','🪡','🧶','🪆','🎊','🎉','🎈','🪩','🪇','🥁','🎶','🎵','🍫','🍩','🧁','🍰','🍭','🍡','☕','🫖','🥛','🍎','🍊','🍒','🍓','🌰','🥜','🧣','🧥','🥾','🧳','🏠','🏡','🏰','🕊️','🪽','🦋','🐻','🐼','🐧','🦊','🐰','🐱','🐶','🐨','🦉','🦢','🦔','🦌','🐿️','🌹','🌷','🌼','🍀','🌿','🌱','🌳','🌵','🍁','🍂','🌾','🪷','💐','🌻','🪻','🪴','🪺','🪹','🪵','🪨','💎','🔮','🪞','🪟','🕰️','🧸','🎠','🎡','🎢','🚂','🚗','🚀','✈️','⛸️','🎿','🛷','🏂','⚽','🏀','🎾','🏸','🎮','🎲','🧩','📚','✉️','💌','📯','🔑','🗝️','🪙','🪄','🧿','🪬','🪭','🪮','🧧','🏮','🪔','🕯️','🫧','🪶','🪸','🪼','🐚','🌙','☀️','🌈','⚡','🔥','💖','💕','💝','💗','💛','💚','💙','💜','🤍','🩷','🩵','🧡','🤎','🩶','🖤','❣️','💟','💌','🎐','🎏','🎑','🎍','🎋','🎎','🎏','🎀','🎗️','🏵️','🥇','🥈','🥉','👑','💍','💐','🪻','🌟'];
