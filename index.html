@@ -423,22 +423,28 @@ function init3DTree(){
  const particlePositions=[],particleColors=[],particleSizes=[];
  const colorTop=new THREE.Color(0xf07a42),colorGold=new THREE.Color(0xffc83d),colorGreen=new THREE.Color(0x36b85c),colorBlue=new THREE.Color(0x38a9d6),colorViolet=new THREE.Color(0x9b68d5);
  const palette=[colorTop,colorGold,colorGreen,colorBlue,colorViolet];
- for(let i=0;i<18000;i++){
-  const t=Math.random(),y=.62+t*3.92;
-  const layer=Math.floor(t*11),local=(t*11)-layer;
-  const maxR=2.22*(1-t*.94);
-  const branchWave=.90+.10*Math.sin(local*Math.PI);
-  const angle=Math.random()*Math.PI*2;
-  const edge=Math.random()<.72?(.76+Math.random()*.24):Math.sqrt(Math.random());
-  const radius=maxR*branchWave*edge;
-  const x=Math.cos(angle)*radius,z=Math.sin(angle)*radius;
-  particlePositions.push(x,y+(Math.random()-.5)*.13,z);
+ for(let i=0;i<22000;i++){
+  const t=Math.random(),layer=Math.min(10,Math.floor(t*11)),local=(t*11)-layer;
+  const level=layer/10,maxR=2.22*(1-level*.94);
+  const branchCount=layer<3?17:14;
+  const branch=Math.floor(Math.random()*branchCount);
+  const base=branch/branchCount*Math.PI*2+layer*.19;
+  const angle=base+(Math.random()-.5)*.23;
+  const along=.12+Math.pow(Math.random(),.72)*.9;
+  const radius=maxR*along;
+  const spread=(Math.random()-.5)*.11;
+  const x=Math.cos(angle)*(radius+spread);
+  const z=Math.sin(angle)*(radius+spread);
+  const droop=.24*Math.pow(along,1.55);
+  const branchY=.68+level*3.72+Math.sin(branch*2.1+layer)*.035;
+  const y=branchY-droop+(Math.random()-.5)*.12+(local-.5)*.035;
+  particlePositions.push(x,y,z);
   const c=new THREE.Color();
   const band=Math.min(3,Math.floor(t*4));
   c.copy(palette[band]).lerp(palette[Math.min(4,band+1)],(t*4)%1);
-  c.multiplyScalar(.82+Math.random()*.28);
+  c.multiplyScalar(.86+Math.random()*.24);
   particleColors.push(c.r,c.g,c.b);
-  particleSizes.push(.028+Math.random()*.026);
+  particleSizes.push(.026+Math.random()*.03);
  }
  const particleGeo=new THREE.BufferGeometry();
  particleGeo.setAttribute('position',new THREE.Float32BufferAttribute(particlePositions,3));
@@ -454,8 +460,8 @@ function init3DTree(){
  }
  treeRoot.userData.lights=lights;
  // Warm glowing spiral ribbon following the tree's taper.
- const pts=[];for(let i=0;i<=360;i++){const t=i/360,y=.78+t*3.62,r=2.04*(1-t*.94),a=t*Math.PI*14;pts.push(new THREE.Vector3(Math.cos(a)*r,y,Math.sin(a)*r))}
- const garland=new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts),360,.022,6,false),new THREE.MeshStandardMaterial({color:0xffd77d,emissive:0xffb53d,emissiveIntensity:1.15,metalness:.35,roughness:.28}));
+ const pts=[];for(let i=0;i<=360;i++){const t=i/360,y=.78+t*3.62,r=2.04*(1-t*.94),a=t*Math.PI*11;pts.push(new THREE.Vector3(Math.cos(a)*r,y,Math.sin(a)*r))}
+ const garland=new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts),360,.014,6,false),new THREE.MeshStandardMaterial({color:0xffd77d,emissive:0xffb53d,emissiveIntensity:1.15,metalness:.35,roughness:.28}));
  treeRoot.add(garland);
  // Five-point golden star topper.
  const starShape=new THREE.Shape();for(let k=0;k<10;k++){const a=Math.PI/2+k*Math.PI/5,r=k%2===0?.42:.18,x=Math.cos(a)*r,y=Math.sin(a)*r;if(k===0)starShape.moveTo(x,y);else starShape.lineTo(x,y)}starShape.closePath();
