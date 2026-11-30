@@ -488,15 +488,35 @@ function drawTree(){
  treeWishMeshes.forEach(o=>{treeRoot.remove(o);if(o.material?.map)o.material.map.dispose();o.material?.dispose()});treeWishMeshes=[];
  const list=wishes.filter(w=>(w.roomId||'cong-dong')===currentRoom),n=list.length;
  list.forEach((wish,i)=>{
-  const t=(i+.5)/Math.max(n,1),a=i*2.399,rad=1.92*(1-t*.94),y=.9+t*3.52;
+  const t=(i+.5)/Math.max(n,1);
+  const layer=Math.min(8,Math.floor(t*9)),level=layer/8;
+  const a=i*2.399+layer*.17;
+  const canopyR=2.18*(1-level*.94);
+  const rad=canopyR*.88;
+  const y=.82+layer*.43-.22*Math.pow(.88,1.5);
   const x=Math.cos(a)*rad,z=Math.sin(a)*rad;
-  const bead=new THREE.Mesh(new THREE.SphereGeometry(.16,16,12),new THREE.MeshStandardMaterial({color:colors[i%colors.length],metalness:.55,roughness:.25,emissive:0x6a4015,emissiveIntensity:.25}));
-  bead.position.set(x,y,z);bead.userData.wishId=wish.id;treeRoot.add(bead);treeWishMeshes.push(bead);
-  const sprite=makeEmojiSprite(wish.symbol||'🎄');sprite.position.set(x,y+.25,z);sprite.scale.set(.48,.48,1);sprite.userData.wishId=wish.id;treeRoot.add(sprite);treeWishMeshes.push(sprite);
-  const hook=new THREE.Mesh(new THREE.CylinderGeometry(.012,.012,.17,6),new THREE.MeshStandardMaterial({color:0xe8c985,metalness:.5,roughness:.4}));
-  hook.position.set(x,y+.1,z);treeRoot.add(hook);
+  const group=new THREE.Group();group.position.set(x,y,z);treeRoot.add(group);treeWishMeshes.push(group);
+  // A small leafy branch cradles each ornament so it feels attached to the tree.
+  const branchMat=new THREE.MeshStandardMaterial({color:layer%2?0x176b3e:0x207b49,roughness:1});
+  const twig=new THREE.Mesh(new THREE.CylinderGeometry(.018,.035,.28,6),branchMat);
+  twig.rotation.z=Math.PI/2;twig.position.set(-Math.cos(a)*.11,-.055,-Math.sin(a)*.11);group.add(twig);
+  for(let k=0;k<3;k++){
+   const leaf=new THREE.Mesh(new THREE.SphereGeometry(.075,7,5),branchMat);
+   leaf.scale.set(1.5,.48,.7);leaf.position.set(-Math.cos(a)*(.10+k*.045),-.035-k*.012,-Math.sin(a)*(.10+k*.045));leaf.rotation.y=a;group.add(leaf);
+  }
+  const cord=new THREE.Mesh(new THREE.CylinderGeometry(.009,.009,.12,6),new THREE.MeshStandardMaterial({color:0xe8cf91,metalness:.35,roughness:.45}));
+  cord.position.y=.13;group.add(cord);
+  const cap=new THREE.Mesh(new THREE.SphereGeometry(.045,8,6),new THREE.MeshStandardMaterial({color:0xf5d58a,metalness:.65,roughness:.25}));
+  cap.position.y=.075;group.add(cap);
+  const bead=new THREE.Mesh(new THREE.SphereGeometry(.125,20,16),new THREE.MeshStandardMaterial({color:colors[i%colors.length],metalness:.62,roughness:.22,emissive:colors[i%colors.length],emissiveIntensity:.12}));
+  bead.position.y=-.015;bead.userData.wishId=wish.id;group.add(bead);
+  const sprite=makeEmojiSprite(wish.symbol||'🎄');sprite.position.set(0,.29,.015);sprite.scale.set(.34,.34,1);sprite.userData.wishId=wish.id;group.add(sprite);
+  // A subtle warm halo visually ties the bauble to the surrounding lights.
+  const halo=new THREE.Mesh(new THREE.SphereGeometry(.19,12,8),new THREE.MeshBasicMaterial({color:0xffdf9b,transparent:true,opacity:.10,depthWrite:false}));
+  halo.position.y=-.01;group.add(halo);
  });
 }
+
 function resize3DTree(){if(!treeRenderer||!treeCamera)return;const w=treeCanvas.clientWidth||600,h=treeCanvas.clientHeight||600;treeRenderer.setSize(w,h,false);treeCamera.aspect=w/h;treeCamera.updateProjectionMatrix()}
 function pulseTree(){const scene=document.querySelector('.tree-scene');if(!scene)return;scene.classList.remove('arriving');void scene.offsetWidth;scene.classList.add('arriving');setTimeout(()=>scene.classList.remove('arriving'),950);}
 let lastTreeFrame=0;function animateTree(now=0){if(document.hidden)return;if(treeRenderer&&treeScene&&treeRoot){if(treeAutoRotate&&!treeDrag)treeRoot.rotation.y+=.0035;const ls=treeRoot.userData.lights||[];ls.forEach((o,i)=>{const k=.8+Math.sin(now*.0028+i*1.7)*.25;o.scale.setScalar(k)});const cloud=treeRoot.userData.cloud;if(cloud)cloud.rotation.y=Math.sin(now*.00025)*.018;treeRenderer.render(treeScene,treeCamera)}if(treeRenderer&&(!reduceMotion||treeDrag))raf=requestAnimationFrame(animateTree)}
