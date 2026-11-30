@@ -624,6 +624,7 @@ function init3DTree(){
  const island=new THREE.Mesh(new THREE.CylinderGeometry(4.85,4.72,.22,96),snowShade);island.position.y=-.25;treeRoot.add(island);
  const snowTop=new THREE.Mesh(new THREE.CircleGeometry(4.78,96),snowWhite);snowTop.rotation.x=-Math.PI/2;snowTop.position.y=-.13;treeRoot.add(snowTop);
  // Cozy timber cottages with pitched snowy roofs, glowing windows and doors.
+ const villageSmoke=[],villageLanterns=[],villageFirs=[];
  function makeCottage(x,z,rot,scale,roofColor){
   const g=new THREE.Group();g.position.set(x,-.08,z);g.rotation.y=rot;g.scale.setScalar(scale);treeRoot.add(g);
   const body=new THREE.Mesh(new THREE.BoxGeometry(1.08,.78,.88),woodLight);body.position.y=.48;g.add(body);
@@ -640,6 +641,13 @@ function init3DTree(){
    const cap=new THREE.Mesh(new THREE.BoxGeometry(.76,.055,1.2),roofSnow);cap.position.set(side*.25,1.075,0);cap.rotation.z=-side*.62;g.add(cap);
   }
   const chimney=new THREE.Mesh(new THREE.BoxGeometry(.16,.38,.17),wood);chimney.position.set(-.3,1.16,-.18);g.add(chimney);
+  // Khói ống khói bay lên chậm, tạo chuyển động nhẹ cho từng căn nhà.
+  const smokeParts=[];
+  for(let n=0;n<3;n++){
+   const puff=new THREE.Mesh(new THREE.SphereGeometry(.09+n*.018,8,7),new THREE.MeshBasicMaterial({color:0xf4f5f2,transparent:true,opacity:.28,depthWrite:false}));
+   puff.position.set(-.3,1.42+n*.19,-.18);g.add(puff);smokeParts.push(puff);
+  }
+  villageSmoke.push({parts:smokeParts,phase:villageSmoke.length*1.7});
   const wreath=new THREE.Mesh(new THREE.TorusGeometry(.105,.025,8,18),villageGreen);wreath.position.set(.0,.76,.49);g.add(wreath);
   const wreathBow=new THREE.Mesh(new THREE.SphereGeometry(.045,8,6),roofRed);wreathBow.position.set(0,.88,.49);g.add(wreathBow);
   const step=new THREE.Mesh(new THREE.BoxGeometry(.48,.09,.22),snowShade);step.position.set(0,.05,.56);g.add(step);
@@ -651,7 +659,7 @@ function init3DTree(){
  makeCottage(3.15,-3.15,-.48,.66,0x9b3030);
  // Small snow-covered firs scattered between the houses.
  function makeVillageFir(x,z,h){
-  const g=new THREE.Group();g.position.set(x,-.12,z);treeRoot.add(g);
+  const g=new THREE.Group();g.position.set(x,-.12,z);treeRoot.add(g);villageFirs.push({group:g,phase:villageFirs.length*1.3});
   const trunk=new THREE.Mesh(new THREE.CylinderGeometry(.055,.08,.38,8),wood);trunk.position.y=.19;g.add(trunk);
   for(let k=0;k<3;k++){
    const r=.34*(1-k*.22),cone=new THREE.Mesh(new THREE.ConeGeometry(r,h*.38,9),villageGreen);cone.position.y=.42+k*h*.22;g.add(cone);
@@ -667,6 +675,7 @@ function init3DTree(){
   const glow=new THREE.Mesh(new THREE.BoxGeometry(.17,.22,.17),windowGold);glow.position.y=.91;g.add(glow);
   const cap=new THREE.Mesh(new THREE.ConeGeometry(.15,.14,8),roofRed);cap.position.y=1.09;g.add(cap);
   const light=new THREE.PointLight(0xffc86a,1.4,2.2);light.position.y=.92;g.add(light);
+  villageLanterns.push({light,phase:villageLanterns.length*1.9});
  }
  [[-3.15,.65],[3.15,.65],[-4.2,-1.65],[4.2,-1.65]].forEach(p=>makeLantern(p[0],p[1]));
  // Curved fence sections and a little snowy walkway leading to the tree.
@@ -757,7 +766,7 @@ function drawTree(){
 
 function resize3DTree(){if(!treeRenderer||!treeCamera)return;const w=treeCanvas.clientWidth||600,h=treeCanvas.clientHeight||600;treeRenderer.setSize(w,h,false);treeCamera.aspect=w/h;treeCamera.updateProjectionMatrix()}
 function pulseTree(){const scene=document.querySelector('.tree-scene');if(!scene)return;scene.classList.remove('arriving');void scene.offsetWidth;scene.classList.add('arriving');setTimeout(()=>scene.classList.remove('arriving'),950);}
-let lastTreeFrame=0;function animateTree(now=0){if(document.hidden)return;if(treeRenderer&&treeScene&&treeRoot){if(treeAutoRotate&&!treeDrag)treeRoot.rotation.y+=.0035;const train=treeRoot.userData.train;if(train){const a=(treeRoot.userData.trainAngle||0)+.006;treeRoot.userData.trainAngle=a;const r=2.665;train.children.forEach(car=>{const offset=car.userData.trackOffset||0;const theta=a+offset/r;car.position.set(Math.sin(theta)*r,0,Math.cos(theta)*r);car.rotation.y=theta});const wheels=treeRoot.userData.trainWheels||[];wheels.forEach(w=>{w.rotation.z+=.19})}const ls=treeRoot.userData.lights||[];ls.forEach((o,i)=>{const k=.8+Math.sin(now*.0028+i*1.7)*.25;o.scale.setScalar(k)});const cloud=treeRoot.userData.cloud;if(cloud)cloud.rotation.y=Math.sin(now*.00025)*.018;treeRenderer.render(treeScene,treeCamera)}if(treeRenderer&&(!reduceMotion||treeDrag))raf=requestAnimationFrame(animateTree)}
+let lastTreeFrame=0;function animateTree(now=0){if(document.hidden)return;if(treeRenderer&&treeScene&&treeRoot){if(treeAutoRotate&&!treeDrag)treeRoot.rotation.y+=.0035;const train=treeRoot.userData.train;if(train){const a=(treeRoot.userData.trainAngle||0)+.006;treeRoot.userData.trainAngle=a;const r=2.665;train.children.forEach(car=>{const offset=car.userData.trackOffset||0;const theta=a+offset/r;car.position.set(Math.sin(theta)*r,0,Math.cos(theta)*r);car.rotation.y=theta});const wheels=treeRoot.userData.trainWheels||[];wheels.forEach(w=>{w.rotation.z+=.19})}const ls=treeRoot.userData.lights||[];ls.forEach((o,i)=>{const k=.8+Math.sin(now*.0028+i*1.7)*.25;o.scale.setScalar(k)});const villageTime=now*.001;villageSmoke.forEach(o=>o.parts.forEach((p,i)=>{const t=(villageTime*.42+o.phase+i*.34)%1;p.position.y=1.38+t*.72;p.position.x=-.3+Math.sin(t*4+o.phase)*.09;p.scale.setScalar(.65+t*.8);p.material.opacity=.25*(1-t)}));villageFirs.forEach(o=>{o.group.rotation.z=Math.sin(villageTime*.75+o.phase)*.018});villageLanterns.forEach(o=>{o.light.intensity=1.15+Math.sin(villageTime*2.2+o.phase)*.3});const cloud=treeRoot.userData.cloud;if(cloud)cloud.rotation.y=Math.sin(now*.00025)*.018;treeRenderer.render(treeScene,treeCamera)}if(treeRenderer&&(!reduceMotion||treeDrag))raf=requestAnimationFrame(animateTree)}
 document.addEventListener('visibilitychange',()=>{if(document.hidden){cancelAnimationFrame(raf);cancelAnimationFrame(snowRaf)}else{raf=requestAnimationFrame(animateTree);if(snowOn)snowFrame()}});
 const ornamentGroups={
  christmas:['🎁','🔔','⭐','❄️','🦌','🎀','☃️','🕯️','🧦','🌟','🪽','🌲','🛷','✨','🎄','🎅','🤶','🧑‍🎄','⛄','🌨️','🌠','🎊','🎉','🧧','🏮','🪔','🎐','🎍','🎋','🎎'],
