@@ -346,7 +346,8 @@ function getTetSeasonWindow(now=new Date()){
 }
 function getAvailableFestivalThemes(now=new Date()){
  const m=now.getMonth()+1,available=['auto'];
- if(m===12)available.push('christmas','newyear');
+ if(m===12&&now.getDate()<=25)available.push('christmas');
+ if((m===12&&now.getDate()>=26)||m===1)available.push('newyear');
  if(getTetSeasonWindow(now))available.push('tet');
  return available;
 }
@@ -355,7 +356,7 @@ function getFestivalSeason(now=new Date()){
  let automatic=FESTIVALS.neutral;
  if(getTetSeasonWindow(now))automatic=FESTIVALS.tet;
  else if(m===12&&d>=1&&d<=25)automatic=FESTIVALS.christmas;
- else if((m===12&&d>=26)||(m===1&&d<=1))automatic=FESTIVALS.newyear;
+ else if((m===12&&d>=26)||m===1)automatic=FESTIVALS.newyear;
  const chosen=new URLSearchParams(location.search).get('theme');
  return getAvailableFestivalThemes(now).includes(chosen)&&chosen!=='auto'?FESTIVALS[chosen]:automatic;
 }
