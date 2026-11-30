@@ -301,8 +301,8 @@ function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&l
 // Nhạc Noel không lời: giữ giai điệu Jingle Bells rõ ràng, nhịp vui tươi.
 let audioCtx=null, masterGain=null, musicTimer=null, musicStep=0;
 const melodies=[
- // Giai điệu mở đầu Jingle Bells (E E E, E E E, E G C D E...)
- [659.25,659.25,659.25,659.25,659.25,659.25,659.25,783.99,523.25,587.33,659.25,698.46,698.46,698.46,698.46,698.46,659.25,659.25,659.25,659.25,587.33,587.33,659.25,587.33,783.99],
+ // Jingle Bells: giai điệu mở đầu đúng theo nốt E E E, E E E, E G C D E...
+ [659.25,659.25,659.25,0,659.25,659.25,659.25,0,659.25,783.99,523.25,587.33,659.25,0,0,0,698.46,698.46,698.46,698.46,698.46,659.25,659.25,659.25,659.25,587.33,587.33,659.25,587.33,783.99],
  [523.25,659.25,783.99,659.25,587.33,698.46,783.99,698.46,523.25,659.25,783.99,880,783.99,698.46,659.25,587.33,523.25,587.33,659.25,698.46,659.25,587.33,523.25,523.25],
  [392,523.25,659.25,783.99,698.46,659.25,587.33,523.25,440,523.25,659.25,698.46,659.25,587.33,523.25,493.88,392,493.88,587.33,659.25,587.33,523.25,493.88,392]
 ];let melody=melodies[0],trackIndex=0;
@@ -328,12 +328,13 @@ function playMusicNote(){
   playTone(chord[0]/2,2.35,.025,'triangle',.2);
  }
 
- // Chuông Noel ấm hơn: nốt ngân qua nhịp kế tiếp và có họa âm dịu.
+ // Giữ các khoảng nghỉ của giai điệu, không phát nốt thay thế vào chỗ im lặng.
  const note=melody[step];
- playTone(note,.365,.145,'sine',.035);
- playTone(note*2,.24,.018,'sine',.025);
- // Lớp đệm quãng tám thấp giúp giai điệu có thân âm, liền mạch hơn.
- playTone(note/2,.31,.022,'triangle',.045);
+ if(note>0){
+  playTone(note,.27,.15,'sine',.025);
+  playTone(note*2,.19,.014,'sine',.02);
+  playTone(note/2,.25,.018,'triangle',.03);
+ }
  musicStep++;
 }
 function musicUI(playing){
