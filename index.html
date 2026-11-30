@@ -511,6 +511,7 @@ function getFestivalSeason(now=new Date()){
 }
 function applyFestivalSeason(){
  const season=getFestivalSeason();
+ const displayYear=getVietnamWallClockDate().getFullYear();
  const occasion=getCalendarOccasion(getVietnamWallClockDate());
  const themeSelect=document.getElementById('themeSelect');
  if(themeSelect){
@@ -542,7 +543,7 @@ function applyFestivalSeason(){
  const desc=document.querySelector('meta[name="description"]'),ogTitle=document.querySelector('meta[property="og:title"]'),ogDesc=document.querySelector('meta[property="og:description"]');
  if(desc)desc.content=pageDescription;if(ogTitle)ogTitle.content=document.title;if(ogDesc)ogDesc.content=pageDescription;
  const sub=document.querySelector('.brand-sub');if(sub)sub.textContent=occasion?(occasion.icon+' '+occasion.name):(season.icon+' '+season.label);
- const caption=document.querySelector('.tree-caption');if(caption)caption.textContent=occasion?(occasion.icon+' '+occasion.name):season.caption;
+ const caption=document.querySelector('.tree-caption');if(caption)caption.textContent=occasion?(occasion.icon+' '+occasion.name):(season.id==='christmas'?'Merry Christmas · '+displayYear:season.caption);
  const heading=document.querySelector('.side .glass h2');if(heading)heading.textContent=occasion?occasion.name:season.title;
  const sideIntro=document.querySelector('.side .glass p');if(sideIntro)sideIntro.textContent=occasion?occasion.message:season.message;
  const eyebrow=document.querySelector('.intro .eyebrow'),title=document.querySelector('.intro h1'),description=document.querySelector('.intro p');
@@ -557,7 +558,7 @@ function applyFestivalSeason(){
   if(feature){const strong=feature.querySelector('strong'),span=feature.querySelector('span');if(strong)strong.textContent='Không gian bình yên';if(span)span.textContent='Một góc nhỏ dành cho những lời chúc mỗi ngày.';const icon=feature.querySelector('.feature-icon');if(icon)icon.textContent='🌿'}
   const cardBtn=document.getElementById('cardBtn');if(cardBtn)cardBtn.textContent='✉ Tạo thiệp lời chúc';
  }else{
-  if(eyebrow)eyebrow.textContent='Mùa của yêu thương · 2026';
+  if(eyebrow)eyebrow.textContent='Mùa của yêu thương · '+displayYear;
   if(title)title.innerHTML='Điều ước nhỏ,<br><span>ánh sáng diệu kỳ.</span>';
   if(description)description.textContent=season.id==='tet'?'Gửi nhau những lời chúc bình an, may mắn và đủ đầy trong năm mới.':season.id==='newyear'?'Khép lại điều cũ, mở ra năm mới với thật nhiều hy vọng và niềm vui.':'Mỗi quả châu là một lời nhắn, mỗi ánh đèn là một niềm vui. Hãy để cây thông lưu giữ những điều ấm áp nhất của mùa Giáng Sinh.';
   const countdown=document.getElementById('countdown');if(countdown)countdown.hidden=false;
@@ -1499,7 +1500,8 @@ async function makeWishCard(w){
  if(!w)return;
  await document.fonts.ready;
  const season=document.body.dataset.season||'neutral';
- const themes={christmas:{bg:['#073b2b','#05291f','#031b17'],frame:'#e9c778',tree:['#27875a','#11613f','#06412d'],balls:['#eac15f','#c93c35'],title:'MERRY CHRISTMAS',sub:'✦ MÙA GIÁNG SINH 2026 ✦',greeting:'Chúc bạn một mùa Giáng Sinh an lành!'},newyear:{bg:['#071d3c','#102c50','#061426'],frame:'#f2cf76',tree:['#3d7c82','#1c5368','#12334c'],balls:['#f2cf76','#68c9e8'],title:'HAPPY NEW YEAR',sub:'✦ CHÀO NĂM MỚI ✦',greeting:'Chúc bạn một năm mới bình an và rực rỡ!'},tet:{bg:['#651b25','#8e2930','#3b101b'],frame:'#f5d16c',tree:['#4b8b48','#286c3b','#174d32'],balls:['#f4d16c','#d83b35'],title:'CHÚC MỪNG NĂM MỚI',sub:'✦ XUÂN AN KHANG - VẠN SỰ NHƯ Ý ✦',greeting:'Chúc bạn một mùa xuân an vui và hạnh phúc!'},neutral:{bg:['#244c38','#315f49','#172f29'],frame:'#d7c69b',tree:['#75a65c','#4d854c','#2d603e'],balls:['#d9c18b','#9cc6a1'],title:'A LITTLE WISH',sub:'✦ GỬI ĐIỀU TỐT ĐẸP MỖI NGÀY ✦',greeting:'Chúc bạn mỗi ngày đều có thật nhiều niềm vui!'}};
+ const displayYear=getVietnamWallClockDate().getFullYear();
+ const themes={christmas:{bg:['#073b2b','#05291f','#031b17'],frame:'#e9c778',tree:['#27875a','#11613f','#06412d'],balls:['#eac15f','#c93c35'],title:'MERRY CHRISTMAS',sub:`✦ MÙA GIÁNG SINH ${displayYear} ✦`,greeting:'Chúc bạn một mùa Giáng Sinh an lành!'},newyear:{bg:['#071d3c','#102c50','#061426'],frame:'#f2cf76',tree:['#3d7c82','#1c5368','#12334c'],balls:['#f2cf76','#68c9e8'],title:'HAPPY NEW YEAR',sub:'✦ CHÀO NĂM MỚI ✦',greeting:'Chúc bạn một năm mới bình an và rực rỡ!'},tet:{bg:['#651b25','#8e2930','#3b101b'],frame:'#f5d16c',tree:['#4b8b48','#286c3b','#174d32'],balls:['#f4d16c','#d83b35'],title:'CHÚC MỪNG NĂM MỚI',sub:'✦ XUÂN AN KHANG - VẠN SỰ NHƯ Ý ✦',greeting:'Chúc bạn một mùa xuân an vui và hạnh phúc!'},neutral:{bg:['#244c38','#315f49','#172f29'],frame:'#d7c69b',tree:['#75a65c','#4d854c','#2d603e'],balls:['#d9c18b','#9cc6a1'],title:'A LITTLE WISH',sub:'✦ GỬI ĐIỀU TỐT ĐẸP MỖI NGÀY ✦',greeting:'Chúc bạn mỗi ngày đều có thật nhiều niềm vui!'}};
  const occasion=getCalendarOccasion();
  const baseTheme=themes[season]||themes.neutral;
  const theme=occasion?{...baseTheme,frame:occasion.color,balls:[occasion.color,...baseTheme.balls.slice(1)],title:occasion.name.toLocaleUpperCase('vi-VN'),sub:occasion.message,greeting:occasion.message}:baseTheme;
@@ -1540,7 +1542,7 @@ async function makeWishCard(w){
   };
   const line=(px,py,qx,qy,color=gold,width=3)=>{x.strokeStyle=color;x.lineWidth=width;x.beginPath();x.moveTo(px,py);x.lineTo(qx,qy);x.stroke()};
   const wrap=(txt,px,py,max,font,color,lineH=52)=>{x.font=font;x.fillStyle=color;const words=String(txt).split(/\s+/);let row='',rows=[];for(const word of words){const t=row?row+' '+word:word;if(x.measureText(t).width>max&&row){rows.push(row);row=word}else row=t}if(row)rows.push(row);rows.slice(0,3).forEach((v,i)=>x.fillText(v,px,py+i*lineH));return Math.min(rows.length,3)*lineH};
-  const footer=(py=1300)=>{line(260,py-55,940,py-55);x.fillStyle=white;x.font='bold 32px Arial';x.fillText('Gửi đến: '+String(w.recipient||'Bạn').slice(0,42),600,py);x.font='bold 35px Arial';x.fillText('Thân gửi, '+String(w.sender||'Một người bạn').slice(0,42),600,py+65);x.font='24px Arial';x.fillStyle=gold;x.fillText('CÂY THÔNG ƯỚC NGUYỆN · 2026',600,py+115)};
+  const footer=(py=1300)=>{line(260,py-55,940,py-55);x.fillStyle=white;x.font='bold 32px Arial';x.fillText('Gửi đến: '+String(w.recipient||'Bạn').slice(0,42),600,py);x.font='bold 35px Arial';x.fillText('Thân gửi, '+String(w.sender||'Một người bạn').slice(0,42),600,py+65);x.font='24px Arial';x.fillStyle=gold;x.fillText(`CÂY THÔNG ƯỚC NGUYỆN · ${displayYear}`,600,py+115)};
   if(season==='christmas'){
    const g=x.createLinearGradient(0,0,0,1500);g.addColorStop(0,'#07513a');g.addColorStop(1,'#031c18');x.fillStyle=g;x.fillRect(0,0,1200,1500);
    x.strokeStyle='#e8c879';x.lineWidth=7;x.strokeRect(35,35,1130,1430);x.lineWidth=2;x.strokeRect(55,55,1090,1390);
@@ -1745,7 +1747,7 @@ async function makeWishCard(w){
  x.fillStyle='#efc96f';x.font='30px Arial,sans-serif';x.fillText('Gửi đến: '+String(w.recipient||'Bạn').slice(0,48),600,yy+55);
  x.fillStyle='#fff2d9';x.font='bold 32px Arial,sans-serif';x.fillText('Thân gửi, '+String(w.sender||'Một người bạn').slice(0,48),600,yy+112);
  x.strokeStyle='rgba(232,201,133,.55)';x.lineWidth=2;x.beginPath();x.moveTo(350,yy+155);x.lineTo(850,yy+155);x.stroke();
- x.fillStyle='#d8dfd6';x.font='24px Arial,sans-serif';x.fillText('CÂY THÔNG ƯỚC NGUYỆN  ·  2026',600,1410);
+ x.fillStyle='#d8dfd6';x.font='24px Arial,sans-serif';x.fillText(`CÂY THÔNG ƯỚC NGUYỆN  ·  ${displayYear}`,600,1410);
  x.fillStyle='#f0cb70';x.font='bold 27px Georgia,serif';x.fillText('◇  MERRY & BRIGHT  ◇',600,1450);
  const cardNames={christmas:'thiep-giang-sinh.png',newyear:'thiep-nam-moi.png',tet:'thiep-chuc-tet.png',neutral:'thiep-loi-chuc-moi-ngay.png'};
  const seasonLabels={christmas:'Giáng Sinh',newyear:'năm mới',tet:'Tết',neutral:'lời chúc mỗi ngày'};
