@@ -849,6 +849,7 @@ let lastFocus=null;document.querySelectorAll('[data-close]').forEach(b=>b.addEve
 function stats(){const list=wishes.filter(w=>(w.roomId||'cong-dong')===currentRoom&&isWishVisible(w)),total=list.length,likes=list.reduce((a,w)=>a+(Number(w.likes)||0),0);$('wishCount').textContent=total;$('navCount').textContent=total;$('ornamentCount').textContent=total;$('heartCount').textContent=likes;$('treeOwner').textContent=roomNames[currentRoom]||'Không gian riêng';const star=$('starWishCount');if(star)star.textContent=total;}
 function roundedPath(c,x,y,w,h,r){c.beginPath();c.moveTo(x+r,y);c.arcTo(x+w,y,x+w,y+h,r);c.arcTo(x+w,y+h,x,y+h,r);c.arcTo(x,y+h,x,y,r);c.arcTo(x,y,x+w,y,r);c.closePath()}
 let treeRenderer=null,treeScene=null,treeCamera=null,treeRoot=null,villageRoot=null,treeRaycaster=null,treePointer=null,treeWishMeshes=[],treeDrag=null,treeAutoRotate=true;
+let refreshDailySky=()=>{};
 let villageSmoke=[],villageLanterns=[],villageFirs=[];
 function makeEmojiSprite(symbol){
  const cv=document.createElement('canvas');cv.width=128;cv.height=128;const cx=cv.getContext('2d');
@@ -891,6 +892,7 @@ function init3DTree(){
   'lunar-15-1':{sky:['#171b42','#464d82','#e2a56d'],ground:0x687d51,tree:[0x24533d,0x4c8752,0x9cbd72,0xe9c36d,0xffe7a0],accent:0xffd36d,kind:'lanterns'}
  };
  const scenePreset=scenePresets[occasionId]||null;
+ const followsClock=activeSeason==='neutral'&&!occasion;
  const skyStops=scenePreset?.sky||(activeSeason==='tet'?['#310e20','#812b31','#d46a42']:activeSeason==='newyear'?['#08172f','#243b70','#536b91']:activeSeason==='neutral'?['#75b9d8','#b8d9d0','#e4d9b5']:['#071b25','#103c39','#24483a']);
  skyGrad.addColorStop(0,skyStops[0]);skyGrad.addColorStop(.42,skyStops[1]);skyGrad.addColorStop(1,skyStops[2]);
  skyCtx.fillStyle=skyGrad;skyCtx.fillRect(0,0,8,256);
@@ -901,11 +903,25 @@ function init3DTree(){
  for(let i=0;i<260;i++){const x=(Math.random()-.5)*38,y=3+Math.random()*17;starPositions.push(x,y,-21.7);const c=new THREE.Color(i%5===0?0xffdfaa:0xd9eee8);starColors.push(c.r,c.g,c.b)}
  const starGeo=new THREE.BufferGeometry();starGeo.setAttribute('position',new THREE.Float32BufferAttribute(starPositions,3));starGeo.setAttribute('color',new THREE.Float32BufferAttribute(starColors,3));
  const skyStars=new THREE.Points(starGeo,new THREE.PointsMaterial({size:.075,vertexColors:true,transparent:true,opacity:.88,depthWrite:false}));skyGroup.add(skyStars);
+ const sunGlow=new THREE.Mesh(new THREE.CircleGeometry(1.05,48),new THREE.MeshBasicMaterial({color:0xffdf9b,transparent:true,opacity:.2,depthWrite:false}));sunGlow.position.set(6.1,10.7,-21.5);skyGroup.add(sunGlow);
+ const sun=new THREE.Mesh(new THREE.CircleGeometry(.58,48),new THREE.MeshBasicMaterial({color:0xffe5a3}));sun.position.set(6.1,10.7,-21.3);skyGroup.add(sun);
  const moonGlow=new THREE.Mesh(new THREE.CircleGeometry(.82,48),new THREE.MeshBasicMaterial({color:0x9ccfc0,transparent:true,opacity:.09,depthWrite:false}));moonGlow.position.set(-6.1,10.7,-21.5);skyGroup.add(moonGlow);
  const moon=new THREE.Mesh(new THREE.CircleGeometry(.43,48),new THREE.MeshBasicMaterial({color:0xffedc5}));moon.position.set(-6.1,10.7,-21.35);skyGroup.add(moon);
  const moonShade=new THREE.Mesh(new THREE.CircleGeometry(.39,48),new THREE.MeshBasicMaterial({color:0x183c3a}));moonShade.position.set(-5.88,10.82,-21.3);skyGroup.add(moonShade);
  const auroraMat=[0x39c7a0,0x55b9d0,0x8bdc9b].map(c=>new THREE.MeshBasicMaterial({color:c,transparent:true,opacity:.16,depthWrite:false}));
- for(let band=0;band<3;band++){const points=[];for(let j=0;j<=24;j++){const x=-15+j*1.25,y=8.2+Math.sin(j*.34+band*.9)*.8+Math.sin(j*.16+band)*.45-band*.58;points.push(new THREE.Vector3(x,y,-20.8+band*.03))}const curve=new THREE.CatmullRomCurve3(points);const ribbon=new THREE.Mesh(new THREE.TubeGeometry(curve,100,.19+band*.035,8,false),auroraMat[band]);skyGroup.add(ribbon)}
+ const auroraGroup=new THREE.Group();skyGroup.add(auroraGroup);
+ for(let band=0;band<3;band++){const points=[];for(let j=0;j<=24;j++){const x=-15+j*1.25,y=8.2+Math.sin(j*.34+band*.9)*.8+Math.sin(j*.16+band)*.45-band*.58;points.push(new THREE.Vector3(x,y,-20.8+band*.03))}const curve=new THREE.CatmullRomCurve3(points);const ribbon=new THREE.Mesh(new THREE.TubeGeometry(curve,100,.19+band*.035,8,false),auroraMat[band]);auroraGroup.add(ribbon)}
+ refreshDailySky=()=>{
+  const now=new Date(),hour=now.getHours()+now.getMinutes()/60;
+  const isDay=followsClock&&hour>=6&&hour<18;
+  if(followsClock){
+   const stops=hour>=17?['#d77d68','#e8b58e','#e9d5b4']:hour<7?['#6e9fc3','#d9c6aa','#f0d4a8']:['#70b8e8','#b8dce8','#f7d8a3'];
+   const grad=skyCtx.createLinearGradient(0,0,0,256);grad.addColorStop(0,stops[0]);grad.addColorStop(.48,stops[1]);grad.addColorStop(1,stops[2]);
+   skyCtx.clearRect(0,0,8,256);skyCtx.fillStyle=grad;skyCtx.fillRect(0,0,8,256);skyTex.needsUpdate=true;
+  }
+  sun.visible=isDay;sunGlow.visible=isDay;moon.visible=!isDay;moonGlow.visible=!isDay;moonShade.visible=!isDay;skyStars.visible=!isDay;auroraGroup.visible=!isDay;
+ };
+ refreshDailySky();
  villageRoot=new THREE.Group();treeScene.add(villageRoot);treeRoot=new THREE.Group();treeScene.add(treeRoot);
  const floor=new THREE.Mesh(new THREE.CircleGeometry(11.5,128),new THREE.MeshStandardMaterial({color:scenePreset?.ground??(activeSeason==='tet'?0x78904c:activeSeason==='newyear'?0x344a3b:activeSeason==='neutral'?0x66834b:0xf4f5ed),roughness:.95,metalness:0,side:THREE.DoubleSide}));
  floor.rotation.x=-Math.PI/2;floor.position.y=-.12;villageRoot.add(floor);
@@ -1769,7 +1785,7 @@ $('copyBtn').onclick=()=>{if(navigator.clipboard){navigator.clipboard.writeText(
 let snowCanvas=$('snow'),snowCtx=snowCanvas.getContext('2d');function resizeSnow(){snowCanvas.width=innerWidth*devicePixelRatio;snowCanvas.height=innerHeight*devicePixelRatio;snowCtx.setTransform(devicePixelRatio,0,0,devicePixelRatio,0,0);particles=Array.from({length:Math.min(850,Math.max(320,Math.floor(innerWidth/1.8)))},()=>{const depth=Math.random();return{x:Math.random()*innerWidth,y:Math.random()*innerHeight,r:.35+Math.pow(depth,2)*1.55,v:.28+depth*1.15,a:.16+depth*.48,drift:.08+depth*.3}})}function snowFrame(){if(!snowOn)return;snowCtx.clearRect(0,0,innerWidth,innerHeight);for(let p of particles){snowCtx.beginPath();snowCtx.arc(p.x,p.y,p.r,0,Math.PI*2);snowCtx.fillStyle=`rgba(255,255,255,${p.a})`;snowCtx.fill();p.y+=p.v;p.x+=Math.sin(p.y*.008+performance.now()*.00025)*p.drift;if(p.y>innerHeight+4){p.y=-4;p.x=Math.random()*innerWidth}}snowRaf=requestAnimationFrame(snowFrame)}addEventListener('resize',resizeSnow);
 // Canvas hit-testing: select a hanging ornament.
 treeCanvas=$('treeCanvas');treeCanvas.style.touchAction='none';try{init3DTree()}catch(error){console.warn('Không khởi tạo được cây 3D:',error);treeRenderer=null;treeScene=null;treeRoot=null;document.querySelector('.tree-hint').textContent='Thiết bị chưa hỗ trợ hiển thị 3D. Hãy thử trình duyệt khác.';}drawTree();addEventListener('resize',resize3DTree);
-resizeSnow();if(snowOn)snowFrame();if('IntersectionObserver'in window){const treeObserver=new IntersectionObserver(entries=>{treeVisible=entries[0]?.isIntersecting??true;if(treeVisible&&!document.hidden)raf=requestAnimationFrame(animateTree);else cancelAnimationFrame(raf)},{rootMargin:'120px'});treeObserver.observe(treeCanvas)}if(document.body.dataset.season!=='christmas'){$('snow').hidden=true;$('snowBtn').hidden=true;}else{$('snow').hidden=false;$('snowBtn').hidden=false;}renderPicker();stats();updateCountdown();setInterval(updateCountdown,60000);animateTree();connectCloud();
+resizeSnow();if(snowOn)snowFrame();if('IntersectionObserver'in window){const treeObserver=new IntersectionObserver(entries=>{treeVisible=entries[0]?.isIntersecting??true;if(treeVisible&&!document.hidden)raf=requestAnimationFrame(animateTree);else cancelAnimationFrame(raf)},{rootMargin:'120px'});treeObserver.observe(treeCanvas)}if(document.body.dataset.season!=='christmas'){$('snow').hidden=true;$('snowBtn').hidden=true;}else{$('snow').hidden=false;$('snowBtn').hidden=false;}renderPicker();stats();updateCountdown();setInterval(updateCountdown,60000);setInterval(refreshDailySky,60000);animateTree();connectCloud();
 let sharedWish='';try{sharedWish=decodeURIComponent(location.hash.replace(/^#wish=/,''))}catch{}if(location.hash.startsWith('#wish=')&&sharedWish)showWish(sharedWish,false);
 })();
 </script>
