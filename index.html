@@ -319,6 +319,7 @@ body,.glass,.stat,.bottom,.brand-icon,.btn,.tree-caption,.intro h1 span{transiti
 #reportModal .dialog-head h3{color:#f1d89f}
 #reportModal .form-foot .btn{min-width:112px}
 .backup-actions{display:flex;gap:9px;flex-wrap:wrap;padding:0 18px 12px}.backup-actions .btn{flex:1;min-width:140px}.backup-note{padding:0 18px 10px;color:var(--muted);font-size:11px}
+@media(max-width:560px){.nav #graphicsMode{display:block!important;max-width:110px;font-size:10px;padding:6px}}
 </style>
 
 </head>
@@ -362,8 +363,8 @@ body,.glass,.stat,.bottom,.brand-icon,.btn,.tree-caption,.intro h1 span{transiti
 let graphicsMode='auto';try{graphicsMode=localStorage.getItem('wishGraphicsMode')||'auto'}catch{}
 if(!['auto','high','medium','light'].includes(graphicsMode))graphicsMode='auto';
 const weakDevice=(navigator.deviceMemory>0&&navigator.deviceMemory<=2)||(navigator.hardwareConcurrency>0&&navigator.hardwareConcurrency<=2);
-const lightGraphics=graphicsMode==='light'||(graphicsMode==='auto'&&weakDevice);
-const lowGraphics=lightGraphics||graphicsMode==='medium'||(graphicsMode==='auto'&&navigator.deviceMemory>0&&navigator.deviceMemory<=4);
+let lightGraphics=graphicsMode==='light'||(graphicsMode==='auto'&&weakDevice);
+let lowGraphics=lightGraphics||graphicsMode==='medium'||(graphicsMode==='auto'&&navigator.deviceMemory>0&&navigator.deviceMemory<=4);
 const graphicsSelect=document.getElementById('graphicsMode');graphicsSelect.value=graphicsMode;
 graphicsSelect.addEventListener('change',()=>{try{localStorage.setItem('wishGraphicsMode',graphicsSelect.value);location.reload()}catch{graphicsSelect.value=graphicsMode}});
 if(lightGraphics){document.body.classList.add('light-graphics');const style=document.createElement('style');style.textContent='.light-graphics #snow{display:none!important}.light-graphics *{animation:none!important;backdrop-filter:none!important}';document.head.append(style)}
@@ -873,7 +874,27 @@ function getVietnamWallClockDate(now=new Date()){
  const p=Object.fromEntries(parts.map(x=>[x.type,x.value]));
  return new Date(Number(p.year),Number(p.month)-1,Number(p.day),Number(p.hour),Number(p.minute));
 }
-function showTreeFallback(){treeCanvas.style.display='none';const fallback=document.createElement('div');fallback.setAttribute('role','img');fallback.setAttribute('aria-label','Cây thông ước nguyện');fallback.style.cssText='display:grid;place-items:center;min-height:240px;font-size:clamp(100px,32vw,240px)';fallback.textContent='🎄';fallback.style.background='radial-gradient(ellipse at center,#315e49 0%,transparent 72%)';treeCanvas.insertAdjacentElement('afterend',fallback);const hint=document.querySelector('.tree-hint');if(hint)hint.textContent='Chế độ nhẹ: vẫn có thể gửi và xem lời chúc.'}
+function showTreeFallback(){
+ treeCanvas.style.display='none';
+ let fallback=$('tree2D');
+ if(!fallback){fallback=document.createElement('div');fallback.id='tree2D';fallback.style.cssText='position:relative;width:min(100%,520px);aspect-ratio:4/5;margin:auto;overflow:hidden;border-radius:24px';treeCanvas.insertAdjacentElement('afterend',fallback)}
+ drawTree2D();
+ const hint=document.querySelector('.tree-hint');if(hint)hint.textContent='Chạm vào vật trang trí để mở lời chúc · Chế độ nhẹ';
+}
+function drawTree2D(){
+ const el=$('tree2D');if(!el)return;
+ const occasion=getCalendarOccasion();const id=occasion?.id||'';
+ const warm=/tet|lunar-01|fixed-02-14|fixed-09-02|fixed-04-30/.test(id);
+ const season=document.body.dataset.season;
+ const colors=warm||season==='tet'?['#ffcf78','#a93836','#d36c46']:season==='newyear'?['#f9df8d','#315b92','#518cb2']:['#ffe6a0','#175c43','#38936a'];
+ el.style.background='radial-gradient(ellipse at 50% 35%,'+colors[1]+'66,transparent 75%)';
+ el.replaceChildren();
+ const art=document.createElementNS('http://www.w3.org/2000/svg','svg');art.setAttribute('viewBox','0 0 400 500');art.setAttribute('aria-hidden','true');art.style.cssText='width:100%;height:100%;position:absolute;inset:0';
+ art.innerHTML='<ellipse cx="200" cy="448" rx="166" ry="22" fill="#0003"/><rect x="181" y="382" width="38" height="64" rx="8" fill="#805338"/><path d="M200 36 L290 188 H250 L333 306 H280 L375 418 H25 L120 306 H67 L150 188 H110 Z" fill="'+colors[1]+'"/><path d="M200 36 L200 418 H25 L120 306 H67 L150 188 H110 Z" fill="'+colors[2]+'"/><path d="M200 10 L208 28 L228 30 L213 43 L218 63 L200 52 L182 63 L187 43 L172 30 L192 28 Z" fill="'+colors[0]+'"/>';
+ el.append(art);
+ const list=wishes.filter(w=>(w.roomId||'cong-dong')===currentRoom&&isWishVisible(w)).slice(0,48);
+ list.forEach((w,i)=>{const t=(i+.5)/list.length,y=24+t*56,width=8+t*28,x=50+Math.sin(i*2.399)*width;const b=document.createElement('button');b.type='button';b.textContent=w.symbol||'⭐';b.setAttribute('aria-label','Mở lời chúc của '+w.sender);b.style.cssText='position:absolute;left:'+x+'%;top:'+y+'%;transform:translate(-50%,-50%);width:32px;height:32px;border:1px solid #ffffff66;border-radius:50%;background:#173b35cc;color:white;font-size:18px;cursor:pointer';b.addEventListener('click',()=>showWish(w.id));el.append(b)});
+}
 function init3DTree(){
  if(!THREE){showTreeFallback();return false}
  treeScene=new THREE.Scene();
@@ -1393,7 +1414,7 @@ function init3DTree(){
  return true;
 }
 function drawTree(){
- if(!treeRoot)return;
+ if(!treeRoot){drawTree2D();return;}
  treeWishMeshes.forEach(o=>{treeRoot.remove(o);o.traverse(child=>{if(child.geometry)child.geometry.dispose();if(child.material){if(child.material.map)child.material.map.dispose();child.material.dispose()}})});treeWishMeshes=[];
  const list=wishes.filter(w=>(w.roomId||'cong-dong')===currentRoom&&isWishVisible(w)),n=list.length;
  list.forEach((wish,i)=>{
@@ -1428,8 +1449,8 @@ function drawTree(){
 
 function resize3DTree(){if(!treeRenderer||!treeCamera)return;const w=treeCanvas.clientWidth||600,h=treeCanvas.clientHeight||600;treeRenderer.setPixelRatio(Math.min(devicePixelRatio,lowGraphics?1:2));treeRenderer.setSize(w,h,false);treeCamera.aspect=w/h;treeCamera.updateProjectionMatrix()}
 function pulseTree(){const scene=document.querySelector('.tree-scene');if(!scene)return;scene.classList.remove('arriving');void scene.offsetWidth;scene.classList.add('arriving');setTimeout(()=>scene.classList.remove('arriving'),950);}
-let lastTreeFrame=0,treeVisible=true;function animateTree(now=0){if(document.hidden||!treeVisible)return;if(lowGraphics&&now-lastTreeFrame<33){raf=requestAnimationFrame(animateTree);return}lastTreeFrame=now;if(treeRenderer&&treeScene&&treeRoot){if(treeAutoRotate&&!treeDrag)treeRoot.rotation.y+=.0035;const train=treeRoot.userData.train;if(train){const a=(treeRoot.userData.trainAngle||0)+.006;treeRoot.userData.trainAngle=a;const r=2.665;train.children.forEach(car=>{const offset=car.userData.trackOffset||0;const theta=a+offset/r;car.position.set(Math.sin(theta)*r,0,Math.cos(theta)*r);car.rotation.y=theta});const wheels=treeRoot.userData.trainWheels||[];wheels.forEach(w=>{w.rotation.z+=.19})}const ls=treeRoot.userData.lights||[];ls.forEach((o,i)=>{const k=.8+Math.sin(now*.0028+i*1.7)*.25;o.scale.setScalar(k)});const villageTime=now*.001;villageSmoke.forEach(o=>o.parts.forEach((p,i)=>{const t=(villageTime*.42+o.phase+i*.34)%1;p.position.y=1.38+t*.72;p.position.x=-.3+Math.sin(t*4+o.phase)*.09;p.scale.setScalar(.65+t*.8);p.material.opacity=.25*(1-t)}));villageFirs.forEach(o=>{o.group.rotation.z=Math.sin(villageTime*.75+o.phase)*.018});villageLanterns.forEach(o=>{const base=o.light.userData.baseIntensity??1.4;o.light.intensity=base*(.9+Math.sin(villageTime*2.2+o.phase)*.1)});const cloud=treeRoot.userData.cloud;if(cloud)cloud.rotation.y=Math.sin(now*.00025)*.018;treeRenderer.render(treeScene,treeCamera)}if(treeRenderer&&(!reduceMotion||treeDrag)&&treeVisible)raf=requestAnimationFrame(animateTree)}
-document.addEventListener('visibilitychange',()=>{if(document.hidden){cancelAnimationFrame(raf);cancelAnimationFrame(snowRaf)}else{raf=requestAnimationFrame(animateTree);if(snowOn)snowFrame()}});
+let lastTreeFrame=0,treeVisible=true,fpsStart=0,fpsFrames=0,slowWindows=0;function animateTree(now=0){if(document.hidden||!treeVisible||!treeRenderer){fpsStart=0;fpsFrames=0;return}if(graphicsMode==="auto"&&!reduceMotion&&!treeDrag){if(!fpsStart)fpsStart=now;fpsFrames++;if(now-fpsStart>=4000){const fps=fpsFrames*1000/(now-fpsStart);slowWindows=fps<22?slowWindows+1:0;fpsStart=now;fpsFrames=0;if(slowWindows>=2){slowWindows=0;if(!lowGraphics){lowGraphics=true;resize3DTree();resizeSnow()}else{lightGraphics=true;cancelAnimationFrame(snowRaf);snowCanvas.style.display="none";treeRenderer.dispose();treeRenderer=null;treeRoot=null;treeScene=null;showTreeFallback();return}}}}if(lowGraphics&&now-lastTreeFrame<33){raf=requestAnimationFrame(animateTree);return}lastTreeFrame=now;if(treeRenderer&&treeScene&&treeRoot){if(treeAutoRotate&&!treeDrag)treeRoot.rotation.y+=.0035;const train=treeRoot.userData.train;if(train){const a=(treeRoot.userData.trainAngle||0)+.006;treeRoot.userData.trainAngle=a;const r=2.665;train.children.forEach(car=>{const offset=car.userData.trackOffset||0;const theta=a+offset/r;car.position.set(Math.sin(theta)*r,0,Math.cos(theta)*r);car.rotation.y=theta});const wheels=treeRoot.userData.trainWheels||[];wheels.forEach(w=>{w.rotation.z+=.19})}const ls=treeRoot.userData.lights||[];ls.forEach((o,i)=>{const k=.8+Math.sin(now*.0028+i*1.7)*.25;o.scale.setScalar(k)});const villageTime=now*.001;villageSmoke.forEach(o=>o.parts.forEach((p,i)=>{const t=(villageTime*.42+o.phase+i*.34)%1;p.position.y=1.38+t*.72;p.position.x=-.3+Math.sin(t*4+o.phase)*.09;p.scale.setScalar(.65+t*.8);p.material.opacity=.25*(1-t)}));villageFirs.forEach(o=>{o.group.rotation.z=Math.sin(villageTime*.75+o.phase)*.018});villageLanterns.forEach(o=>{const base=o.light.userData.baseIntensity??1.4;o.light.intensity=base*(.9+Math.sin(villageTime*2.2+o.phase)*.1)});const cloud=treeRoot.userData.cloud;if(cloud)cloud.rotation.y=Math.sin(now*.00025)*.018;treeRenderer.render(treeScene,treeCamera)}if(treeRenderer&&(!reduceMotion||treeDrag)&&treeVisible)raf=requestAnimationFrame(animateTree)}
+document.addEventListener('visibilitychange',()=>{if(document.hidden){fpsStart=0;fpsFrames=0;slowWindows=0;cancelAnimationFrame(raf);cancelAnimationFrame(snowRaf)}else{raf=requestAnimationFrame(animateTree);if(snowOn)snowFrame()}});
 const ornamentGroups={
  christmas:['🎁','🔔','⭐','❄️','🦌','🎀','☃️','🕯️','🧦','🌟','🪽','🌲','🛷','✨','🎄','🎅','🤶','🧑‍🎄','⛄','🌨️','🌠','🎊','🎉','🧧','🏮','🪔','🎐','🎍','🎋','🎎'],
  animals:['🧸','🐻','🐼','🐧','🦊','🐰','🐱','🐶','🐨','🦉','🦢','🦔','🐿️','🦋','🦌'],
