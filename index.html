@@ -1418,7 +1418,12 @@ function init3DTree(){
 }
 // Blender is opt-in: keep the procedural tree as a working fallback.
 async function loadBlenderChristmasTree(){
- if(graphicsMode!=='ultra'||!treeRenderer||!treeRoot||document.body.dataset.season!=='christmas')return;
+ if(graphicsMode!=='ultra'||!treeRenderer||!treeRoot)return;
+ const hint=document.querySelector('.tree-hint');
+ const originalHint=hint?.textContent||'';
+ const status=(message)=>{if(hint)hint.textContent=message+' · '+originalHint};
+ if(document.body.dataset.season!=='christmas'){status('Ultra: mô hình Blender chỉ có cho Giáng Sinh');return;}
+ status('Ultra: đang tải cây Blender');
  const root=treeRoot;
  try{
   const {GLTFLoader}=await import('https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/loaders/GLTFLoader.js');
@@ -1448,11 +1453,11 @@ async function loadBlenderChristmasTree(){
   root.userData.blenderAnchors=anchors.map(a=>a.position);
   root.userData.lights=bulbs;
   oldParts.forEach(o=>{if(!o.isLight)o.visible=false});
-  try{drawTree();treeRenderer.render(treeScene,treeCamera)}catch(error){
+  try{drawTree();treeRenderer.render(treeScene,treeCamera);status('Ultra: cây Blender đang hoạt động')}catch(error){
    root.remove(model);delete root.userData.blenderAnchors;root.userData.lights=oldLights;
    oldParts.forEach(o=>{o.visible=true});drawTree();throw error;
   }
- }catch(error){console.warn('Blender model unavailable; keeping the original tree',error);toast('Chưa tải được mô hình Blender, đang dùng cây 3D hiện tại.')}
+  }catch(error){console.warn('Blender model unavailable; keeping the original tree',error);status('Ultra: không tải được Blender — dùng cây 3D cũ');toast('Chưa tải được mô hình Blender, đang dùng cây 3D hiện tại.')}
 }
 function drawTree(){
  if(!treeRoot){drawTree2D();return;}
