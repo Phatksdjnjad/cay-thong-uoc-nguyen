@@ -328,7 +328,7 @@ body,.glass,.stat,.bottom,.brand-icon,.btn,.tree-caption,.intro h1 span{transiti
 <div class="ambient"><i class="firefly" style="left:18%;top:32%"></i><i class="firefly" style="left:76%;top:24%"></i><i class="firefly" style="left:86%;top:66%"></i></div><div class="grain"></div><canvas id="snow" aria-hidden="true"></canvas>
 <header>
  <div class="brand"><div class="brand-icon">✦</div><div><div class="brand-name">Cây Thông Ước Nguyện</div><div class="brand-sub">A little place for warm wishes</div></div></div>
- <nav class="nav" aria-label="Điều khiển"><select class="theme-select" id="themeSelect" aria-label="Chọn giao diện ngày lễ" hidden><option value="auto">Tự động</option><option value="christmas">🎄 Giáng Sinh</option><option value="newyear">🎆 Tết Tây</option><option value="tet">🧧 Tết Nguyên Đán</option></select><select class="btn" id="graphicsMode" aria-label="Chất lượng đồ họa" title="Chất lượng đồ họa"><option value="auto">Đồ họa: Tự động</option><option value="high">Đồ họa: Cao</option><option value="medium">Đồ họa: Trung bình</option><option value="light">Đồ họa: Nhẹ</option></select><button class="btn icon" id="snowBtn" title="Bật/tắt tuyết" aria-label="Bật tắt tuyết">❄</button><button class="btn" id="listBtn">♡ Lời chúc <span id="navCount">0</span></button><button class="btn primary" id="addTop">＋ Gửi lời chúc</button></nav>
+ <nav class="nav" aria-label="Điều khiển"><select class="theme-select" id="themeSelect" aria-label="Chọn giao diện ngày lễ" hidden><option value="auto">Tự động</option><option value="christmas">🎄 Giáng Sinh</option><option value="newyear">🎆 Tết Tây</option><option value="tet">🧧 Tết Nguyên Đán</option></select><select class="btn" id="graphicsMode" aria-label="Chất lượng đồ họa" title="Chất lượng đồ họa"><option value="auto">Đồ họa: Tự động</option><option value="ultra">Đồ họa: Ultra (Blender)</option><option value="high">Đồ họa: Cao</option><option value="medium">Đồ họa: Trung bình</option><option value="light">Đồ họa: Nhẹ</option></select><button class="btn icon" id="snowBtn" title="Bật/tắt tuyết" aria-label="Bật tắt tuyết">❄</button><button class="btn" id="listBtn">♡ Lời chúc <span id="navCount">0</span></button><button class="btn primary" id="addTop">＋ Gửi lời chúc</button></nav>
 </header>
 <main id="mainContent">
  <section class="intro"><div class="eyebrow">Mùa của yêu thương</div><h1>Điều ước nhỏ,<br><span>ánh sáng diệu kỳ.</span></h1><p>Mỗi quả châu là một lời nhắn, mỗi ánh đèn là một niềm vui. Hãy để cây thông này lưu giữ những điều ấm áp nhất của mùa Giáng Sinh.</p></section>
@@ -359,9 +359,10 @@ body,.glass,.stat,.bottom,.brand-icon,.btn,.tree-caption,.intro h1 span{transiti
 <div class="modal" id="listModal" role="dialog" aria-modal="true" aria-labelledby="listTitle"><div class="dialog wide"><div class="dialog-head"><div><h3 id="listTitle">Những lời chúc</h3><p>Tất cả những điều dễ thương được gửi đến cây thông.</p></div><button class="close" data-close="listModal" aria-label="Đóng">×</button></div><div class="backup-actions"><button class="btn" id="exportBackup" type="button">↓ Tải bản sao lưu</button><button class="btn" id="importBackup" type="button">↑ Khôi phục từ tệp</button><input id="backupFile" type="file" accept="application/json,.json" hidden></div><p class="backup-note">Bản sao lưu chứa lời chúc đã lưu trên thiết bị. Khôi phục sẽ gộp dữ liệu, không xóa lời chúc hiện có.</p><div class="search-wrap"><input id="search" type="search" placeholder="Tìm theo tên hoặc nội dung lời chúc..."><select id="sortWish" aria-label="Sắp xếp lời chúc"><option value="new">Mới nhất</option><option value="likes">Được yêu thích</option><option value="old">Cũ nhất</option></select></div><div class="wish-list" id="wishList"></div></div></div>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js"}}</script>
 <script type="module">
 let graphicsMode='auto';try{graphicsMode=localStorage.getItem('wishGraphicsMode')||'auto'}catch{}
-if(!['auto','high','medium','light'].includes(graphicsMode))graphicsMode='auto';
+if(!['auto','ultra','high','medium','light'].includes(graphicsMode))graphicsMode='auto';
 const weakDevice=(navigator.deviceMemory>0&&navigator.deviceMemory<=2)||(navigator.hardwareConcurrency>0&&navigator.hardwareConcurrency<=2);
 let lightGraphics=graphicsMode==='light'||(graphicsMode==='auto'&&weakDevice);
 let lowGraphics=lightGraphics||graphicsMode==='medium'||(graphicsMode==='auto'&&navigator.deviceMemory>0&&navigator.deviceMemory<=4);
@@ -533,6 +534,7 @@ function applyFestivalSeason(){
    const url=new URL(location.href);
    if(themeSelect.value==='auto')url.searchParams.delete('theme');else url.searchParams.set('theme',themeSelect.value);
    history.replaceState({},'',url.toString());
+   if(graphicsMode==='ultra'){location.reload();return;}
    const refreshTheme=()=>{
     applyFestivalSeason();
     applyCalendarOccasion();
@@ -1082,6 +1084,7 @@ function init3DTree(){
   const starLight=new THREE.PointLight(0xffd77a,12,6);starLight.position.set(0,4.65,0);treeRoot.add(starLight);
  }
  // Circular toy-train rails and sleepers at the foot of the tree.
+ treeRoot.userData.proceduralTreeParts=treeRoot.children.slice();
  const railMat=new THREE.MeshStandardMaterial({color:0x9a642d,metalness:.55,roughness:.38});
  for(const rr of [2.55,2.78]){const rail=new THREE.Mesh(new THREE.TorusGeometry(rr,.035,8,120),railMat);rail.rotation.x=Math.PI/2;rail.position.y=.02;villageRoot.add(rail)}
  for(let n=0;n<42;n++){const a=n*Math.PI*2/42,sl=new THREE.Mesh(new THREE.BoxGeometry(.28,.045,.11),new THREE.MeshStandardMaterial({color:0x68452d,roughness:.8}));sl.position.set(Math.cos(a)*2.665,.015,Math.sin(a)*2.665);sl.rotation.y=-a;villageRoot.add(sl)}
@@ -1413,6 +1416,44 @@ function init3DTree(){
  treeCanvas.addEventListener('keydown',e=>{if(!treeRoot)return;if(['ArrowLeft','ArrowRight','ArrowUp','ArrowDown'].includes(e.key)){e.preventDefault();treeRoot.rotation.y+=(e.key==='ArrowLeft'?.18:e.key==='ArrowRight'?-.18:0);if(treeCamera){treeCamera.position.y=Math.max(2.6,Math.min(6.2,treeCamera.position.y+(e.key==='ArrowUp'?.25:e.key==='ArrowDown'?-.25:0)));treeCamera.lookAt(0,3.2,0)}if(treeRenderer&&treeScene)treeRenderer.render(treeScene,treeCamera)}else if(e.key==='Enter'){e.preventDefault();$('randomBtn').click()}});
  return true;
 }
+// Blender is opt-in: keep the procedural tree as a working fallback.
+async function loadBlenderChristmasTree(){
+ if(graphicsMode!=='ultra'||!treeRenderer||!treeRoot||document.body.dataset.season!=='christmas')return;
+ const root=treeRoot;
+ try{
+  const {GLTFLoader}=await import('https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/loaders/GLTFLoader.js');
+  const gltf=await new GLTFLoader().loadAsync('./christmas_interactive.glb');
+  if(root!==treeRoot||!treeRenderer||document.body.dataset.season!=='christmas')return;
+  const model=gltf.scene.getObjectByName('TreeRotatingRoot');
+  if(!model)throw new Error('Missing TreeRotatingRoot');
+  model.removeFromParent();
+  model.updateMatrixWorld(true);
+  const box=new THREE.Box3().setFromObject(model);
+  const height=box.max.y-box.min.y;
+  if(!Number.isFinite(height)||height<=0)throw new Error('Invalid tree bounds');
+  const scale=4.75/height;
+  model.scale.multiplyScalar(scale);
+  model.position.y=-box.min.y*scale;
+  model.updateMatrixWorld(true);
+  const anchors=[],bulbs=[];
+  model.traverse(o=>{
+   if(o.name.startsWith('WishAnchor_'))anchors.push({name:o.name,position:o.getWorldPosition(new THREE.Vector3())});
+   if(o.name.startsWith('Bulb_')&&o.isMesh)bulbs.push(o);
+  });
+  if(!anchors.length)throw new Error('No wish anchors');
+  anchors.sort((a,b)=>a.name.localeCompare(b.name));
+  const oldParts=root.userData.proceduralTreeParts||[];
+  const oldLights=root.userData.lights||[];
+  root.add(model);
+  root.userData.blenderAnchors=anchors.map(a=>a.position);
+  root.userData.lights=bulbs;
+  oldParts.forEach(o=>{if(!o.isLight)o.visible=false});
+  try{drawTree();treeRenderer.render(treeScene,treeCamera)}catch(error){
+   root.remove(model);delete root.userData.blenderAnchors;root.userData.lights=oldLights;
+   oldParts.forEach(o=>{o.visible=true});drawTree();throw error;
+  }
+ }catch(error){console.warn('Blender model unavailable; keeping the original tree',error);toast('Chưa tải được mô hình Blender, đang dùng cây 3D hiện tại.')}
+}
 function drawTree(){
  if(!treeRoot){drawTree2D();return;}
  treeWishMeshes.forEach(o=>{treeRoot.remove(o);o.traverse(child=>{if(child.geometry)child.geometry.dispose();if(child.material){if(child.material.map)child.material.map.dispose();child.material.dispose()}})});treeWishMeshes=[];
@@ -1420,11 +1461,13 @@ function drawTree(){
  list.forEach((wish,i)=>{
   const t=(i+.5)/Math.max(n,1);
   const layer=Math.min(8,Math.floor(t*9)),level=layer/8;
-  const a=i*2.399+layer*.17;
+  let a=i*2.399+layer*.17;
   const canopyR=2.18*(1-level*.94);
   const rad=canopyR*.70;
-  const y=.82+layer*.43-.22*Math.pow(.88,1.5);
-  const x=Math.cos(a)*rad,z=Math.sin(a)*rad;
+  let y=.82+layer*.43-.22*Math.pow(.88,1.5);
+  let x=Math.cos(a)*rad,z=Math.sin(a)*rad;
+  const anchors=treeRoot.userData.blenderAnchors;
+  if(anchors?.length&&n<=anchors.length){const p=anchors[Math.min(anchors.length-1,Math.floor((i+.5)*anchors.length/n))];x=p.x*1.08;y=p.y;z=p.z*1.08;a=Math.atan2(z,x)}
   const group=new THREE.Group();group.position.set(x,y,z);treeRoot.add(group);treeWishMeshes.push(group);
   // A small leafy branch cradles each ornament so it feels attached to the tree.
   const branchMat=new THREE.MeshStandardMaterial({color:layer%2?0x176b3e:0x207b49,roughness:1});
@@ -1835,7 +1878,7 @@ $('copyBtn').onclick=()=>{if(navigator.clipboard){navigator.clipboard.writeText(
 let snowCanvas=$('snow'),snowCtx=snowCanvas.getContext('2d');function resizeSnow(){const ratio=Math.min(devicePixelRatio,lowGraphics?1:2);snowCanvas.width=innerWidth*ratio;snowCanvas.height=innerHeight*ratio;snowCtx.setTransform(ratio,0,0,ratio,0,0);particles=Array.from({length:lightGraphics?0:lowGraphics?60:Math.min(850,Math.max(320,Math.floor(innerWidth/1.8)))},()=>{const depth=Math.random();return{x:Math.random()*innerWidth,y:Math.random()*innerHeight,r:.35+Math.pow(depth,2)*1.55,v:.28+depth*1.15,a:.16+depth*.48,drift:.08+depth*.3}})}function snowFrame(){if(lightGraphics||!snowOn)return;snowCtx.clearRect(0,0,innerWidth,innerHeight);for(let p of particles){snowCtx.beginPath();snowCtx.arc(p.x,p.y,p.r,0,Math.PI*2);snowCtx.fillStyle=`rgba(255,255,255,${p.a})`;snowCtx.fill();p.y+=p.v;p.x+=Math.sin(p.y*.008+performance.now()*.00025)*p.drift;if(p.y>innerHeight+4){p.y=-4;p.x=Math.random()*innerWidth}}snowRaf=requestAnimationFrame(snowFrame)}addEventListener('resize',resizeSnow);
 // Canvas hit-testing: select a hanging ornament.
 treeCanvas=$('treeCanvas');treeCanvas.style.touchAction='none';try{init3DTree()}catch(error){console.warn('Không khởi tạo được cây 3D:',error);treeRenderer=null;treeScene=null;treeRoot=null;showTreeFallback();}drawTree();addEventListener('resize',resize3DTree);
-resizeSnow();if(snowOn)snowFrame();if('IntersectionObserver'in window){const treeObserver=new IntersectionObserver(entries=>{treeVisible=entries[0]?.isIntersecting??true;if(treeVisible&&!document.hidden)raf=requestAnimationFrame(animateTree);else cancelAnimationFrame(raf)},{rootMargin:'120px'});treeObserver.observe(treeCanvas)}if(document.body.dataset.season!=='christmas'){$('snow').hidden=true;$('snowBtn').hidden=true;}else{$('snow').hidden=false;$('snowBtn').hidden=false;}renderPicker();stats();updateCountdown();setInterval(updateCountdown,60000);setInterval(refreshDailySky,60000);animateTree();connectCloud();
+resizeSnow();if(snowOn)snowFrame();if('IntersectionObserver'in window){const treeObserver=new IntersectionObserver(entries=>{treeVisible=entries[0]?.isIntersecting??true;if(treeVisible&&!document.hidden)raf=requestAnimationFrame(animateTree);else cancelAnimationFrame(raf)},{rootMargin:'120px'});treeObserver.observe(treeCanvas)}if(document.body.dataset.season!=='christmas'){$('snow').hidden=true;$('snowBtn').hidden=true;}else{$('snow').hidden=false;$('snowBtn').hidden=false;}renderPicker();stats();updateCountdown();setInterval(updateCountdown,60000);setInterval(refreshDailySky,60000);animateTree();connectCloud();loadBlenderChristmasTree();
 let sharedWish='';try{sharedWish=decodeURIComponent(location.hash.replace(/^#wish=/,''))}catch{}if(location.hash.startsWith('#wish=')&&sharedWish)showWish(sharedWish,false);
 })();
 </script>
