@@ -320,6 +320,47 @@ body,.glass,.stat,.bottom,.brand-icon,.btn,.tree-caption,.intro h1 span{transiti
 #reportModal .form-foot .btn{min-width:112px}
 .backup-actions{display:flex;gap:9px;flex-wrap:wrap;padding:0 18px 12px}.backup-actions .btn{flex:1;min-width:140px}.backup-note{padding:0 18px 10px;color:var(--muted);font-size:11px}
 @media(max-width:560px){.nav #graphicsMode{display:block!important;max-width:110px;font-size:10px;padding:6px}}
+
+/* One-column festival home: retain the existing seasonal variables and rendering. */
+[hidden]{display:none!important}
+header{max-width:1120px;width:100%;margin:0 auto;padding:18px clamp(12px,3vw,26px);border-bottom:1px solid var(--line);display:flex;flex-wrap:nowrap;gap:12px;align-items:center}
+.brand{min-width:0;flex:1}.brand-name{font-size:clamp(15px,2.4vw,22px);color:var(--gold)}.brand-sub{font-size:9px}
+.header-tools{display:flex;align-items:center;gap:7px;flex:none}
+.layout-settings{position:relative}.layout-settings summary{cursor:pointer;list-style:none;min-height:40px}.layout-settings summary::-webkit-details-marker{display:none}
+.settings-panel{position:absolute;top:calc(100% + 10px);right:0;width:min(335px,calc(100vw - 28px));padding:16px;display:grid;gap:12px;border:1px solid var(--line);border-radius:18px;background:var(--bg2);box-shadow:0 16px 44px #0008;z-index:30}
+.settings-panel .nav{display:grid;grid-template-columns:1fr 1fr;gap:8px;flex:none}
+.settings-panel .nav .btn:not([hidden]),.settings-panel .nav #graphicsMode:not([hidden]),.settings-panel .nav .theme-select:not([hidden]){display:flex!important;max-width:none;min-width:0;width:100%;border-radius:12px;font-size:12px;white-space:normal}
+.settings-panel .nav #graphicsMode,.settings-panel .nav .theme-select{grid-column:1/-1}
+.settings-panel .music-dock{position:static;display:flex;flex-wrap:wrap;border-radius:12px;max-width:100%;padding:8px;box-shadow:none;backdrop-filter:none}
+main{width:100%;max-width:1120px;padding:16px clamp(12px,3vw,26px) 30px}
+.intro{max-width:850px;margin:4px auto 15px}.intro h1{font-size:clamp(25px,4vw,44px);line-height:1.2;margin:7px 0 5px}.intro h1 br{display:none}.intro h1 span{display:inline}.intro h1 span:before{content:" "}.intro p{font-size:clamp(11px,1.3vw,13px);line-height:1.55;max-width:680px}.eyebrow{font-size:10px;letter-spacing:.13em}
+.layout-home{display:grid;gap:10px}
+.stage{display:block;max-width:none;width:100%;margin:0}
+.tree-panel{display:grid;min-height:0;width:100%;border-radius:20px;overflow:hidden;box-shadow:none;background:linear-gradient(145deg,var(--bg2),var(--bg));border:1px solid var(--line)}
+.tree-panel:before,.tree-panel:after{display:none}
+.tree-scene,.tree-scene:hover{width:100%;max-width:none;margin:0;transform:none;filter:none;transition:none}
+#treeCanvas{width:100%;height:clamp(310px,51vw,580px);display:block}
+#tree2D{max-height:580px}
+.tree-caption{bottom:9px;font-size:13px;pointer-events:none}.tree-hint{bottom:30px;font-size:9px;max-width:95%;white-space:normal;text-align:center;letter-spacing:.07em;padding:5px 9px;backdrop-filter:none;pointer-events:none}
+.layout-stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;padding:0;margin:0;width:100%}
+.layout-stats .stat{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;white-space:normal;min-width:0;text-align:center;padding:13px 6px;border-radius:12px;background:color-mix(in srgb,var(--panel) 80%,var(--bg2));backdrop-filter:none;box-shadow:none}
+.layout-stats strong{font:700 clamp(20px,3vw,29px)/1.15 inherit;font-size:clamp(20px,3vw,29px);font-weight:700;line-height:1.15;margin:0;color:var(--gold)}
+.layout-stats span{font-size:clamp(10px,1.3vw,13px);color:var(--cream);line-height:1.3}
+.layout-home .main-action{margin:0;border-radius:12px;min-height:52px;font-size:15px;box-shadow:none;background:var(--gold);color:var(--bg)}
+.layout-nav{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px;border-top:1px solid var(--line);padding:9px 0 4px}
+.layout-nav button{display:flex;flex-direction:column;align-items:center;gap:5px;justify-content:center;min-height:54px;border:0;border-radius:10px;background:transparent;color:var(--muted);font:inherit;font-size:12px;cursor:pointer}
+.layout-nav button svg,.layout-nav button[aria-current]{color:var(--gold)}.layout-nav button[aria-current]{background:#ffffff08}
+.layout-nav button:hover{background:#ffffff10}.layout-nav button:focus-visible,.layout-extras summary:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+.room-bar{margin:12px 0;max-width:none}
+.layout-extras{margin-top:10px;padding:12px 15px;border:1px solid var(--line);border-radius:13px;background:var(--panel)}
+.layout-extras summary{cursor:pointer;color:var(--cream);font-size:13px;font-weight:600}
+.layout-extras .side{grid-template-columns:repeat(2,minmax(0,1fr));margin-top:12px;gap:10px}.layout-extras .side .glass:first-child{grid-column:auto}
+.layout-extras .glass{box-shadow:none;backdrop-filter:none;padding:15px;border-radius:14px}
+.layout-extras .bottom{margin:12px 0 0;max-width:none}
+.layout-holiday-list{display:grid;gap:6px;margin-top:12px}.layout-holiday-row{display:flex;justify-content:space-between;align-items:center;gap:10px;border-bottom:1px solid var(--line);padding:9px 3px;font-size:13px;color:var(--cream)}.layout-holiday-row time{white-space:nowrap;color:var(--gold);font-size:12px}
+body[data-has-occasion="true"] .layout-home .main-action{background:var(--occasion-accent);color:#151b1b}
+@media(max-width:560px){header{padding:12px}.brand-icon{width:34px;height:34px}.brand-sub{display:none}.header-tools .btn{padding:8px 10px}.header-tools .icon{padding:0;width:36px;height:36px}.layout-settings summary span{display:none}.layout-settings summary{min-width:36px;min-height:36px}main{padding:12px 10px 22px}.intro{margin:4px auto 12px}.intro p{max-width:96%}.tree-panel{border-radius:15px}#treeCanvas{height:clamp(300px,89vw,430px)}.layout-home{gap:7px}.layout-stats{gap:5px}.layout-stats .stat{padding:12px 3px;border-radius:9px}.layout-home .main-action{min-height:48px;font-size:14px}.layout-nav button{font-size:11px}.layout-extras .side{grid-template-columns:1fr}.tree-hint{font-size:8px}}
+@media(prefers-reduced-motion:reduce){.layout-home *{scroll-behavior:auto}}
 </style>
 
 </head>
@@ -328,28 +369,28 @@ body,.glass,.stat,.bottom,.brand-icon,.btn,.tree-caption,.intro h1 span{transiti
 <div class="ambient"><i class="firefly" style="left:18%;top:32%"></i><i class="firefly" style="left:76%;top:24%"></i><i class="firefly" style="left:86%;top:66%"></i></div><div class="grain"></div><canvas id="snow" aria-hidden="true"></canvas>
 <header>
  <div class="brand"><div class="brand-icon">✦</div><div><div class="brand-name">Cây Thông Ước Nguyện</div><div class="brand-sub">A little place for warm wishes</div></div></div>
- <nav class="nav" aria-label="Điều khiển"><select class="theme-select" id="themeSelect" aria-label="Chọn giao diện ngày lễ" hidden><option value="auto">Tự động</option><option value="christmas">🎄 Giáng Sinh</option><option value="newyear">🎆 Tết Tây</option><option value="tet">🧧 Tết Nguyên Đán</option></select><select class="btn" id="graphicsMode" aria-label="Chất lượng đồ họa" title="Chất lượng đồ họa"><option value="auto">Đồ họa: Tự động</option><option value="ultra">Đồ họa: Ultra (Blender)</option><option value="high">Đồ họa: Cao</option><option value="medium">Đồ họa: Trung bình</option><option value="light">Đồ họa: Nhẹ</option></select><button class="btn icon" id="snowBtn" title="Bật/tắt tuyết" aria-label="Bật tắt tuyết">❄</button><button class="btn" id="listBtn">♡ Lời chúc <span id="navCount">0</span></button><button class="btn primary" id="addTop">＋ Gửi lời chúc</button></nav>
+ <div class="header-tools"><button class="btn icon" id="layoutNotify" type="button" aria-label="Thông báo ngày lễ" title="Thông báo ngày lễ"><svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9M10 21h4"/></svg></button><details class="layout-settings" id="layoutSettings"><summary class="btn" aria-label="Cài đặt và menu">⚙ <span>Cài đặt</span></summary><div class="settings-panel"><strong>Cài đặt không gian</strong><nav class="nav" aria-label="Điều khiển"><select class="theme-select" id="themeSelect" aria-label="Chọn giao diện ngày lễ" hidden><option value="auto">Tự động</option><option value="christmas">🎄 Giáng Sinh</option><option value="newyear">🎆 Tết Tây</option><option value="tet">🧧 Tết Nguyên Đán</option></select><select class="btn" id="graphicsMode" aria-label="Chất lượng đồ họa" title="Chất lượng đồ họa"><option value="auto">Đồ họa: Tự động</option><option value="ultra">Đồ họa: Ultra (Blender)</option><option value="high">Đồ họa: Cao</option><option value="medium">Đồ họa: Trung bình</option><option value="light">Đồ họa: Nhẹ</option></select><button class="btn icon" id="snowBtn" title="Bật/tắt tuyết" aria-label="Bật tắt tuyết">❄</button><button class="btn" id="listBtn">♡ Lời chúc <span id="navCount">0</span></button><button class="btn primary" id="addTop">＋ Gửi lời chúc</button></nav><div class="music-dock" role="group" aria-label="Điều khiển nhạc nền">
+ <button class="music-toggle" id="musicToggle" type="button" aria-label="Phát nhạc nền" aria-pressed="false"><span id="musicIcon">▶</span></button><button class="music-toggle next-track" id="musicNext" type="button" aria-label="Đổi giai điệu">↻</button>
+ <div class="music-info"><strong id="musicTitle">Nhạc nền tự động</strong><span id="musicStatus">Đang khởi tạo nhạc…</span></div>
+ <label class="volume-wrap" title="Âm lượng"><span aria-hidden="true">♪</span><input id="musicVolume" type="range" min="0" max="1" step="0.05" value="1" aria-label="Âm lượng nhạc nền"></label>
+</div></div></details></div>
 </header>
 <main id="mainContent">
  <section class="intro"><div class="eyebrow">Mùa của yêu thương</div><h1>Điều ước nhỏ,<br><span>ánh sáng diệu kỳ.</span></h1><p>Mỗi quả châu là một lời nhắn, mỗi ánh đèn là một niềm vui. Hãy để cây thông này lưu giữ những điều ấm áp nhất của mùa Giáng Sinh.</p></section>
  <div class="calendar-occasion" id="calendarOccasion" hidden aria-live="polite"><span id="occasionIcon"></span><div><strong id="occasionName"></strong><small id="occasionMessage"></small></div><span class="occasion-date" id="occasionDate"></span></div>
- <div class="stats"><div class="stat"><strong id="wishCount">0</strong> lời chúc được gửi</div><div class="stat" id="countdown">✧ Đang đếm ngược đến Giáng Sinh</div><div class="stat"><strong id="heartCount">0</strong> trái tim được trao</div></div>
- <div class="star-counter">✦ <strong id="starWishCount">0</strong> lời chúc đang thắp sáng ngôi sao</div>
-<div class="room-bar"><label for="roomSelect">Không gian lời chúc</label><select id="roomSelect"><option value="cong-dong">🌟 Cộng đồng</option><option value="lop-hoc">📚 Lớp học</option><option value="gia-dinh">🏡 Gia đình</option><option value="ban-be">🎁 Bạn bè</option></select><span id="roomHint">Mọi người đều có thể tham gia không gian này.</span></div>
- <section class="stage">
+ 
+ 
+
+ <div class="layout-home" id="layoutHome"><section class="stage">
   <div class="tree-panel"><div class="tree-scene"><canvas id="treeCanvas" width="760" height="790" tabindex="0" role="application" aria-label="Cây thông Noel 3D. Kéo để xoay; dùng phím mũi tên để xoay và Enter để mở một lời chúc ngẫu nhiên."></canvas><div class="tree-caption">Merry Christmas</div><div class="tree-hint">KÉO ĐỂ XOAY CÂY · CHẠM VÀO VẬT TRANG TRÍ ĐỂ MỞ LỜI CHÚC</div></div></div>
-  <aside class="side">
-   <div class="glass"><div class="owner"><div class="avatar">✧</div><div><small>Cây thông của</small><strong id="treeOwner">Những người bạn</strong></div></div><h2>Một mùa lễ hội thật dịu dàng</h2><p>Gửi một lời chúc chân thành và treo nó lên cây. Có thể đó là lời cảm ơn, một lời động viên, hay đơn giản là mong ai đó luôn vui vẻ.</p><button class="btn primary main-action" id="addMain">✦ Treo lời chúc lên cây</button><div class="mini-stats"><div class="mini"><strong id="ornamentCount">0</strong><span>Quả châu kỷ niệm</span></div><div class="mini"><strong id="daysLeft">26</strong><span>Ngày đến Giáng Sinh</span></div></div><div class="side-links"><button class="btn" id="viewAll">Xem tất cả</button><button class="btn" id="randomBtn">✧ Bất ngờ</button></div></div>
+  
+ </section><div class="stats layout-stats" aria-label="Thống kê không gian lời chúc"><div class="stat"><strong id="wishCount">0</strong><span>Lời chúc</span></div><div class="stat"><strong id="daysLeft">—</strong><span id="countdown">Ngày đếm ngược</span></div><div class="stat"><strong id="heartCount">0</strong><span>Trái tim</span></div></div><button class="btn primary main-action" id="addMain">✦ Treo lời chúc lên cây</button><nav class="layout-nav" aria-label="Điều hướng chính"><button type="button" id="layoutHomeBtn" aria-current="page"><svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m3 10 9-7 9 7v10a1 1 0 0 1-1 1h-5v-7H9v7H4a1 1 0 0 1-1-1z"/></svg><span>Trang chủ</span></button><button type="button" id="layoutWishes"><svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.8 5.6a5.5 5.5 0 0 0-7.8 0L12 6.7l-1.1-1.1a5.5 5.5 0 0 0-7.8 7.8L12 22l8.8-8.6a5.5 5.5 0 0 0 0-7.8z"/></svg><span>Lời chúc</span></button><button type="button" id="layoutCards"><svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="8" width="18" height="4" rx="1"/><path d="M5 12v9h14v-9M12 8v13M12 8H8a3 3 0 1 1 3-3zM12 8h4a3 3 0 1 0-3-3z"/></svg><span>Thiệp</span></button><button type="button" id="layoutCalendar"><svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M7 3v4m10-4v4M3 10h18"/></svg><span>Ngày lễ</span></button></nav></div><div class="room-bar"><label for="roomSelect">Không gian lời chúc</label><select id="roomSelect"><option value="cong-dong">🌟 Cộng đồng</option><option value="lop-hoc">📚 Lớp học</option><option value="gia-dinh">🏡 Gia đình</option><option value="ban-be">🎁 Bạn bè</option></select><span id="roomHint">Mọi người đều có thể tham gia không gian này.</span></div><details class="layout-extras" id="layoutCalendarPanel"><summary>Ngày lễ sắp tới</summary><div id="layoutHolidayList" class="layout-holiday-list"></div></details><details class="layout-extras" id="layoutExtras"><summary>Thông tin cây và tiện ích</summary><div class="star-counter">✦ <strong id="starWishCount">0</strong> lời chúc đang thắp sáng ngôi sao</div><aside class="side">
+   <div class="glass"><div class="owner"><div class="avatar">✧</div><div><small>Cây thông của</small><strong id="treeOwner">Những người bạn</strong></div></div><h2>Một mùa lễ hội thật dịu dàng</h2><p>Gửi một lời chúc chân thành và treo nó lên cây. Có thể đó là lời cảm ơn, một lời động viên, hay đơn giản là mong ai đó luôn vui vẻ.</p><div class="mini-stats"><div class="mini"><strong id="ornamentCount">0</strong><span>Quả châu kỷ niệm</span></div></div><div class="side-links"><button class="btn" id="viewAll">Xem tất cả</button><button class="btn" id="randomBtn">✧ Bất ngờ</button></div></div>
    <div class="glass"><div class="feature-row"><div class="feature-icon">🎁</div><div><strong>Những lời nhắn đáng yêu</strong><span>Mỗi lời chúc là một món quà nhỏ.</span></div></div><div class="feature-row"><div class="feature-icon">✨</div><div><strong>Ánh sáng của riêng bạn</strong><span>Chạm vào quả châu để khám phá.</span></div></div><div class="feature-row"><div class="feature-icon">❄️</div><div><strong>Không khí Giáng Sinh</strong><span>Tuyết rơi nhẹ nhàng quanh cây thông.</span></div></div></div>
-  </aside>
- </section>
- <section class="bottom"><div class="bottom-text"><strong>Lan tỏa một chút ấm áp.</strong><br>Một lời chúc tử tế có thể khiến ngày của ai đó trở nên đặc biệt hơn.</div><div class="bottom-actions"><button class="btn" id="holidayNotifyBtn" type="button">🔔 Bật thông báo ngày lễ</button><button class="btn" id="cardBtn">🎄 Tạo thiệp Giáng Sinh</button><button class="btn" id="copyBtn">⧉ Sao chép liên kết</button><button class="btn" id="lightBtn">✧ Đổi ánh đèn</button><button class="btn" id="resetBtn">↻ Làm mới hiệu ứng</button></div></section>
+  </aside><section class="bottom"><div class="bottom-text"><strong>Lan tỏa một chút ấm áp.</strong><br>Một lời chúc tử tế có thể khiến ngày của ai đó trở nên đặc biệt hơn.</div><div class="bottom-actions"><button class="btn" id="holidayNotifyBtn" type="button">🔔 Bật thông báo ngày lễ</button><button class="btn" id="cardBtn">🎄 Tạo thiệp Giáng Sinh</button><button class="btn" id="copyBtn">⧉ Sao chép liên kết</button><button class="btn" id="lightBtn">✧ Đổi ánh đèn</button><button class="btn" id="resetBtn">↻ Làm mới hiệu ứng</button></div></section></details>
+ 
 </main>
-<div class="music-dock" role="group" aria-label="Điều khiển nhạc nền">
- <button class="music-toggle" id="musicToggle" type="button" aria-label="Phát nhạc nền" aria-pressed="false"><span id="musicIcon">▶</span></button><button class="music-toggle next-track" id="musicNext" type="button" aria-label="Đổi giai điệu">↻</button>
- <div class="music-info"><strong id="musicTitle">Nhạc nền tự động</strong><span id="musicStatus">Đang khởi tạo nhạc…</span></div>
- <label class="volume-wrap" title="Âm lượng"><span aria-hidden="true">♪</span><input id="musicVolume" type="range" min="0" max="1" step="0.05" value="1" aria-label="Âm lượng nhạc nền"></label>
-</div>
+
 <!-- Nhạc nền không lời được tạo trực tiếp bằng Web Audio API; không cần tải thêm tệp âm thanh. -->
 <footer class="footer">MADE WITH ✦ FOR EVERY SEASON · Lời chúc chỉ xuất hiện khi có người gửi · Mỗi vật trang trí là một lời chúc thật</footer>
 
@@ -1582,13 +1623,18 @@ $('ornamentCategory').addEventListener('change',renderPicker);
 function renderList(){let q=$('search').value.trim().toLocaleLowerCase('vi'),box=$('wishList');box.replaceChildren();let roomWishes=wishes.filter(w=>(w.roomId||'cong-dong')===currentRoom&&isWishVisible(w)),arr=[...roomWishes].sort((a,b)=>{let mode=$('sortWish')?.value||'new';return mode==='likes'?(b.likes||0)-(a.likes||0):mode==='old'?(a.time||0)-(b.time||0):(b.time||0)-(a.time||0)}).filter(w=>[w.sender,w.recipient,w.message].some(v=>String(v||'').toLocaleLowerCase('vi').includes(q)));if(!arr.length){let d=document.createElement('div');d.className='empty';d.textContent=roomWishes.length?(q?'Không tìm thấy lời chúc khớp với “'+$('search').value.trim()+'”.':'Chưa có lời chúc nào trong mục này.'):'Chưa có lời chúc nào trong không gian này.';box.append(d);if(roomWishes.length&&q){let clear=document.createElement('button');clear.type='button';clear.className='btn';clear.textContent='Xóa từ khóa tìm kiếm';clear.style.margin='12px auto 0';clear.onclick=()=>{$('search').value='';renderList();$('search').focus()};box.append(clear)}return}arr.forEach(w=>{let b=document.createElement('button');b.className='wish-item';b.type='button';let s=document.createElement('span');s.className='symbol';s.textContent=w.symbol;let d=document.createElement('span');d.className='desc';let name=document.createElement('strong');name.textContent=w.sender;let msg=document.createElement('p');msg.textContent=w.message;d.append(name,msg);let t=document.createElement('time');t.textContent=new Date(w.time).toLocaleDateString('vi-VN');b.append(s,d,t);b.onclick=()=>{close('listModal');showWish(w.id)};box.append(b)})}
 function showWish(id,updateUrl=true){let w=wishes.find(x=>x.id===id&&isWishVisible(x));if(!w){toast('Lời chúc này thuộc dịp khác nên hiện đang được ẩn.');return;}currentId=id;if(updateUrl)history.replaceState(null,'',location.pathname+location.search+'#wish='+encodeURIComponent(id));$('viewSymbol').textContent=w.symbol;$('viewTo').textContent='GỬI ĐẾN '+(w.recipient||'BẠN');$('viewMessage').textContent=w.message;$('viewFrom').textContent='Thân gửi, '+w.sender;$('viewDate').textContent=new Date(w.time).toLocaleString('vi-VN');$('viewLikes').textContent=w.likes||0;syncLikeButton(w);open('viewModal')}
 function updateCountdown(){
- const now=new Date(),season=document.body.dataset.season;
- let target,label,done;
- if(season==='christmas'){target=new Date(now.getFullYear(),11,25);if(now>target)target=new Date(now.getFullYear()+1,11,25);label='Giáng Sinh';done='Hôm nay là Giáng Sinh!'}
- else if(season==='newyear'){target=new Date(now.getFullYear()+1,0,1);if(now.getMonth()===0&&now.getDate()===1)target=new Date(now.getFullYear(),0,1);label='năm mới';done='Chúc mừng năm mới!'}
- else if(season==='tet'){const y=now.getFullYear();let d=TET_DATES[y]||TET_DATES[y+1];target=new Date(d+'T00:00:00');if(target<now){d=TET_DATES[y+1]||TET_DATES[y+2];target=new Date(d+'T00:00:00')}label='Tết Nguyên Đán';done='Chúc mừng năm mới!'}
- else{$('countdown').hidden=true;$('daysLeft').textContent='✦';$('daysLeft').parentElement.querySelector('span').textContent='Lời chúc được lưu giữ mỗi ngày';return}
- const days=Math.max(0,Math.ceil((target-now)/86400000));$('daysLeft').textContent=days;$('countdown').hidden=false;$('countdown').textContent=days===0?'✧ '+done:`✧ Còn ${days} ngày đến ${label}`;
+ const clock=getVietnamWallClockDate(),now=new Date(clock.getFullYear(),clock.getMonth(),clock.getDate(),12);
+ const season=document.body.dataset.season;
+ let target=null,label='';
+ const today=getCalendarOccasion(now);
+ if(today){target=now;label=today.name}
+ else if(season==='christmas'){target=new Date(now.getFullYear(),11,25,12);if(target<now)target.setFullYear(target.getFullYear()+1);label='Giáng Sinh'}
+ else if(season==='newyear'){target=new Date(now.getFullYear()+1,0,1,12);label='năm mới'}
+ else if(season==='tet'){for(const t of Object.values(TET_DATES).sort()){const [y,m,d]=t.split('-').map(Number),candidate=new Date(y,m-1,d,12);if(candidate>=now){target=candidate;label='Tết Nguyên Đán';break}}}
+ if(!target){for(let i=1;i<=370;i++){const candidate=new Date(now.getFullYear(),now.getMonth(),now.getDate()+i,12),event=getCalendarOccasion(candidate);if(event){target=candidate;label=event.name;break}}}
+ const days=target?Math.max(0,Math.round((Date.UTC(target.getFullYear(),target.getMonth(),target.getDate())-Date.UTC(now.getFullYear(),now.getMonth(),now.getDate()))/86400000)):null;
+ $('daysLeft').textContent=days===null?'—':days;
+ $('countdown').hidden=false;$('countdown').textContent=days===0?'Hôm nay · '+label:target?'Ngày đến '+label:'Ngày đếm ngược';
 }
 
  $('exportBackup').onclick=()=>{
@@ -1938,6 +1984,23 @@ let snowCanvas=$('snow'),snowCtx=snowCanvas.getContext('2d');function resizeSnow
 // Canvas hit-testing: select a hanging ornament.
 treeCanvas=$('treeCanvas');treeCanvas.style.touchAction='none';try{init3DTree()}catch(error){console.warn('Không khởi tạo được cây 3D:',error);treeRenderer=null;treeScene=null;treeRoot=null;showTreeFallback();}drawTree();addEventListener('resize',resize3DTree);
 resizeSnow();if(snowOn)snowFrame();if('IntersectionObserver'in window){const treeObserver=new IntersectionObserver(entries=>{treeVisible=entries[0]?.isIntersecting??true;if(treeVisible&&!document.hidden)raf=requestAnimationFrame(animateTree);else cancelAnimationFrame(raf)},{rootMargin:'120px'});treeObserver.observe(treeCanvas)}if(document.body.dataset.season!=='christmas'){$('snow').hidden=true;$('snowBtn').hidden=true;}else{$('snow').hidden=false;$('snowBtn').hidden=false;}renderPicker();stats();updateCountdown();setInterval(updateCountdown,60000);setInterval(refreshDailySky,60000);animateTree();connectCloud();loadBlenderChristmasTree();
+
+// Layout navigation delegates to the original controls.
+$('layoutHomeBtn').onclick=()=>window.scrollTo({top:0,behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'instant':'smooth'});
+$('layoutWishes').onclick=()=>$('listBtn').click();
+$('layoutCards').onclick=()=>$('cardBtn').click();
+$('layoutNotify').onclick=()=>$('holidayNotifyBtn').click();
+$('layoutCalendar').onclick=()=>{const panel=$('layoutCalendarPanel');panel.open=true;panel.scrollIntoView({block:'nearest',behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'instant':'smooth'})};
+$('layoutCalendarPanel').addEventListener('toggle',()=>{
+ if(!$('layoutCalendarPanel').open)return;
+ const list=$('layoutHolidayList'),clock=getVietnamWallClockDate(),seen=new Set();list.replaceChildren();
+ for(let i=0;i<=366;i++){const d=new Date(clock.getFullYear(),clock.getMonth(),clock.getDate()+i,12),event=getCalendarOccasion(d);if(!event)continue;const key=event.name;if(seen.has(key))continue;seen.add(key);
+  const row=document.createElement('div');row.className='layout-holiday-row';const name=document.createElement('span');name.textContent=event.icon+' '+event.name;const date=document.createElement('time');date.textContent=d.toLocaleDateString('vi-VN');row.append(name,date);list.append(row);
+ }
+});
+document.addEventListener('click',e=>{const menu=$('layoutSettings');if(menu.open&&!menu.contains(e.target))menu.open=false});
+document.addEventListener('keydown',e=>{if(e.key==='Escape')$('layoutSettings').open=false});
+
 let sharedWish='';try{sharedWish=decodeURIComponent(location.hash.replace(/^#wish=/,''))}catch{}if(location.hash.startsWith('#wish=')&&sharedWish)showWish(sharedWish,false);
 })();
 </script>
