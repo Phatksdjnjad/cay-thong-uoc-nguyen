@@ -72,3 +72,9 @@ jobs:
           PY
       - name: Test Vietnamese holiday calendar
         run: node scripts/test-calendar.mjs
+      - name: Install browser test dependencies
+        run: |
+          python -m pip install playwright==1.51.0
+          python -m playwright install --with-deps chromium
+      - name: Test mobile website and PNG card export
+        run: python scripts/test-browser.py
