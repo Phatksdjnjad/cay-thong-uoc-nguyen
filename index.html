@@ -343,7 +343,8 @@ main{width:100%;max-width:1120px;padding:16px clamp(12px,3vw,26px) 30px}
 
 #tree2D{max-width:464px;max-height:none;isolation:isolate}
 #tree2D .lite-svg,#tree2D .lite-stage{position:absolute;inset:0;width:100%;height:100%;display:block}
-#tree2D .lite-stage{transform-origin:50% 90%}
+#tree2D .lite-svg{pointer-events:none}
+#tree2D .lite-sway{transform-origin:50% 90%}
 #tree2D .lite-wish{position:absolute;transform:translate(-50%,-50%);width:clamp(32px,9vw,42px);height:clamp(32px,9vw,42px);display:grid;place-items:center;border:1px solid #fff1be88;border-radius:50%;background:radial-gradient(circle at 35% 25%,#456b58,#15392f);box-shadow:0 2px 8px #0005;color:#fff;font-size:18px;cursor:pointer;touch-action:manipulation;padding:0}
 #tree2D .lite-wish:focus-visible{outline:2px solid #fff3b2;outline-offset:2px}
 #tree2D .lite-occasion{position:absolute;top:10%;right:9%;font-size:clamp(24px,6vw,34px)}
@@ -1026,14 +1027,14 @@ function drawTree2D(){
  }
  const snow=kind==='snow'?Array.from({length:24},(_,i)=>`<circle class="lite-flake" cx="${(i*61+7)%400}" cy="${(i*43)%500}" r="${1.2+i%3*.55}" fill="#f6fffc" style="animation-delay:-${i*.61}s;animation-duration:${8+i%5}s"/>`).join(''):'';
  el.append(makeSVG(`<defs><linearGradient id="liteSky" x2="0" y2="1"><stop stop-color="${sky}"/><stop offset="1" stop-color="${horizon}"/></linearGradient></defs><rect width="400" height="500" fill="url(#liteSky)"/>${dots}${hills}${scenery}${snow}`));
- const stage=document.createElement('div');stage.className='lite-stage lite-sway';
+ const stage=document.createElement('div');stage.className='lite-stage';
  let tree=`<defs><linearGradient id="liteFoliage" x2=".85" y2="1"><stop stop-color="${edge}"/><stop offset=".48" stop-color="${mid}"/><stop offset="1" stop-color="${dark}"/></linearGradient><radialGradient id="liteStar"><stop stop-color="${accent}" stop-opacity=".55"/><stop offset="1" stop-color="${accent}" stop-opacity="0"/></radialGradient></defs><rect x="185" y="382" width="30" height="65" rx="8" fill="#755039"/>`;
  const tiers=[[322,142,426],[265,123,379],[213,100,327],[163,77,275],[112,54,223],[65,34,174]];
  for(const [y,w,b] of tiers){tree+=`<path d="M200 ${y-48} Q${200+w*.46} ${y+5} ${200+w} ${b-13} Q${200+w*.7} ${b+7} 200 ${b} Q${200-w*.7} ${b+7} ${200-w} ${b-13} Q${200-w*.46} ${y+5} 200 ${y-48}Z" fill="url(#liteFoliage)" stroke="${edge}" stroke-opacity=".35"/><path d="M${200-w*.72} ${b-18} Q200 ${b+4} ${200+w*.72} ${b-18}" stroke="${accent}" stroke-width="1.5" stroke-opacity=".55" fill="none"/>`;
  for(let j=0;j<6;j++){const x=200-w*.69+j*w*1.38/5,yy=b-17+11*Math.sin(j*Math.PI/5),c=colorMode[(j+Math.round(w))%colorMode.length];tree+=`<g class="lite-twinkle" style="animation-delay:-${(j+w)%8*.35}s"><circle cx="${x}" cy="${yy}" r="5.5" fill="${c}" opacity=".17"/><circle cx="${x}" cy="${yy}" r="2.2" fill="${c}"/></g>`}}
  tree+=`<circle cx="200" cy="49" r="41" fill="url(#liteStar)" class="lite-twinkle"/><path d="M200 25 207 42 226 44 212 56 216 75 200 65 184 75 188 56 174 44 193 42Z" fill="${accent}" stroke="${pale}" stroke-width="1.5"/>`;
  if(season==='tet'||kind==='moon')tree+=`<g fill="${accent}">${Array.from({length:12},(_,i)=>`<circle cx="${200+Math.sin(i*2.4)*(24+i*7)}" cy="${120+i*22}" r="4"/>`).join('')}</g>`;
- stage.append(makeSVG(tree));
+ const treeArt=makeSVG(tree);treeArt.classList.add('lite-sway');stage.append(treeArt);
  const all=wishes.filter(w=>(w.roomId||'cong-dong')===currentRoom&&isWishVisible(w));
  const list=all.slice(0,20),slots=[];
  [2,3,4,5,6].forEach((count,row)=>{for(let j=0;j<count;j++)slots.push({x:50+(j-(count-1)/2)*12,y:29+row*12})});
