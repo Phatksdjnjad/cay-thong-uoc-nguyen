@@ -441,7 +441,9 @@ let graphicsMode='auto';try{graphicsMode=localStorage.getItem('wishGraphicsMode'
 if(!['auto','ultra','high','medium','light'].includes(graphicsMode))graphicsMode='auto';
 const weakDevice=(navigator.deviceMemory>0&&navigator.deviceMemory<=2)||(navigator.hardwareConcurrency>0&&navigator.hardwareConcurrency<=2);
 let lightGraphics=graphicsMode==='light'||(graphicsMode==='auto'&&weakDevice);
+const coarseTouch=matchMedia('(pointer: coarse)').matches;
 let lowGraphics=lightGraphics||graphicsMode==='medium'||(graphicsMode==='auto'&&navigator.deviceMemory>0&&navigator.deviceMemory<=4);
+const renderPixelRatio=()=>Math.min(window.devicePixelRatio||1,lowGraphics?1:graphicsMode==='auto'&&coarseTouch?1.5:2);
 const graphicsSelect=document.getElementById('graphicsMode');graphicsSelect.value=graphicsMode;
 graphicsSelect.addEventListener('change',()=>{try{localStorage.setItem('wishGraphicsMode',graphicsSelect.value);location.reload()}catch{graphicsSelect.value=graphicsMode}});
 if(lightGraphics){document.body.classList.add('light-graphics');const style=document.createElement('style');style.textContent='.light-graphics #snow{display:none!important}.light-graphics *{animation:none!important;backdrop-filter:none!important}';document.head.append(style)}
@@ -980,7 +982,7 @@ function init3DTree(){
  treeCamera=new THREE.PerspectiveCamera(34,treeCanvas.clientWidth/treeCanvas.clientHeight,.1,100);
  treeCamera.position.set(0,5.4,19.2);treeCamera.lookAt(0,2.45,0);
  treeRenderer=new THREE.WebGLRenderer({canvas:treeCanvas,alpha:true,antialias:!lowGraphics});
- treeRenderer.setPixelRatio(Math.min(devicePixelRatio,lowGraphics?1:2));
+ treeRenderer.setPixelRatio(renderPixelRatio());
  treeRenderer.setSize(treeCanvas.clientWidth,treeCanvas.clientHeight,false);
  treeRenderer.outputColorSpace=THREE.SRGBColorSpace;
  treeRenderer.toneMapping=THREE.ACESFilmicToneMapping;treeRenderer.toneMappingExposure=1.0;
@@ -1465,31 +1467,34 @@ function init3DTree(){
  const activePointers=new Map();let pinchStart=0,pinchDist=cameraDist;
  const getPinchDist=()=>{const p=[...activePointers.values()];return p.length<2?0:Math.hypot(p[0].x-p[1].x,p[0].y-p[1].y)};
  treeCanvas.addEventListener('pointerdown',e=>{
+  if(!treeRoot||!treeRenderer||activePointers.size>=2||(e.pointerType==='mouse'&&e.button!==0))return;
   activePointers.set(e.pointerId,{x:e.clientX,y:e.clientY});treeCanvas.setPointerCapture(e.pointerId);
   if(activePointers.size===2){pinchStart=getPinchDist();pinchDist=cameraDist;treeDrag=null;treeAutoRotate=false;return}
-  treeDrag={x:e.clientX,y:e.clientY,moved:false};treeAutoRotate=false;
+  treeDrag={x:e.clientX,y:e.clientY,startX:e.clientX,startY:e.clientY,moved:false};treeAutoRotate=false;
  });
  treeCanvas.addEventListener('pointermove',e=>{
-  if(!activePointers.has(e.pointerId))return;
+  if(!treeRoot||!treeRenderer||!activePointers.has(e.pointerId))return;
   activePointers.set(e.pointerId,{x:e.clientX,y:e.clientY});
   if(activePointers.size>=2){const now=getPinchDist();if(pinchStart>0)setTreeZoom(pinchDist+(pinchStart-now)*.025);if(treeRenderer&&treeScene)treeRenderer.render(treeScene,treeCamera);return}
   if(!treeDrag)return;
-  const dx=e.clientX-treeDrag.x,dy=e.clientY-treeDrag.y;if(Math.abs(dx)+Math.abs(dy)>3)treeDrag.moved=true;
-  treeRoot.rotation.y+=dx*.009;treeCamera.position.y=Math.max(2.6,Math.min(6.2,treeCamera.position.y+dy*.012));treeCamera.lookAt(0,3.2,0);treeDrag.x=e.clientX;treeDrag.y=e.clientY;
+  const dx=e.clientX-treeDrag.x,dy=e.clientY-treeDrag.y;if(Math.hypot(e.clientX-treeDrag.startX,e.clientY-treeDrag.startY)>6)treeDrag.moved=true;
+  treeRoot.rotation.y+=dx*.009;if(e.pointerType!=='touch')treeCamera.position.y=Math.max(2.6,Math.min(6.2,treeCamera.position.y+dy*.012));treeCamera.lookAt(0,3.2,0);treeDrag.x=e.clientX;treeDrag.y=e.clientY;if(reduceMotion&&treeRenderer&&treeScene)treeRenderer.render(treeScene,treeCamera);
  });
  const finishTreePointer=e=>{
+  if(!activePointers.has(e.pointerId))return;
   const multi=activePointers.size>1;
-  if(!multi&&treeDrag&&!treeDrag.moved){
+  if(e.type==='pointerup'&&treeRoot&&treeRenderer&&!multi&&treeDrag&&!treeDrag.moved){
    const rect=treeCanvas.getBoundingClientRect();treePointer.x=((e.clientX-rect.left)/rect.width)*2-1;treePointer.y=-((e.clientY-rect.top)/rect.height)*2+1;
    treeRaycaster.setFromCamera(treePointer,treeCamera);const hits=treeRaycaster.intersectObjects(treeWishMeshes,true);
    if(hits.length){let obj=hits[0].object,id=null;while(obj&&!id){id=obj.userData.wishId;obj=obj.parent}if(id)showWish(id)}
   }
   activePointers.delete(e.pointerId);treeDrag=null;
-  if(activePointers.size===1){const p=[...activePointers.values()][0];treeDrag={x:p.x,y:p.y,moved:true};treeAutoRotate=false}
-  else if(activePointers.size===0){treeAutoRotate=true;pinchStart=0}
+  if(activePointers.size===1){const p=[...activePointers.values()][0];treeDrag={x:p.x,y:p.y,startX:p.x,startY:p.y,moved:true};treeAutoRotate=false}
+  else if(activePointers.size===0){treeAutoRotate=!reduceMotion;pinchStart=0}
  };
  treeCanvas.addEventListener('pointerup',finishTreePointer);
  treeCanvas.addEventListener('pointercancel',finishTreePointer);
+ treeCanvas.addEventListener('lostpointercapture',finishTreePointer);
  treeCanvas.addEventListener('keydown',e=>{if(!treeRoot)return;if(['ArrowLeft','ArrowRight','ArrowUp','ArrowDown'].includes(e.key)){e.preventDefault();treeRoot.rotation.y+=(e.key==='ArrowLeft'?.18:e.key==='ArrowRight'?-.18:0);if(treeCamera){treeCamera.position.y=Math.max(2.6,Math.min(6.2,treeCamera.position.y+(e.key==='ArrowUp'?.25:e.key==='ArrowDown'?-.25:0)));treeCamera.lookAt(0,3.2,0)}if(treeRenderer&&treeScene)treeRenderer.render(treeScene,treeCamera)}else if(e.key==='Enter'){e.preventDefault();$('randomBtn').click()}});
  return true;
 }
@@ -1630,9 +1635,9 @@ function drawTree(){
  });
 }
 
-function resize3DTree(){if(!treeRenderer||!treeCamera)return;const w=treeCanvas.clientWidth||600,h=treeCanvas.clientHeight||600;treeRenderer.setPixelRatio(Math.min(devicePixelRatio,lowGraphics?1:2));treeRenderer.setSize(w,h,false);treeCamera.aspect=w/h;treeCamera.updateProjectionMatrix()}
+function resize3DTree(){if(!treeRenderer||!treeCamera)return;const w=treeCanvas.clientWidth||600,h=treeCanvas.clientHeight||600;treeRenderer.setPixelRatio(renderPixelRatio());treeRenderer.setSize(w,h,false);treeCamera.aspect=w/h;treeCamera.updateProjectionMatrix()}
 function pulseTree(){const scene=document.querySelector('.tree-scene');if(!scene)return;scene.classList.remove('arriving');void scene.offsetWidth;scene.classList.add('arriving');setTimeout(()=>scene.classList.remove('arriving'),950);}
-let lastTreeFrame=0,treeVisible=true,fpsStart=0,fpsFrames=0,slowWindows=0;function animateTree(now=0){cancelAnimationFrame(raf);if(document.hidden||!treeVisible||!treeRenderer){fpsStart=0;fpsFrames=0;return}if(graphicsMode==="auto"&&!reduceMotion&&!treeDrag){if(!fpsStart)fpsStart=now;fpsFrames++;if(now-fpsStart>=4000){const fps=fpsFrames*1000/(now-fpsStart);slowWindows=fps<22?slowWindows+1:0;fpsStart=now;fpsFrames=0;if(slowWindows>=2){slowWindows=0;if(!lowGraphics){lowGraphics=true;resize3DTree();resizeSnow()}else{lightGraphics=true;cancelAnimationFrame(snowRaf);snowCanvas.style.display="none";treeRenderer.dispose();treeRenderer=null;treeRoot=null;treeScene=null;showTreeFallback();return}}}}if(lowGraphics&&now-lastTreeFrame<33){raf=requestAnimationFrame(animateTree);return}lastTreeFrame=now;if(treeRenderer&&treeScene&&treeRoot){if(treeAutoRotate&&!treeDrag)treeRoot.rotation.y+=.0035;const train=treeRoot.userData.train;if(train){const a=(treeRoot.userData.trainAngle||0)+.006;treeRoot.userData.trainAngle=a;const r=2.665;train.children.forEach(car=>{const offset=car.userData.trackOffset||0;const theta=a+offset/r;car.position.set(Math.sin(theta)*r,0,Math.cos(theta)*r);car.rotation.y=theta});const wheels=treeRoot.userData.trainWheels||[];wheels.forEach(w=>{w.rotation.z+=.19})}const ls=treeRoot.userData.lights||[];ls.forEach((o,i)=>{const k=.8+Math.sin(now*.0028+i*1.7)*.25;if(o.userData.baseScale)o.scale.copy(o.userData.baseScale).multiplyScalar(.9+.12*Math.sin(now*.0028+i*1.7));else o.scale.setScalar(k);if(o.userData.glowOpacity!==undefined)o.material.opacity=o.userData.glowOpacity*(.76+.24*Math.sin(now*.0028+i*1.7))});const villageTime=now*.001;villageSmoke.forEach(o=>o.parts.forEach((p,i)=>{const t=(villageTime*.42+o.phase+i*.34)%1;p.position.y=1.38+t*.72;p.position.x=-.3+Math.sin(t*4+o.phase)*.09;p.scale.setScalar(.65+t*.8);p.material.opacity=.25*(1-t)}));villageFirs.forEach(o=>{o.group.rotation.z=Math.sin(villageTime*.75+o.phase)*.018});villageLanterns.forEach(o=>{const base=o.light.userData.baseIntensity??1.4;o.light.intensity=base*(.9+Math.sin(villageTime*2.2+o.phase)*.1)});const cloud=treeRoot.userData.cloud;if(cloud)cloud.rotation.y=Math.sin(now*.00025)*.018;treeRenderer.render(treeScene,treeCamera)}if(treeRenderer&&(!reduceMotion||treeDrag)&&treeVisible)raf=requestAnimationFrame(animateTree)}
+let lastTreeFrame=0,treeVisible=true,fpsStart=0,fpsFrames=0,slowWindows=0;function animateTree(now=0){cancelAnimationFrame(raf);if(document.hidden||!treeVisible||!treeRenderer){fpsStart=0;fpsFrames=0;return}if(graphicsMode==="auto"&&!reduceMotion&&!treeDrag){if(!fpsStart)fpsStart=now;fpsFrames++;if(now-fpsStart>=4000){const fps=fpsFrames*1000/(now-fpsStart);slowWindows=fps<22?slowWindows+1:0;fpsStart=now;fpsFrames=0;if(slowWindows>=2){slowWindows=0;if(!lowGraphics){lowGraphics=true;resize3DTree();resizeSnow()}else{lightGraphics=true;cancelAnimationFrame(snowRaf);snowCanvas.style.display="none";treeRenderer.dispose();treeRenderer=null;treeRoot=null;treeScene=null;showTreeFallback();return}}}}if(lowGraphics&&now-lastTreeFrame<33){raf=requestAnimationFrame(animateTree);return}const frameScale=lastTreeFrame?Math.min(50,Math.max(0,now-lastTreeFrame))/16.667:1;lastTreeFrame=now;if(treeRenderer&&treeScene&&treeRoot){if(treeAutoRotate&&!treeDrag)treeRoot.rotation.y+=.0035*frameScale;const train=treeRoot.userData.train;if(train){const a=(treeRoot.userData.trainAngle||0)+.006*frameScale;treeRoot.userData.trainAngle=a;const r=2.665;train.children.forEach(car=>{const offset=car.userData.trackOffset||0;const theta=a+offset/r;car.position.set(Math.sin(theta)*r,0,Math.cos(theta)*r);car.rotation.y=theta});const wheels=treeRoot.userData.trainWheels||[];wheels.forEach(w=>{w.rotation.z+=.19*frameScale})}const ls=treeRoot.userData.lights||[];ls.forEach((o,i)=>{const k=.8+Math.sin(now*.0028+i*1.7)*.25;if(o.userData.baseScale)o.scale.copy(o.userData.baseScale).multiplyScalar(.9+.12*Math.sin(now*.0028+i*1.7));else o.scale.setScalar(k);if(o.userData.glowOpacity!==undefined)o.material.opacity=o.userData.glowOpacity*(.76+.24*Math.sin(now*.0028+i*1.7))});const villageTime=now*.001;villageSmoke.forEach(o=>o.parts.forEach((p,i)=>{const t=(villageTime*.42+o.phase+i*.34)%1;p.position.y=1.38+t*.72;p.position.x=-.3+Math.sin(t*4+o.phase)*.09;p.scale.setScalar(.65+t*.8);p.material.opacity=.25*(1-t)}));villageFirs.forEach(o=>{o.group.rotation.z=Math.sin(villageTime*.75+o.phase)*.018});villageLanterns.forEach(o=>{const base=o.light.userData.baseIntensity??1.4;o.light.intensity=base*(.9+Math.sin(villageTime*2.2+o.phase)*.1)});const cloud=treeRoot.userData.cloud;if(cloud)cloud.rotation.y=Math.sin(now*.00025)*.018;treeRenderer.render(treeScene,treeCamera)}if(treeRenderer&&(!reduceMotion||treeDrag)&&treeVisible)raf=requestAnimationFrame(animateTree)}
 document.addEventListener('visibilitychange',()=>{if(document.hidden){fpsStart=0;fpsFrames=0;slowWindows=0;cancelAnimationFrame(raf);cancelAnimationFrame(snowRaf)}else{cancelAnimationFrame(raf);raf=requestAnimationFrame(animateTree);if(snowOn)snowFrame()}});
 const ornamentGroups={
  christmas:['🎁','🔔','⭐','❄️','🦌','🎀','☃️','🕯️','🧦','🌟','🪽','🌲','🛷','✨','🎄','🎅','🤶','🧑‍🎄','⛄','🌨️','🌠','🎊','🎉','🧧','🏮','🪔','🎐','🎍','🎋','🎎'],
@@ -2038,9 +2043,9 @@ $('copyBtn').onclick=()=>{if(navigator.clipboard){navigator.clipboard.writeText(
  if(pushButton)pushButton.addEventListener('click',toggleHolidayPush);
  if('serviceWorker'in navigator&&window.isSecureContext){navigator.serviceWorker.register('./sw.js').then(refreshPushButton).catch(error=>console.warn('Service worker:',error))}
 // Snow particles
-let snowCanvas=$('snow'),snowCtx=snowCanvas.getContext('2d');function resizeSnow(){const ratio=Math.min(devicePixelRatio,lowGraphics?1:2);snowCanvas.width=innerWidth*ratio;snowCanvas.height=innerHeight*ratio;snowCtx.setTransform(ratio,0,0,ratio,0,0);particles=Array.from({length:lightGraphics?0:lowGraphics?60:Math.min(850,Math.max(320,Math.floor(innerWidth/1.8)))},()=>{const depth=Math.random();return{x:Math.random()*innerWidth,y:Math.random()*innerHeight,r:.35+Math.pow(depth,2)*1.55,v:.28+depth*1.15,a:.16+depth*.48,drift:.08+depth*.3}})}function snowFrame(){cancelAnimationFrame(snowRaf);if(document.hidden||lightGraphics||!snowOn)return;snowCtx.clearRect(0,0,innerWidth,innerHeight);for(let p of particles){snowCtx.beginPath();snowCtx.arc(p.x,p.y,p.r,0,Math.PI*2);snowCtx.fillStyle=`rgba(255,255,255,${p.a})`;snowCtx.fill();p.y+=p.v;p.x+=Math.sin(p.y*.008+performance.now()*.00025)*p.drift;if(p.y>innerHeight+4){p.y=-4;p.x=Math.random()*innerWidth}}snowRaf=requestAnimationFrame(snowFrame)}addEventListener('resize',resizeSnow);
+let snowCanvas=$('snow'),snowCtx=snowCanvas.getContext('2d');function resizeSnow(){const ratio=renderPixelRatio();snowCanvas.width=innerWidth*ratio;snowCanvas.height=innerHeight*ratio;snowCtx.setTransform(ratio,0,0,ratio,0,0);particles=Array.from({length:lightGraphics?0:lowGraphics?60:coarseTouch?Math.min(180,Math.max(90,Math.floor(innerWidth/3))):Math.min(850,Math.max(320,Math.floor(innerWidth/1.8)))},()=>{const depth=Math.random();return{x:Math.random()*innerWidth,y:Math.random()*innerHeight,r:.35+Math.pow(depth,2)*1.55,v:.28+depth*1.15,a:.16+depth*.48,drift:.08+depth*.3}})}function snowFrame(){cancelAnimationFrame(snowRaf);if(document.hidden||lightGraphics||!snowOn)return;snowCtx.clearRect(0,0,innerWidth,innerHeight);for(let p of particles){snowCtx.beginPath();snowCtx.arc(p.x,p.y,p.r,0,Math.PI*2);snowCtx.fillStyle=`rgba(255,255,255,${p.a})`;snowCtx.fill();p.y+=p.v;p.x+=Math.sin(p.y*.008+performance.now()*.00025)*p.drift;if(p.y>innerHeight+4){p.y=-4;p.x=Math.random()*innerWidth}}snowRaf=requestAnimationFrame(snowFrame)}addEventListener('resize',resizeSnow);
 // Canvas hit-testing: select a hanging ornament.
-treeCanvas=$('treeCanvas');treeCanvas.style.touchAction='none';try{init3DTree()}catch(error){console.warn('Không khởi tạo được cây 3D:',error);treeRenderer=null;treeScene=null;treeRoot=null;showTreeFallback();}drawTree();addEventListener('resize',resize3DTree);
+treeCanvas=$('treeCanvas');treeCanvas.style.touchAction=coarseTouch?'pan-y':'none';try{init3DTree()}catch(error){console.warn('Không khởi tạo được cây 3D:',error);treeRenderer=null;treeScene=null;treeRoot=null;showTreeFallback();}drawTree();addEventListener('resize',resize3DTree);
 resizeSnow();if(snowOn)snowFrame();if('IntersectionObserver'in window){const treeObserver=new IntersectionObserver(entries=>{treeVisible=entries[0]?.isIntersecting??true;cancelAnimationFrame(raf);if(treeVisible&&!document.hidden)raf=requestAnimationFrame(animateTree)},{rootMargin:'120px'});treeObserver.observe(treeCanvas)}if(document.body.dataset.season!=='christmas'){$('snow').hidden=true;$('snowBtn').hidden=true;}else{$('snow').hidden=false;$('snowBtn').hidden=false;}renderPicker();stats();updateCountdown();setInterval(updateCountdown,60000);setInterval(refreshDailySky,60000);animateTree();connectCloud();loadBlenderChristmasTree();
 
 // Layout navigation delegates to the original controls.
