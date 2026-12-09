@@ -696,7 +696,7 @@ const reduceMotion=window.matchMedia('(prefers-reduced-motion: reduce)').matches
 if(!['cong-dong','lop-hoc','gia-dinh','ban-be'].includes(currentRoom))currentRoom='cong-dong';
 function getWishOccasionMeta(now=getVietnamWallClockDate()){const occasion=getCalendarOccasion(now);return occasion?{occasionId:occasion.id,occasionYear:now.getFullYear() }:{occasionId:null,occasionYear:null}}
 function isWishVisible(w,now=getVietnamWallClockDate()){const active=getWishOccasionMeta(now);return active.occasionId? w.occasionId===active.occasionId&&Number(w.occasionYear)===active.occasionYear:!w.occasionId}
-function normalizeWish(w){if(!w||typeof w!=='object')return null;const id=String(w.id??'').slice(0,120),sender=String(w.sender??'').trim().slice(0,32),message=String(w.message??'').trim().slice(0,240);if(!id||!sender||!message)return null;const roomId=Object.prototype.hasOwnProperty.call(roomNames,String(w.roomId))?String(w.roomId):'cong-dong';const symbol=ornaments.includes(w.symbol)?w.symbol:'🎄';const time=Number(w.time);const occasionId=typeof w.occasionId==='string'&&/^(fixed-\d{2}-\d{2}|lunar-\d{1,2}-\d{1,2}|easter-\d{4}|thanksgiving-\d{4})$/.test(w.occasionId)?w.occasionId:null;const occasionYear=occasionId&&Number.isInteger(Number(w.occasionYear))?Number(w.occasionYear):null;return{id,sender,recipient:String(w.recipient??'Bạn').trim().slice(0,45)||'Bạn',message,symbol,likes:Math.max(0,Math.min(100000000,Math.floor(Number(w.likes)||0))),roomId,time:Number.isFinite(time)&&time>0?time:Date.now(),occasionId,occasionYear}}
+function normalizeWish(w){if(!w||typeof w!=='object')return null;const id=String(w.id??'').slice(0,120),sender=String(w.sender??'').trim().slice(0,32),message=String(w.message??'').trim().slice(0,240);if(!id||!sender||!message)return null;const roomId=Object.prototype.hasOwnProperty.call(roomNames,String(w.roomId))?String(w.roomId):'cong-dong';const symbol=ornaments.includes(w.symbol)?w.symbol:'🎄';const time=Number(w.time);const occasionId=typeof w.occasionId==='string'&&/^(fixed-\d{2}-\d{2}|lunar-\d{1,2}-\d{1,2}|easter-\d{4}|thanksgiving-\d{4})$/.test(w.occasionId)?w.occasionId:null;const occasionYear=occasionId&&Number.isInteger(Number(w.occasionYear))?Number(w.occasionYear):null;return{id,sender,recipient:String(w.recipient??'Bạn').trim().slice(0,45)||'Bạn',message,symbol,likes:Math.max(0,Math.min(100000000,Math.floor(Number(w.likes)||0))),roomId,time:Number.isFinite(time)&&time>0?time:Date.now(),occasionId,occasionYear,cloudSynced:w.cloudSynced===true}}
 let wishes=load(),selected=0,currentId=null,lightMode=0,snowOn=!reduceMotion&&document.body.dataset.season==='christmas',particles=[],ctx,treeCanvas,treeCtx,raf,snowRaf,toastTimer,ornamentPoints=[];
 const $=id=>document.getElementById(id);const musicDock=document.querySelector('.music-dock');function load(){try{let x=JSON.parse(localStorage.getItem(KEY));return Array.isArray(x)?x.map(normalizeWish).filter(Boolean):[]}catch{return []}}function save(){try{localStorage.setItem(KEY,JSON.stringify(wishes))}catch{toast('Trình duyệt không cho phép lưu dữ liệu.')}}
 let cloudClient=null,cloudChannel=null,cloudReady=false,connectingCloud=false;
@@ -707,7 +707,7 @@ function markPending(id){pendingIds.add(id);savePending()}
 function clearPending(id){pendingIds.delete(id);savePending()}
 const CLOUD_URL='https://zdknwexdfcntvjycargk.supabase.co';
 const CLOUD_KEY='sb_publishable_hSDPaniv1dwg0e4eB80jww_l-tQGV3q';
-function fromCloud(r){const time=Date.parse(r?.created_at);return normalizeWish({id:r?.client_id||r?.id,sender:r?.sender,recipient:r?.recipient,message:r?.message,symbol:r?.symbol,likes:r?.likes,roomId:r?.room_id,time:Number.isFinite(time)?time:Date.now(),occasionId:r?.occasion_id,occasionYear:r?.occasion_year})}
+function fromCloud(r){const time=Date.parse(r?.created_at);return normalizeWish({id:r?.client_id||r?.id,sender:r?.sender,recipient:r?.recipient,message:r?.message,symbol:r?.symbol,likes:r?.likes,roomId:r?.room_id,time:Number.isFinite(time)?time:Date.now(),occasionId:r?.occasion_id,occasionYear:r?.occasion_year,cloudSynced:true})}
 async function connectCloud(){
  if(connectingCloud)return;connectingCloud=true;
  try{
@@ -717,7 +717,7 @@ async function connectCloud(){
   // Đọc theo từng trang để không bỏ sót dữ liệu khi cây có hơn 500 lời chúc.
   const known=[];
   for(let start=0;;start+=500){
-   const {data:page,error}=await cloudClient.from('wishes').select('client_id').range(start,start+499);
+   const {data:page,error}=await cloudClient.from('wishes').select('client_id').order('id',{ascending:true}).range(start,start+499);
    if(error)throw error;
    known.push(...(page||[]));
    if(!page||page.length<500)break;
@@ -731,21 +731,23 @@ async function connectCloud(){
   }
   const data=[];
   for(let start=0;;start+=500){
-   const {data:page,error}=await cloudClient.from('wishes').select('*').order('created_at',{ascending:false}).range(start,start+499);
+   const {data:page,error}=await cloudClient.from('wishes').select('*').order('created_at',{ascending:false}).order('id',{ascending:true}).range(start,start+499);
    if(error)throw error;
    data.push(...(page||[]));
    if(!page||page.length<500)break;
   }
   const remote=data.map(fromCloud).filter(Boolean),remoteIds=new Set(remote.map(w=>w.id));
   for(const id of pendingIds)if(remoteIds.has(id))clearPending(id);
-  const localOnly=wishes.filter(w=>!remoteIds.has(w.id));
+  const localOnly=wishes.filter(w=>!remoteIds.has(w.id)&&(!w.cloudSynced||pendingIds.has(w.id)));
   wishes=[...remote,...localOnly];
-  save();stats();drawTree();cloudReady=true;
+  save();stats();drawTree();cloudReady=true;lastFullSyncAt=Date.now();
+  if($('listModal').classList.contains('open'))renderList();
+  if(currentId&&$('viewModal').classList.contains('open')&&!wishes.some(w=>w.id===currentId)){close('viewModal');currentId=null;toast('Lời chúc này không còn hiển thị.')}
   let sharedId='';try{sharedId=decodeURIComponent(location.hash.replace(/^#wish=/,''))}catch{}if(location.hash.startsWith('#wish=')&&sharedId)showWish(sharedId,false);
   cloudChannel=cloudClient.channel('shared-wishes')
    .on('postgres_changes',{event:'INSERT',schema:'public',table:'wishes'},payload=>{
     const w=fromCloud(payload.new);if(!w)return;
-    if(!wishes.some(x=>x.id===w.id)){wishes.push(w);save();stats();drawTree();if($('listModal').classList.contains('open'))renderList();toast('Có một lời chúc mới vừa được treo lên cây ✨');}
+    const existing=wishes.findIndex(x=>x.id===w.id);clearPending(w.id);if(existing>=0){wishes[existing]=w;save();stats();}else{wishes.push(w);save();stats();drawTree();if($('listModal').classList.contains('open'))renderList();toast('Có một lời chúc mới vừa được treo lên cây ✨');}
    })
    .on('postgres_changes',{event:'UPDATE',schema:'public',table:'wishes'},payload=>{
     const w=fromCloud(payload.new);if(!w)return;const i=wishes.findIndex(x=>x.id===w.id);
@@ -754,14 +756,14 @@ async function connectCloud(){
   console.info('Đã kết nối cây thông dùng chung.');
  }catch(error){cloudReady=false;console.warn('Chế độ lưu trực tuyến chưa sẵn sàng:',error.message);}finally{connectingCloud=false}
 }
-let syncingPending=false;
+let syncingPending=false,lastFullSyncAt=0;
 async function syncPendingWishes(){
  if(!cloudClient||!navigator.onLine||syncingPending||connectingCloud||!pendingIds.size)return;
  syncingPending=true;
  try{
   const known=[];
   for(let start=0;;start+=500){
-   const {data:page,error}=await cloudClient.from('wishes').select('client_id').range(start,start+499);
+   const {data:page,error}=await cloudClient.from('wishes').select('client_id').order('id',{ascending:true}).range(start,start+499);
    if(error)throw error;
    known.push(...(page||[]));
    if(!page||page.length<500)break;
@@ -769,7 +771,7 @@ async function syncPendingWishes(){
   const ids=new Set(known.map(x=>x.client_id).filter(Boolean));
   for(const w of wishes){
    if(!pendingIds.has(w.id))continue;
-   if(ids.has(w.id)){clearPending(w.id);continue}
+   if(ids.has(w.id)){w.cloudSynced=true;clearPending(w.id);continue}
    const {error}=await cloudClient.from('wishes').insert({
     client_id:w.id,sender:w.sender,recipient:w.recipient||'Bạn',
     message:w.message,symbol:w.symbol||'🎄',room_id:w.roomId||'cong-dong',
@@ -779,16 +781,16 @@ async function syncPendingWishes(){
     console.warn('Chưa đồng bộ được lời chúc:',error.message);
     continue;
    }
-   ids.add(w.id);clearPending(w.id);
+   ids.add(w.id);w.cloudSynced=true;clearPending(w.id);
   }
-  cloudReady=true;
+  save();cloudReady=true;
  }catch(error){
   cloudReady=false;
   console.warn('Đồng bộ lời chúc đang chờ chưa thành công:',error.message);
  }finally{syncingPending=false;}
 }
-addEventListener('online',()=>{if(!cloudReady)connectCloud();else syncPendingWishes();});
-document.addEventListener('visibilitychange',()=>{if(!document.hidden&&navigator.onLine){if(!cloudReady)connectCloud();else syncPendingWishes();}});
+addEventListener('online',()=>{if(!syncingPending)connectCloud();});
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&navigator.onLine&&!syncingPending){if(!cloudReady||Date.now()-lastFullSyncAt>60000)connectCloud();else syncPendingWishes();}});
 function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}function toast(s){$('toast').textContent=s;$('toast').classList.add('show');clearTimeout(toastTimer);toastTimer=setTimeout(()=>$('toast').classList.remove('show'),2400)}function open(id){lastFocus=document.activeElement;$(id).classList.add('open');document.body.style.overflow='hidden';const f=$(id).querySelector('input:not([type=hidden]),textarea,select,button');if(f)setTimeout(()=>f.focus(),80)}function close(id){$(id).classList.remove('open');if(id==='viewModal'&&location.hash.startsWith('#wish='))history.replaceState(null,'',location.pathname+location.search);if(!document.querySelector('.modal.open')){document.body.style.overflow='';if(lastFocus?.isConnected)lastFocus.focus()}}
 // Nhạc Noel không lời: giữ giai điệu Jingle Bells rõ ràng, nhịp vui tươi.
 let audioCtx=null, masterGain=null, musicTimer=null, musicStep=0;
@@ -1706,7 +1708,7 @@ function updateCountdown(){
   try{
    const parsed=JSON.parse(await file.text()),items=Array.isArray(parsed)?parsed:parsed?.wishes;
    if(!Array.isArray(items)||items.length>10000)throw new Error('invalid');
-   const valid=items.map(normalizeWish).filter(Boolean);if(!valid.length)throw new Error('empty');
+   const valid=items.map(normalizeWish).filter(Boolean).map(w=>({...w,cloudSynced:false}));if(!valid.length)throw new Error('empty');
    const ids=new Set(wishes.map(w=>w.id));let added=0;
    for(const w of valid){if(ids.has(w.id))continue;wishes.push(w);ids.add(w.id);added++;}
    if(!added){toast('Tất cả lời chúc trong tệp đã có sẵn.');return;}
@@ -1718,19 +1720,22 @@ function updateCountdown(){
 
 $('addTop').onclick=$('addMain').onclick=()=>{renderPicker();open('addModal')};$('listBtn').onclick=$('viewAll').onclick=()=>{$('search').value='';renderList();open('listModal')};$('search').oninput=renderList;$('message').oninput=()=>$('charCount').textContent=$('message').value.length+'/240';
 let lastWishAt=0;try{lastWishAt=Number(localStorage.getItem('wish-tree-last-send')||0)||0}catch{}let sendingWish=false;
-$('wishForm').onsubmit=async e=>{e.preventDefault();if(sendingWish)return;let sender=$('anonymous').checked?'Người bạn bí mật':$('sender').value.trim(),message=$('message').value.trim();if(!message||!sender)return;if(Date.now()-lastWishAt<30000){toast('Bạn chờ một chút rồi gửi lời chúc tiếp nhé.');return;}if(wishes.some(w=>(w.roomId||'cong-dong')===currentRoom&&String(w.message).trim().toLocaleLowerCase('vi')===message.toLocaleLowerCase('vi'))){toast('Lời chúc này đã có rồi. Bạn thử viết một lời khác nhé.');return;}sendingWish=true;const sendBtn=$('wishForm').querySelector('button[type="submit"]');sendBtn.disabled=true;sendBtn.textContent='Đang treo lời chúc…';try{let occasionMeta=getWishOccasionMeta();let w={id:'wish-'+Date.now()+'-'+Math.random().toString(36).slice(2,7),sender,recipient:$('recipient').value.trim()||'Bạn',message,symbol:ornaments[selected],likes:0,roomId:currentRoom,time:Date.now(),...occasionMeta};wishes.push(w);markPending(w.id);lastWishAt=Date.now();try{localStorage.setItem('wish-tree-last-send',String(lastWishAt))}catch{}save();stats();drawTree();pulseTree();close('addModal');$('wishForm').reset();$('charCount').textContent='0/240';renderPicker();if(cloudClient){const {data,error}=await cloudClient.from('wishes').insert({client_id:w.id,sender:w.sender,recipient:w.recipient,message:w.message,symbol:w.symbol,room_id:w.roomId,occasion_id:w.occasionId,occasion_year:w.occasionYear}).select().single();if(!error){clearPending(w.id);const saved=fromCloud(data)||w;wishes=wishes.map(x=>x.id===w.id?saved:x);save();stats();drawTree();toast('Lời chúc đã được chia sẻ với mọi người ✨');return;}console.warn('Cloud insert failed:',error.message);}toast('Lời chúc đã lưu trên thiết bị này. Sẽ tự đồng bộ khi có mạng.');}finally{sendingWish=false;sendBtn.disabled=false;sendBtn.textContent='Treo lên cây ✦'}};
+$('wishForm').onsubmit=async e=>{e.preventDefault();if(sendingWish)return;let sender=$('anonymous').checked?'Người bạn bí mật':$('sender').value.trim(),message=$('message').value.trim();if(!message||!sender)return;if(Date.now()-lastWishAt<30000){toast('Bạn chờ một chút rồi gửi lời chúc tiếp nhé.');return;}if(wishes.some(w=>(w.roomId||'cong-dong')===currentRoom&&String(w.message).trim().toLocaleLowerCase('vi')===message.toLocaleLowerCase('vi'))){toast('Lời chúc này đã có rồi. Bạn thử viết một lời khác nhé.');return;}sendingWish=true;const sendBtn=$('wishForm').querySelector('button[type="submit"]');sendBtn.disabled=true;sendBtn.textContent='Đang treo lời chúc…';try{let occasionMeta=getWishOccasionMeta();let w={id:'wish-'+Date.now()+'-'+Math.random().toString(36).slice(2,7),sender,recipient:$('recipient').value.trim()||'Bạn',message,symbol:ornaments[selected],likes:0,roomId:currentRoom,time:Date.now(),...occasionMeta};wishes.push(w);markPending(w.id);lastWishAt=Date.now();try{localStorage.setItem('wish-tree-last-send',String(lastWishAt))}catch{}save();stats();drawTree();pulseTree();close('addModal');$('wishForm').reset();$('charCount').textContent='0/240';renderPicker();if(cloudClient){const {data,error}=await cloudClient.from('wishes').insert({client_id:w.id,sender:w.sender,recipient:w.recipient,message:w.message,symbol:w.symbol,room_id:w.roomId,occasion_id:w.occasionId,occasion_year:w.occasionYear}).select().single();if(!error){clearPending(w.id);const saved=fromCloud(data)||{...w,cloudSynced:true};wishes=wishes.map(x=>x.id===w.id?saved:x);save();stats();drawTree();toast('Lời chúc đã được chia sẻ với mọi người ✨');return;}console.warn('Cloud insert failed:',error.message);}toast('Lời chúc đã lưu trên thiết bị này. Sẽ tự đồng bộ khi có mạng.');}catch(error){console.warn('Wish submission interrupted:',error);toast('Chưa xác nhận được gửi trực tuyến. Hãy kiểm tra danh sách lời chúc trên thiết bị.');}finally{sendingWish=false;sendBtn.disabled=false;sendBtn.textContent='Treo lên cây ✦'}};
 function getLikedWishIds(){try{const value=JSON.parse(localStorage.getItem('wish-tree-liked-v1')||'[]');return Array.isArray(value)?value:[]}catch{return[]}}
  function syncLikeButton(w){const liked=getLikedWishIds().includes(w.id);$('likeBtn').setAttribute('aria-pressed',String(liked));$('likeBtn').textContent=liked?'♥ Đã gửi trái tim ':'♡ Gửi một trái tim ';const count=document.createElement('span');count.id='viewLikes';count.textContent=w.likes||0;$('likeBtn').append(count);}
+ let sendingLike=false;
  $('likeBtn').onclick=async()=>{
+  if(sendingLike)return;
   let w=wishes.find(x=>x.id===currentId);if(!w)return;
   let liked=getLikedWishIds();if(liked.includes(w.id)){toast('Bạn đã gửi trái tim cho lời chúc này trên thiết bị này rồi ♡');return;}
-  $('likeBtn').disabled=true;
+  sendingLike=true;$('likeBtn').disabled=true;
   try{
    if(!cloudClient){w.likes=(w.likes||0)+1;}
-   else{const {data,error}=await cloudClient.rpc('like_wish',{p_wish_id:w.id});if(error){console.warn('Like failed:',error.message);toast('Chưa thể gửi lượt thích. Bạn thử lại nhé.');return;}w.likes=Number(data)||w.likes+1;}
+   else{const {data,error}=await cloudClient.rpc('like_wish',{p_wish_id:w.id});if(error){console.warn('Like failed:',error.message);toast('Chưa thể gửi lượt thích. Bạn thử lại nhé.');return;}const count=Number(data);if(!Number.isSafeInteger(count)||count<1){toast('Máy chủ chưa xác nhận lượt thích.');return;}w.likes=count;}
    liked.push(w.id);try{localStorage.setItem('wish-tree-liked-v1',JSON.stringify(liked))}catch{}
-   $('viewLikes').textContent=w.likes;syncLikeButton(w);save();stats();if($('listModal').classList.contains('open'))renderList();toast('Đã gửi một trái tim ♡');
-  }finally{$('likeBtn').disabled=false;}
+   const latest=wishes.find(x=>x.id===w.id);if(latest)latest.likes=w.likes;
+   if(currentId===w.id&&latest)syncLikeButton(latest);save();stats();if($('listModal').classList.contains('open'))renderList();toast('Đã gửi một trái tim ♡');
+  }catch(error){console.warn('Like interrupted:',error);toast('Chưa thể xác nhận lượt thích. Bạn thử lại nhé.');}finally{sendingLike=false;$('likeBtn').disabled=false;}
  };$('shareWish').onclick=()=>{let w=wishes.find(x=>x.id===currentId);if(!w)return;let text=`${w.message} — ${w.sender}`;const url=location.origin+location.pathname+location.search+'#wish='+encodeURIComponent(w.id);if(navigator.share)navigator.share({title:({christmas:'Lời chúc Giáng Sinh',newyear:'Lời chúc năm mới',tet:'Lời chúc Tết',neutral:'Lời chúc yêu thương'}[document.body.dataset.season]||'Lời chúc yêu thương'),text,url}).catch(()=>{});else if(navigator.clipboard)navigator.clipboard.writeText(text+'\\n'+url).then(()=>toast('Đã sao chép lời chúc và liên kết'))};$('randomBtn').onclick=()=>{let pool=wishes.filter(w=>(w.roomId||'cong-dong')===currentRoom&&isWishVisible(w)&&w.id!==currentId);if(!pool.length)pool=wishes.filter(w=>(w.roomId||'cong-dong')===currentRoom&&isWishVisible(w));if(pool.length)showWish(pool[Math.floor(Math.random()*pool.length)].id);else toast('Chưa có lời chúc nào cho dịp này.')};
 async function makeWishCard(w){
  if(!w)return;
@@ -2012,7 +2017,8 @@ $('cardBtn').onclick=()=>{const pool=wishes.filter(w=>(w.roomId||'cong-dong')===
 $('wishCard').onclick=()=>makeWishCard(wishes.find(w=>w.id===currentId));
 $('reportWish').onclick=()=>{const w=wishes.find(x=>x.id===currentId);if(!w)return;if(!cloudClient){toast('Báo cáo trực tuyến hiện chưa kết nối.');return;}$('reportForm').reset();$('reportCharCount').textContent='0/240';open('reportModal')};
 $('reportDetails').oninput=()=>$('reportCharCount').textContent=$('reportDetails').value.length+'/240';
-$('reportForm').onsubmit=async e=>{e.preventDefault();const w=wishes.find(x=>x.id===currentId);if(!w||!cloudClient){toast('Không thể gửi báo cáo lúc này.');return;}const reason=$('reportReason').value,details=$('reportDetails').value.trim();if(!reason)return;const submit=$('reportForm').querySelector('button[type="submit"]');submit.disabled=true;submit.textContent='Đang gửi…';try{const {error}=await cloudClient.from('wish_reports').insert({wish_client_id:String(w.id),reason:(reason+(details?' — '+details:'' )).slice(0,240)});if(error){console.warn('Report failed:',error.message);toast('Chưa gửi được báo cáo. Bạn thử lại sau nhé.');return;}close('reportModal');toast('Cảm ơn bạn đã giúp giữ cây thông an toàn.');}finally{submit.disabled=false;submit.textContent='Gửi báo cáo';}};
+let sendingReport=false;
+$('reportForm').onsubmit=async e=>{e.preventDefault();if(sendingReport)return;const w=wishes.find(x=>x.id===currentId);if(!w||!cloudClient){toast('Không thể gửi báo cáo lúc này.');return;}const reason=$('reportReason').value,details=$('reportDetails').value.trim();if(!reason)return;const submit=$('reportForm').querySelector('button[type="submit"]');sendingReport=true;submit.disabled=true;submit.textContent='Đang gửi…';try{const {error}=await cloudClient.from('wish_reports').insert({wish_client_id:String(w.id),reason:(reason+(details?' — '+details:'' )).slice(0,240)});if(error){console.warn('Report failed:',error.message);toast('Chưa gửi được báo cáo. Bạn thử lại sau nhé.');return;}close('reportModal');toast('Cảm ơn bạn đã giúp giữ cây thông an toàn.');}catch(error){console.warn('Report interrupted:',error);toast('Chưa xác nhận được báo cáo. Bạn thử lại sau nhé.');}finally{sendingReport=false;submit.disabled=false;submit.textContent='Gửi báo cáo';}};
 $('copyBtn').onclick=()=>{if(navigator.clipboard){navigator.clipboard.writeText(location.href).then(()=>toast('Đã sao chép liên kết trang')).catch(()=>toast('Không thể sao chép liên kết'))}else toast('Trình duyệt chưa hỗ trợ sao chép')};$('lightBtn').onclick=()=>{lightMode=(lightMode+1)%3;const season=document.body.dataset.season;const sets={christmas:[[0xffd77a],[0xff7188,0x7bd8ff,0xa8efad,0xc7a0ff],[0xffe8bf,0xc4e6d2,0xd6d9f2]],newyear:[[0xffdf8c],[0x69d7ff,0x8b9cff,0xff77ad,0x7fffd4],[0xbdeaff,0xe0d8ff,0xffe7b0]],tet:[[0xffd45c,0xff5a45],[0xff4c3d,0xffd45c,0xff9d35,0xffe8a3],[0xffe5a1,0xffb3a0,0xffd8a8]],neutral:[[0xffe6b0],[0xa8d9a0,0xd5e9b5,0xf2d6bd,0xb8d8d0],[0xe8efce,0xcde0d2,0xf2e6d2]]};const names={christmas:['Ánh đèn vàng ấm','Ánh đèn lễ hội','Ánh sáng dịu nhẹ'],newyear:['Ánh vàng đón năm mới','Pháo hoa rực rỡ','Ánh sáng đêm giao thừa'],tet:['Sắc vàng may mắn','Sắc xuân rực rỡ','Ánh xuân dịu dàng'],neutral:['Ánh nắng ấm','Sắc xanh thiên nhiên','Ánh sáng thư thái']};const palette=sets[season][lightMode],ls=treeRoot?.userData.lights||[];ls.forEach((o,i)=>{const c=palette[i%palette.length];o.material.color.setHex(c);o.material.emissive.setHex(c);o.material.emissiveIntensity=lightMode===2?.65:1.5});if(treeRenderer&&treeScene)treeRenderer.render(treeScene,treeCamera);$('lightBtn').setAttribute('aria-label',names[season][lightMode]);$('lightBtn').textContent='✧ '+names[season][lightMode];toast('Đã bật '+names[season][lightMode].toLocaleLowerCase('vi'));};$('resetBtn').onclick=()=>{if(treeRoot)treeRoot.rotation.set(0,0,0);if(treeCamera){treeCamera.position.set(0,4.2,14.5);treeCamera.lookAt(0,3.7,0)}treeAutoRotate=!reduceMotion;treeCanvas.style.transform='';if(treeRenderer&&treeScene)treeRenderer.render(treeScene,treeCamera);toast('Đã đưa cây thông về góc nhìn ban đầu ✦')};$('snowBtn').onclick=()=>{snowOn=!snowOn;$('snowBtn').textContent=snowOn?'❄':'☼';if(snowOn)snowFrame();else{cancelAnimationFrame(snowRaf);snowCtx.clearRect(0,0,innerWidth,innerHeight)}};
 // Holiday push notifications: browser/device notifications, explicitly enabled by each visitor.
  const PUSH_PUBLIC_KEY='BCJmqqG70XHN2W7xDcsDc77Omv08TYMk8sVKEeQXFWRvuxsQ0yama_H6-P55tITOUbL_D7-mRoRCB9f33fXj0nQ';
