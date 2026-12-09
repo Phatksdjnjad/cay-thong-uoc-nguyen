@@ -70,3 +70,5 @@ jobs:
 
           print(f"Passed: {len(parser.ids)} HTML ids are unique; module JavaScript syntax is valid.")
           PY
+      - name: Test Vietnamese holiday calendar
+        run: node scripts/test-calendar.mjs
