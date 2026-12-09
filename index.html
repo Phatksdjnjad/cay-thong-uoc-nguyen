@@ -451,7 +451,7 @@ if(lightGraphics){document.body.classList.add('light-graphics');const style=docu
 let THREE=null;
 try{if(!lightGraphics)THREE=await Promise.race([import("https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js"),new Promise(resolve=>setTimeout(()=>resolve(null),6000))])}catch(error){console.warn('3D unavailable',error)}
 (()=>{'use strict';
-const TET_DATES={2026:'2026-02-17',2027:'2027-02-06',2028:'2028-01-26',2029:'2029-02-13',2030:'2030-02-03',2031:'2031-01-23',2032:'2032-02-11',2033:'2033-01-31',2034:'2034-02-19',2035:'2035-02-08',2036:'2036-01-28',2037:'2037-02-15',2038:'2038-02-04',2039:'2039-01-24',2040:'2040-02-12'};
+const TET_DATES={2026:'2026-02-17',2027:'2027-02-06',2028:'2028-01-26',2029:'2029-02-13',2030:'2030-02-02',2031:'2031-01-23',2032:'2032-02-11',2033:'2033-01-31',2034:'2034-02-19',2035:'2035-02-08',2036:'2036-01-28',2037:'2037-02-15',2038:'2038-02-04',2039:'2039-01-24',2040:'2040-02-12'};
 const FESTIVALS={
  christmas:{id:'christmas',label:'Giáng Sinh',icon:'🎄',caption:'Merry Christmas',title:'Một mùa lễ hội thật dịu dàng',message:'Gửi một lời chúc ấm áp và lan tỏa yêu thương.'},
  newyear:{id:'newyear',label:'Tết Tây',icon:'🎆',caption:'Happy New Year',title:'Chào năm mới',message:'Khép lại điều cũ, mở ra một năm mới nhiều hy vọng.'},
@@ -479,7 +479,7 @@ function newMoonDay(k){
  const F=21.2964+390.67050646*k-0.0016528*T2-0.00000239*T3;
  const rad=Math.PI/180;
  let C1=(0.1734-0.000393*T)*Math.sin(M*rad)+0.0021*Math.sin(2*M*rad);
- C1-=0.4068*Math.sin(Mp*rad)+0.0161*Math.sin(2*Mp*rad);
+ C1+=-0.4068*Math.sin(Mp*rad)+0.0161*Math.sin(2*Mp*rad);
  C1-=0.0004*Math.sin(3*Mp*rad);
  C1+=0.0104*Math.sin(2*F*rad)-0.0051*Math.sin((M+Mp)*rad);
  C1-=0.0074*Math.sin((M-Mp)*rad)+0.0004*Math.sin((2*F+M)*rad);
@@ -489,11 +489,12 @@ function newMoonDay(k){
  return Math.floor(jd+C1-deltaT+0.5+7/24);
 }
 function getSunLongitude(jdn){
- const T=(jdn-2451545)/36525,T2=T*T,rad=Math.PI/180;
+ const T=(jdn-0.5-7/24-2451545)/36525,T2=T*T,rad=Math.PI/180;
  const M=357.52910+35999.05030*T-0.0001559*T2-0.00000048*T*T2;
  const L0=280.46645+36000.76983*T+0.0003032*T2;
  const C=(1.914600-0.004817*T-0.000014*T2)*Math.sin(M*rad)+(0.019993-0.000101*T)*Math.sin(2*M*rad)+0.000290*Math.sin(3*M*rad);
- return Math.floor(((L0+C)*rad%(2*Math.PI))/(Math.PI/6));
+ const L=(L0+C)*rad,turn=2*Math.PI;
+ return Math.floor(((L%turn+turn)%turn)/(Math.PI/6));
 }
 function getLunarMonth11(y){
  const off=jdFromDate(31,12,y)-2415021;
@@ -502,7 +503,7 @@ function getLunarMonth11(y){
  return nm;
 }
 function getLeapMonthOffset(a11){
- const k=Math.floor((a11-2415021.076998695)/29.530588853);
+ const k=Math.floor((a11-2415021.076998695)/29.530588853+0.5);
  let last=0,i=1,arc=getSunLongitude(newMoonDay(k+i));
  do{last=arc;i++;arc=getSunLongitude(newMoonDay(k+i))}while(arc!==last&&i<14);
  return i-1;
