@@ -361,6 +361,41 @@ main{width:100%;max-width:1120px;padding:16px clamp(12px,3vw,26px) 30px}
 body[data-has-occasion="true"] .layout-home .main-action{background:var(--occasion-accent);color:#151b1b}
 @media(max-width:560px){header{padding:12px}.brand-icon{width:34px;height:34px}.brand-sub{display:none}.header-tools .btn{padding:8px 10px}.header-tools .icon{padding:0;width:36px;height:36px}.layout-settings summary span{display:none}.layout-settings summary{min-width:36px;min-height:36px}main{padding:12px 10px 22px}.intro{margin:4px auto 12px}.intro p{max-width:96%}.tree-panel{border-radius:15px}#treeCanvas{height:clamp(300px,89vw,430px)}.layout-home{gap:7px}.layout-stats{gap:5px}.layout-stats .stat{padding:12px 3px;border-radius:9px}.layout-home .main-action{min-height:48px;font-size:14px}.layout-nav button{font-size:11px}.layout-extras .side{grid-template-columns:1fr}.tree-hint{font-size:8px}}
 @media(prefers-reduced-motion:reduce){.layout-home *{scroll-behavior:auto}}
+
+/* Layout polish: preserve the one-column home and seasonal palette. */
+.layout-home{gap:14px}
+.intro{margin:8px auto 20px}
+.intro p{font-size:clamp(13px,1.4vw,15px);line-height:1.65}
+.tree-panel{border-radius:22px;border-color:color-mix(in srgb,var(--gold) 24%,var(--line));box-shadow:0 10px 32px #0003}
+.tree-hint{font-size:11px;line-height:1.4;letter-spacing:.025em;color:#fff4df;background:#10201ddd;border-radius:9px;bottom:34px;width:max-content;max-width:94%;opacity:1}
+.tree-caption{font-size:14px;max-width:94%;white-space:normal;line-height:1.2}
+.layout-stats{gap:10px}
+.layout-stats .stat{padding:16px 8px;border-radius:14px}
+.layout-stats span{font-size:12px;line-height:1.4}
+.layout-home .main-action{min-height:54px;border-radius:14px;font-weight:700;color:#17251e;box-shadow:0 5px 18px #0002}
+.layout-nav{gap:6px;border:1px solid var(--line);border-radius:14px;padding:5px;background:var(--panel)}
+.layout-nav button{min-height:58px;color:var(--cream);font-size:12px}
+.layout-nav button[aria-current]{background:#ffffff12}
+.layout-settings summary,.header-tools .icon{min-width:44px;min-height:44px}
+.settings-panel .nav .btn:not([hidden]),.settings-panel .nav select:not([hidden]){min-height:44px}
+.room-bar select{min-height:44px}
+.layout-extras summary{padding-block:8px;line-height:1.5}
+@media(max-width:560px){
+ main{padding-inline:12px}
+ .intro{margin:6px auto 16px}
+ .intro p{font-size:13px}
+ .layout-home{gap:10px}
+ .tree-panel{border-radius:16px}
+ .tree-hint{font-size:10px;bottom:34px}
+ .tree-caption{font-size:12px}
+ .layout-stats{gap:6px}
+ .layout-stats .stat{padding:12px 4px;border-radius:11px}
+ .layout-stats span{font-size:11px;overflow-wrap:anywhere}
+ .layout-nav button{font-size:11px;min-height:56px}
+ .header-tools .icon,.layout-settings summary{width:44px;height:44px;padding:0}
+ .brand-name{overflow-wrap:anywhere}
+}
+@media(prefers-reduced-motion:reduce){.layout-home .btn,.layout-nav button,.layout-stats .stat{transition:none}.layout-home .btn:hover{transform:none}}
 </style>
 
 </head>
