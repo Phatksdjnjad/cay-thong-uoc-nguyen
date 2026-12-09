@@ -522,7 +522,7 @@ function getEasterDate(year){
  const a=year%19,b=Math.floor(year/100),c=year%100,d=Math.floor(b/4),e=b%4,f=Math.floor((b+8)/25),g=Math.floor((b-f+1)/3),h=(19*a+b-d-g+15)%30,i=Math.floor(c/4),k=c%4,l=(32+2*e+2*i-h-k)%7,m=Math.floor((a+11*h+22*l)/451),month=Math.floor((h+l-7*m+114)/31),day=(h+l-7*m+114)%31+1;
  return new Date(year,month-1,day);
 }
-function getCalendarOccasion(now=new Date()){
+function getCalendarOccasion(now=getVietnamWallClockDate()){
  const y=now.getFullYear(),m=now.getMonth()+1,d=now.getDate(),key=String(m).padStart(2,'0')+'-'+String(d).padStart(2,'0');
  const fixed={
  '01-01':['Tết Dương lịch','🎆','Khởi đầu mới, hy vọng mới.','#e8c978'],
@@ -559,14 +559,15 @@ function getCalendarOccasion(now=new Date()){
  '15-8':['Tết Trung Thu','🏮','Chúc một mùa trăng đoàn viên và ấm áp.','#e6b967'],
  '23-12':['Ngày tiễn ông Công ông Táo','🐟','Tiễn năm cũ và đón chờ mùa xuân mới.','#d9a86b']
  };
- const lunarItem=lunarEvents[lunar.month+'-'+lunar.day];
- if(lunarItem){const [name,icon,message,color]=lunarItem;return {id:'lunar-'+lunar.month+'-'+lunar.day,name,icon,message,color,date:now,lunar:true}}
+ const lunarKey=lunar.day+'-'+lunar.month;
+ const lunarItem=lunar.leap?null:lunarEvents[lunarKey];
+ if(lunarItem){const [name,icon,message,color]=lunarItem;return {id:'lunar-'+lunarKey,name,icon,message,color,date:now,lunar:true}}
  const easter=getEasterDate(y);
  if(now.getMonth()===easter.getMonth()&&now.getDate()===easter.getDate())return {id:'easter-'+y,name:'Lễ Phục Sinh',icon:'🐣',message:'Chúc một mùa Phục Sinh an lành và hy vọng.',color:'#a6b8d6',date:now};
  if(m===11&&now.getDay()===4&&Math.ceil(d/7)===4)return {id:'thanksgiving-'+y,name:'Lễ Tạ Ơn',icon:'🧡',message:'Dành một chút thời gian để biết ơn những điều tốt đẹp.',color:'#d9a66b',date:now};
  return null;
 }
-function getTetSeasonWindow(now=new Date()){
+function getTetSeasonWindow(now=getVietnamWallClockDate()){
  const today=Date.UTC(now.getFullYear(),now.getMonth(),now.getDate());
  for(const tetText of Object.values(TET_DATES)){
   const [y,m,d]=tetText.split('-').map(Number),tetJd=jdFromDate(d,m,y);
@@ -575,19 +576,19 @@ function getTetSeasonWindow(now=new Date()){
   while(newMoonDay(k)>tetJd)k--;
   if(newMoonDay(k)!==tetJd)continue;
   const start=dateFromJd(newMoonDay(k-1)).getTime();
-  const end=Date.UTC(y,m-1,d);
+  const end=Date.UTC(y,m-1,d+3);
   if(today>=start&&today<end)return {start,end};
  }
  return null;
 }
-function getAvailableFestivalThemes(now=new Date()){
+function getAvailableFestivalThemes(now=getVietnamWallClockDate()){
  const m=now.getMonth()+1,available=['auto'];
  if(m===12&&now.getDate()<=25)available.push('christmas');
  if((m===12&&now.getDate()>=26)||m===1)available.push('newyear');
  if(getTetSeasonWindow(now))available.push('tet');
  return available;
 }
-function getFestivalSeason(now=new Date()){
+function getFestivalSeason(now=getVietnamWallClockDate()){
  const m=now.getMonth()+1,d=now.getDate();
  let automatic=FESTIVALS.neutral;
  if(getTetSeasonWindow(now))automatic=FESTIVALS.tet;
@@ -673,7 +674,7 @@ function applyFestivalSeason(){
  }
 }
 applyFestivalSeason();
-function applyCalendarOccasion(){const event=getCalendarOccasion();const box=document.getElementById('calendarOccasion');if(!box)return;if(!event){box.hidden=true;return}box.hidden=false;box.style.setProperty('--occasion-color',event.color);document.getElementById('occasionIcon').textContent=event.icon;document.getElementById('occasionName').textContent=event.name;document.getElementById('occasionMessage').textContent=event.message;document.getElementById('occasionDate').textContent=event.lunar?'Âm lịch '+getLunarDate(new Date()).day+'/'+getLunarDate(new Date()).month:' '+new Date().toLocaleDateString('vi-VN');}
+function applyCalendarOccasion(){const event=getCalendarOccasion();const box=document.getElementById('calendarOccasion');if(!box)return;if(!event){box.hidden=true;return}box.hidden=false;box.style.setProperty('--occasion-color',event.color);document.getElementById('occasionIcon').textContent=event.icon;document.getElementById('occasionName').textContent=event.name;document.getElementById('occasionMessage').textContent=event.message;document.getElementById('occasionDate').textContent=event.lunar?'Âm lịch '+getLunarDate(event.date).day+'/'+getLunarDate(event.date).month:' '+event.date.toLocaleDateString('vi-VN');}
 applyCalendarOccasion();
 const KEY='wish-tree-premium-v3';
 let currentRoom=new URLSearchParams(location.search).get('room')||'cong-dong';
@@ -689,8 +690,8 @@ const roomNames={'cong-dong':'Cộng đồng','lop-hoc':'Lớp học','gia-dinh'
 const colors=['#d94e4e','#e7c36e','#5d9d8b','#8e9ed0','#e4a4a2','#c9d7b1','#b78bce','#f0a66a'];
 const reduceMotion=window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 if(!['cong-dong','lop-hoc','gia-dinh','ban-be'].includes(currentRoom))currentRoom='cong-dong';
-function getWishOccasionMeta(now=new Date()){const occasion=getCalendarOccasion(now);return occasion?{occasionId:occasion.id,occasionYear:now.getFullYear() }:{occasionId:null,occasionYear:null}}
-function isWishVisible(w,now=new Date()){const active=getWishOccasionMeta(now);return active.occasionId? w.occasionId===active.occasionId&&Number(w.occasionYear)===active.occasionYear:!w.occasionId}
+function getWishOccasionMeta(now=getVietnamWallClockDate()){const occasion=getCalendarOccasion(now);return occasion?{occasionId:occasion.id,occasionYear:now.getFullYear() }:{occasionId:null,occasionYear:null}}
+function isWishVisible(w,now=getVietnamWallClockDate()){const active=getWishOccasionMeta(now);return active.occasionId? w.occasionId===active.occasionId&&Number(w.occasionYear)===active.occasionYear:!w.occasionId}
 function normalizeWish(w){if(!w||typeof w!=='object')return null;const id=String(w.id??'').slice(0,120),sender=String(w.sender??'').trim().slice(0,32),message=String(w.message??'').trim().slice(0,240);if(!id||!sender||!message)return null;const roomId=Object.prototype.hasOwnProperty.call(roomNames,String(w.roomId))?String(w.roomId):'cong-dong';const symbol=ornaments.includes(w.symbol)?w.symbol:'🎄';const time=Number(w.time);const occasionId=typeof w.occasionId==='string'&&/^(fixed-\d{2}-\d{2}|lunar-\d{1,2}-\d{1,2}|easter-\d{4}|thanksgiving-\d{4})$/.test(w.occasionId)?w.occasionId:null;const occasionYear=occasionId&&Number.isInteger(Number(w.occasionYear))?Number(w.occasionYear):null;return{id,sender,recipient:String(w.recipient??'Bạn').trim().slice(0,45)||'Bạn',message,symbol,likes:Math.max(0,Math.min(100000000,Math.floor(Number(w.likes)||0))),roomId,time:Number.isFinite(time)&&time>0?time:Date.now(),occasionId,occasionYear}}
 let wishes=load(),selected=0,currentId=null,lightMode=0,snowOn=!reduceMotion&&document.body.dataset.season==='christmas',particles=[],ctx,treeCanvas,treeCtx,raf,snowRaf,toastTimer,ornamentPoints=[];
 const $=id=>document.getElementById(id);const musicDock=document.querySelector('.music-dock');function load(){try{let x=JSON.parse(localStorage.getItem(KEY));return Array.isArray(x)?x.map(normalizeWish).filter(Boolean):[]}catch{return []}}function save(){try{localStorage.setItem(KEY,JSON.stringify(wishes))}catch{toast('Trình duyệt không cho phép lưu dữ liệu.')}}
@@ -962,7 +963,7 @@ function showTreeFallback(){
 function drawTree2D(){
  const el=$('tree2D');if(!el)return;
  const occasion=getCalendarOccasion();const id=occasion?.id||'';
- const warm=/tet|lunar-01|fixed-02-14|fixed-09-02|fixed-04-30/.test(id);
+ const warm=/tet|lunar-1-1|fixed-02-14|fixed-09-02|fixed-04-30/.test(id);
  const season=document.body.dataset.season;
  const colors=warm||season==='tet'?['#ffcf78','#a93836','#d36c46']:season==='newyear'?['#f9df8d','#315b92','#518cb2']:['#ffe6a0','#175c43','#38936a'];
  el.style.background='radial-gradient(ellipse at 50% 35%,'+colors[1]+'66,transparent 75%)';
@@ -1778,7 +1779,8 @@ async function makeWishCard(w){
    const g=x.createLinearGradient(0,0,0,1500);g.addColorStop(0,'#06142f');g.addColorStop(.6,'#142d57');g.addColorStop(1,'#080f24');x.fillStyle=g;x.fillRect(0,0,1200,1500);
    x.strokeStyle='#eacb7a';x.lineWidth=5;x.strokeRect(35,35,1130,1430);
    x.fillStyle=gold;x.font='30px '+fontVN;x.fillText('A NEW CHAPTER BEGINS',600,150);
-   const nextYear=new Date().getFullYear()+(new Date().getMonth()===11?1:1);
+   const cardClock=getVietnamWallClockDate();
+   const nextYear=cardClock.getFullYear()+(cardClock.getMonth()===11?1:0);
    x.font='bold 150px '+fontVN;x.shadowColor='#f6d27a';x.shadowBlur=30;x.fillText(String(nextYear),600,330);x.shadowBlur=0;
    function burst(px,py,r,color){x.strokeStyle=color;x.lineWidth=5;for(let k=0;k<20;k++){const a=k*Math.PI/10;x.beginPath();x.moveTo(px+Math.cos(a)*r*.25,py+Math.sin(a)*r*.25);x.lineTo(px+Math.cos(a)*r,py+Math.sin(a)*r);x.stroke()}}
    burst(190,480,95,'#f3c76c');burst(1000,500,110,'#72d9ed');burst(330,700,55,'#e78bb5');burst(880,760,65,'#f4d98c');
