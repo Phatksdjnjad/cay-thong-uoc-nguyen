@@ -34,6 +34,8 @@ try:
                           if route.request.url.startswith(origin + "/") else route.abort())
             page = context.new_page()
             errors = []
+            requests = []
+            page.on("request", lambda request: requests.append(request.url))
             page.on("pageerror", lambda error: errors.append(str(error)))
             page.clock.set_fixed_time(datetime.fromisoformat(day + "T05:00:00+00:00"))
             wish = {"id": "wish-test", "sender": "Người bạn thử nghiệm",
@@ -53,6 +55,22 @@ try:
             page.goto(origin + "/index.html?utm_source=test&room=cong-dong", wait_until="domcontentloaded")
             expect(page.locator("body")).to_have_attribute("data-season", season)
             expect(page.locator("#tree2D")).to_be_visible(timeout=15000)
+            expected_scene = "moon" if occasion == "lunar-15-8" else {
+                "christmas": "snow", "newyear": "fireworks",
+                "tet": "lanterns", "neutral": "garden",
+            }[season]
+            expect(page.locator("#tree2D")).to_have_attribute("data-lite-scene", expected_scene)
+            expect(page.locator("#tree2D svg")).to_have_count(2)
+            expect(page.locator("#tree2D .lite-twinkle")).to_have_count(37)
+            expect(page.locator("#tree2D .lite-flake")).to_have_count(24 if expected_scene == "snow" else 0)
+            expect(page.locator("#treeCanvas")).to_be_hidden()
+            assert not any(".glb" in url.lower() or "three.module.js" in url for url in requests), requests
+            page.locator("#tree2D .lite-wish").click()
+            expect(page.locator("#viewMessage")).to_have_text(message)
+            page.locator('[data-close="viewModal"]').click()
+            page.emulate_media(reduced_motion="reduce")
+            assert page.locator("#tree2D .lite-sway").evaluate("(e)=>getComputedStyle(e).animationName") == "none"
+            page.emulate_media(reduced_motion="no-preference")
             expect(page.locator("#wishCount")).to_have_text("1")
             assert page.evaluate("document.documentElement.scrollWidth <= innerWidth"), day
             assert "?utm_" not in page.url and "room=" not in page.url, page.url
