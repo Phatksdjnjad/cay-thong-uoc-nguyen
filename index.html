@@ -1427,10 +1427,22 @@ async function loadBlenderChristmasTree(){
  const root=treeRoot;
  try{
   const {GLTFLoader}=await import('https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/loaders/GLTFLoader.js');
-  const gltf=await new GLTFLoader().loadAsync('./christmas_interactive.glb');
-  if(root!==treeRoot||!treeRenderer||document.body.dataset.season!=='christmas')return;
-  const model=gltf.scene.getObjectByName('TreeRotatingRoot');
-  if(!model)throw new Error('Missing TreeRotatingRoot');
+  let model=null,modern=false;
+  for(const path of ['./caythong.glb','./christmas_interactive.glb']){
+   try{
+    const gltf=await new GLTFLoader().loadAsync(path);
+    if(root!==treeRoot||!treeRenderer||document.body.dataset.season!=='christmas')return;
+    let best=null,bestCount=0;
+    for(const scene of gltf.scenes||[gltf.scene])scene.traverse(o=>{
+     if(!/^TreeRotatingRoot(?:[._]?\d+)?$/.test(o.name))return;
+     let count=0;o.traverse(n=>{if(n.name.startsWith('WishAnchor_'))count++});
+     if(count>bestCount){best=o;bestCount=count}
+    });
+    if(!best||bestCount<1)throw new Error('No populated tree root in '+path);
+    model=best;modern=path==='./caythong.glb';break;
+   }catch(error){console.warn('Blender model load failed:',path,error)}
+  }
+  if(!model)throw new Error('No usable Blender tree');
   model.removeFromParent();
   model.updateMatrixWorld(true);
   const box=new THREE.Box3().setFromObject(model);
@@ -1463,15 +1475,16 @@ async function loadBlenderChristmasTree(){
   const tiers=new Map();
   bulbs.forEach((bulb,i)=>{
    const local=model.worldToLocal(bulb.getWorldPosition(new THREE.Vector3()));
-   const c=festive[i%festive.length];
-   bulb.material=bulb.material.clone();
-   if(bulb.material.emissive){bulb.material.emissive.setHex(c);bulb.material.emissiveIntensity=3.2;bulb.material.color.setHex(c)}
+   const original=Array.isArray(bulb.material)?bulb.material[0]:bulb.material;
+   const c=modern&&original?.emissive?original.emissive.getHex():festive[i%festive.length];
+   if(!modern&&!Array.isArray(bulb.material)){bulb.material=bulb.material.clone();if(bulb.material.emissive){bulb.material.emissive.setHex(c);bulb.material.emissiveIntensity=3.2;bulb.material.color.setHex(c)}}
    bulb.userData.baseScale=bulb.scale.clone();animated.push(bulb);
-   const p=local.clone();p.x*=1.055;p.z*=1.055;sparkle(p,c,.28,.85);
+   const p=local.clone();p.x*=1.045;p.z*=1.045;
+   if(!modern||i%3===0)sparkle(p,c,modern?.38:.28,.85);
    const tier=bulb.name.split('_')[1];if(!tiers.has(tier))tiers.set(tier,[]);tiers.get(tier).push(local);
   });
   const wireMaterial=new THREE.MeshStandardMaterial({color:gold,emissive:0xb87924,emissiveIntensity:.55,metalness:.4,roughness:.35});
-  tiers.forEach((points,tier)=>{
+  if(!modern)tiers.forEach((points,tier)=>{
    const radius=points.reduce((v,p)=>v+Math.hypot(p.x,p.z),0)/points.length*1.055;
    const y=points.reduce((v,p)=>v+p.y,0)/points.length;
    const path=[];
@@ -1479,13 +1492,11 @@ async function loadBlenderChristmasTree(){
    const wire=new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(path),48,.012,5,false),wireMaterial);decorations.add(wire);
    for(let i=0;i<points.length;i++){const a=(i+.5)*Math.PI*2/points.length;const p=new THREE.Vector3(Math.cos(a)*radius,y+.045*Math.sin(a*3),Math.sin(a)*radius);sparkle(p,festive[(i+Number(tier))%festive.length],.18,.72)}
   });
-  const star=model.getObjectByName('Golden star');
-  if(star?.isMesh){
-   const mats=Array.isArray(star.material)?star.material:[star.material];
-   const lit=mats.map(m=>{const copy=m.clone();copy.color?.setHex(gold);copy.emissive?.setHex(0xffbc38);if(copy.emissive)copy.emissiveIntensity=2.4;return copy});
-   star.material=Array.isArray(star.material)?lit:lit[0];
+  let star=null;model.traverse(o=>{if(!star&&/^Golden[ _]?star/i.test(o.name))star=o});
+  if(star){
+   star.traverse(o=>{if(!o.isMesh)return;const mats=Array.isArray(o.material)?o.material:[o.material];const lit=mats.map(m=>{const copy=m.clone();copy.color?.setHex(gold);copy.emissive?.setHex(0xffbc38);if(copy.emissive)copy.emissiveIntensity=modern?5:3;return copy});o.material=Array.isArray(o.material)?lit:lit[0]});
    const center=model.worldToLocal(new THREE.Box3().setFromObject(star).getCenter(new THREE.Vector3()));
-   sparkle(center,0xffd36d,1.0,.72);
+   sparkle(center,0xffd36d,modern?1.3:1.0,.9);
   }
   model.add(decorations);
   if(!anchors.length)throw new Error('No wish anchors');
@@ -1496,7 +1507,7 @@ async function loadBlenderChristmasTree(){
   root.userData.blenderAnchors=anchors.map(a=>a.position);
   root.userData.lights=animated;
   oldParts.forEach(o=>{if(!o.isLight)o.visible=false});
-  try{drawTree();treeRenderer.render(treeScene,treeCamera);status('Ultra: cây Blender đang hoạt động')}catch(error){
+  try{drawTree();treeRenderer.render(treeScene,treeCamera);status(modern?'Ultra: cây Blender mới · '+bulbs.length+' đèn':'Ultra: cây Blender dự phòng')}catch(error){
    root.remove(model);delete root.userData.blenderAnchors;root.userData.lights=oldLights;
    oldParts.forEach(o=>{o.visible=true});drawTree();throw error;
   }
