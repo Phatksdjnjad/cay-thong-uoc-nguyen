@@ -1083,7 +1083,7 @@ function init3DTree(){
  skyCtx.fillStyle=skyGrad;skyCtx.fillRect(0,0,8,256);
  const skyTex=new THREE.CanvasTexture(skyCanvas);skyTex.colorSpace=THREE.SRGBColorSpace;
  const skyBack=new THREE.Mesh(new THREE.PlaneGeometry(70,42),new THREE.MeshBasicMaterial({map:skyTex,depthWrite:false}));
- skyBack.position.set(0,8,-22);skyGroup.add(skyBack);
+ skyBack.position.set(0,8,-22);skyBack.material.depthTest=false;skyBack.renderOrder=-1000;skyGroup.add(skyBack);
  const starPositions=[],starColors=[];
  for(let i=0;i<260;i++){const x=(Math.random()-.5)*38,y=3+Math.random()*17;starPositions.push(x,y,-21.7);const c=new THREE.Color(i%5===0?0xffdfaa:0xd9eee8);starColors.push(c.r,c.g,c.b)}
  const starGeo=new THREE.BufferGeometry();starGeo.setAttribute('position',new THREE.Float32BufferAttribute(starPositions,3));starGeo.setAttribute('color',new THREE.Float32BufferAttribute(starColors,3));
@@ -1566,6 +1566,62 @@ function init3DTree(){
  return true;
 }
 // Blender is opt-in: keep the procedural tree as a working fallback.
+function installFullBlenderScene(gltf,root){
+ const world=gltf.scene,tree=world.getObjectByName('TreeRotatingRoot'),env=world.getObjectByName('Group_Environment'),train=world.getObjectByName('Train_Pivot');
+ if(!tree||!env||!train)throw new Error('Incomplete Blender scene hierarchy');
+ world.updateMatrixWorld(true);
+ const bounds=new THREE.Box3().setFromObject(tree),h=bounds.max.y-bounds.min.y;
+ if(!Number.isFinite(h)||h<=0)throw new Error('Invalid Blender tree bounds');
+ world.scale.setScalar(4.75/h);world.position.y=-bounds.min.y*4.75/h;world.updateMatrixWorld(true);
+ const rotating=new THREE.Group();rotating.name='BlenderFestivalTree';rotating.updateMatrixWorld(true);rotating.attach(tree);
+ rotating.updateMatrixWorld(true);
+ const anchors=[],bulbPoints=[],mats=new Set();
+ rotating.traverse(o=>{
+  if(o.name.startsWith('WishAnchor_'))anchors.push({name:o.name,p:o.getWorldPosition(new THREE.Vector3())});
+  if(o.name.startsWith('LightAnchor_'))bulbPoints.push(o.getWorldPosition(new THREE.Vector3()));
+  if(o.isMesh)(Array.isArray(o.material)?o.material:[o.material]).forEach(m=>m&&mats.add(m));
+ });
+ if(anchors.length<20||bulbPoints.length<20)throw new Error('Missing Blender decoration anchors');
+ anchors.sort((a,b)=>a.name.localeCompare(b.name));
+ mats.forEach(m=>{if(m.color&&/^M_Pine/.test(m.name))m.color.multiplyScalar(1.2);});
+ const canvas=document.createElement('canvas');canvas.width=canvas.height=64;
+ const ctx=canvas.getContext('2d'),grad=ctx.createRadialGradient(32,32,0,32,32,32);
+ grad.addColorStop(0,'rgba(255,255,255,1)');grad.addColorStop(.25,'rgba(255,255,255,.65)');grad.addColorStop(1,'rgba(255,255,255,0)');ctx.fillStyle=grad;ctx.fillRect(0,0,64,64);
+ const tex=new THREE.CanvasTexture(canvas),lights=[],palette=[0xffd875,0xff7a84,0x8dc7ff,0xa1ffd0,0xffe0b8];
+ const glows=new THREE.Group();rotating.add(glows);
+ function glow(p,c,size,opacity){
+  const o=new THREE.Sprite(new THREE.SpriteMaterial({map:tex,color:c,opacity,transparent:true,blending:THREE.AdditiveBlending,depthWrite:false,toneMapped:false}));
+  o.position.copy(p);o.scale.set(size,size,1);o.userData.baseScale=o.scale.clone();o.userData.glowOpacity=opacity;glows.add(o);lights.push(o)
+ }
+ bulbPoints.forEach((p,i)=>glow(p,palette[i%palette.length],.12,.78));
+ const star=rotating.getObjectByName('TreeStar');if(star)glow(star.getWorldPosition(new THREE.Vector3()),0xffd36d,.55,.92);
+ // Play only exported tracks that belong to each independent scene group.
+ const mixers=[];
+ for(const target of [world,rotating]){
+  const mixer=new THREE.AnimationMixer(target);let count=0;
+  for(const clip of gltf.animations||[]){
+   const tracks=clip.tracks.filter(t=>{try{const name=THREE.PropertyBinding.parseTrackName(t.name).nodeName;return !!(name&&THREE.PropertyBinding.findNode(target,name))}catch{return false}});
+   if(tracks.length){const c=new THREE.AnimationClip(clip.name,clip.duration,tracks);mixer.clipAction(c).play();count++}
+  }
+  if(count)mixers.push(mixer);
+ }
+ const oldParts=root.userData.proceduralTreeParts||[],oldTrain=root.userData.train,oldLights=root.userData.lights||[],oldVisibility=oldParts.map(o=>o.visible),villageVisible=villageRoot.visible;
+ root.add(rotating);treeScene.add(world);
+ try{
+  root.userData.blenderAnchors=anchors.map(a=>a.p);
+  root.userData.lights=lights;root.userData.blenderBulbMaterials=[...mats].filter(m=>/^M_Bulb/.test(m.name));root.userData.blenderMixers=mixers;
+  oldParts.forEach(o=>{if(!o.isLight)o.visible=false});
+  if(oldTrain)oldTrain.visible=false;
+  villageRoot.visible=false;
+  drawTree();treeRenderer.render(treeScene,treeCamera);
+  treeCanvas.dataset.blenderModel='full-scene';
+ }catch(error){
+  mixers.forEach(m=>m.stopAllAction());root.remove(rotating);treeScene.remove(world);
+  delete root.userData.blenderAnchors;delete root.userData.blenderMixers;delete root.userData.blenderBulbMaterials;
+  root.userData.lights=oldLights;oldParts.forEach((o,i)=>o.visible=oldVisibility[i]);if(oldTrain)oldTrain.visible=true;villageRoot.visible=villageVisible;drawTree();throw error
+ }
+ return {anchors:anchors.length,bulbs:bulbPoints.length};
+}
 async function loadBlenderChristmasTree(){
  if(graphicsMode!=='ultra'||!treeRenderer||!treeRoot)return;
  const hint=document.querySelector('.tree-hint');
@@ -1576,6 +1632,12 @@ async function loadBlenderChristmasTree(){
  const root=treeRoot;
  try{
   const {GLTFLoader}=await import('https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/loaders/GLTFLoader.js');
+  try{
+   const gltf=await new GLTFLoader().loadAsync('./wishtree_ultra.glb');
+   if(root!==treeRoot||!treeRenderer||document.body.dataset.season!=='christmas')return;
+   const result=installFullBlenderScene(gltf,root);
+   status('Ultra: làng Blender · '+result.anchors+' vị trí lời chúc · '+result.bulbs+' đèn');return;
+  }catch(error){console.warn('Full Blender scene unavailable; trying previous assets',error)}
   let model=null,modern=false;
   for(const path of ['./caythong.glb','./christmas_interactive.glb']){
    try{
@@ -1704,7 +1766,7 @@ function drawTree(){
 
 function resize3DTree(){if(!treeRenderer||!treeCamera)return;const w=treeCanvas.clientWidth||600,h=treeCanvas.clientHeight||600;treeRenderer.setPixelRatio(renderPixelRatio());treeRenderer.setSize(w,h,false);treeCamera.aspect=w/h;treeCamera.updateProjectionMatrix()}
 function pulseTree(){const scene=document.querySelector('.tree-scene');if(!scene)return;scene.classList.remove('arriving');void scene.offsetWidth;scene.classList.add('arriving');setTimeout(()=>scene.classList.remove('arriving'),950);}
-let lastTreeFrame=0,treeVisible=true,fpsStart=0,fpsFrames=0,slowWindows=0;function animateTree(now=0){cancelAnimationFrame(raf);if(document.hidden||!treeVisible||!treeRenderer){fpsStart=0;fpsFrames=0;return}if(graphicsMode==="auto"&&!reduceMotion&&!treeDrag){if(!fpsStart)fpsStart=now;fpsFrames++;if(now-fpsStart>=4000){const fps=fpsFrames*1000/(now-fpsStart);slowWindows=fps<22?slowWindows+1:0;fpsStart=now;fpsFrames=0;if(slowWindows>=2){slowWindows=0;if(!lowGraphics){lowGraphics=true;resize3DTree();resizeSnow()}else{lightGraphics=true;cancelAnimationFrame(snowRaf);snowCanvas.style.display="none";treeRenderer.dispose();treeRenderer=null;treeRoot=null;treeScene=null;showTreeFallback();return}}}}if(lowGraphics&&now-lastTreeFrame<33){raf=requestAnimationFrame(animateTree);return}const frameScale=lastTreeFrame?Math.min(50,Math.max(0,now-lastTreeFrame))/16.667:1;lastTreeFrame=now;if(treeRenderer&&treeScene&&treeRoot){if(treeAutoRotate&&!treeDrag)treeRoot.rotation.y+=.0035*frameScale;const train=treeRoot.userData.train;if(train){const a=(treeRoot.userData.trainAngle||0)+.006*frameScale;treeRoot.userData.trainAngle=a;const r=2.665;train.children.forEach(car=>{const offset=car.userData.trackOffset||0;const theta=a+offset/r;car.position.set(Math.sin(theta)*r,0,Math.cos(theta)*r);car.rotation.y=theta});const wheels=treeRoot.userData.trainWheels||[];wheels.forEach(w=>{w.rotation.z+=.19*frameScale})}const ls=treeRoot.userData.lights||[];ls.forEach((o,i)=>{const k=.8+Math.sin(now*.0028+i*1.7)*.25;if(o.userData.baseScale)o.scale.copy(o.userData.baseScale).multiplyScalar(.9+.12*Math.sin(now*.0028+i*1.7));else o.scale.setScalar(k);if(o.userData.glowOpacity!==undefined)o.material.opacity=o.userData.glowOpacity*(.76+.24*Math.sin(now*.0028+i*1.7))});const villageTime=now*.001;villageSmoke.forEach(o=>o.parts.forEach((p,i)=>{const t=(villageTime*.42+o.phase+i*.34)%1;p.position.y=1.38+t*.72;p.position.x=-.3+Math.sin(t*4+o.phase)*.09;p.scale.setScalar(.65+t*.8);p.material.opacity=.25*(1-t)}));villageFirs.forEach(o=>{o.group.rotation.z=Math.sin(villageTime*.75+o.phase)*.018});villageLanterns.forEach(o=>{const base=o.light.userData.baseIntensity??1.4;o.light.intensity=base*(.9+Math.sin(villageTime*2.2+o.phase)*.1)});const cloud=treeRoot.userData.cloud;if(cloud)cloud.rotation.y=Math.sin(now*.00025)*.018;treeRenderer.render(treeScene,treeCamera)}if(treeRenderer&&(!reduceMotion||treeDrag)&&treeVisible)raf=requestAnimationFrame(animateTree)}
+let lastTreeFrame=0,treeVisible=true,fpsStart=0,fpsFrames=0,slowWindows=0;function animateTree(now=0){cancelAnimationFrame(raf);if(document.hidden||!treeVisible||!treeRenderer){fpsStart=0;fpsFrames=0;return}if(graphicsMode==="auto"&&!reduceMotion&&!treeDrag){if(!fpsStart)fpsStart=now;fpsFrames++;if(now-fpsStart>=4000){const fps=fpsFrames*1000/(now-fpsStart);slowWindows=fps<22?slowWindows+1:0;fpsStart=now;fpsFrames=0;if(slowWindows>=2){slowWindows=0;if(!lowGraphics){lowGraphics=true;resize3DTree();resizeSnow()}else{lightGraphics=true;cancelAnimationFrame(snowRaf);snowCanvas.style.display="none";treeRenderer.dispose();treeRenderer=null;treeRoot=null;treeScene=null;showTreeFallback();return}}}}if(lowGraphics&&now-lastTreeFrame<33){raf=requestAnimationFrame(animateTree);return}const frameScale=lastTreeFrame?Math.min(50,Math.max(0,now-lastTreeFrame))/16.667:1;lastTreeFrame=now;if(treeRenderer&&treeScene&&treeRoot){if(treeAutoRotate&&!treeDrag)treeRoot.rotation.y+=.0035*frameScale;const train=treeRoot.userData.train;if(!reduceMotion)for(const mixer of treeRoot.userData.blenderMixers||[])mixer.update(frameScale/60);if(train&&train.visible){const a=(treeRoot.userData.trainAngle||0)+.006*frameScale;treeRoot.userData.trainAngle=a;const r=2.665;train.children.forEach(car=>{const offset=car.userData.trackOffset||0;const theta=a+offset/r;car.position.set(Math.sin(theta)*r,0,Math.cos(theta)*r);car.rotation.y=theta});const wheels=treeRoot.userData.trainWheels||[];wheels.forEach(w=>{w.rotation.z+=.19*frameScale})}const ls=treeRoot.userData.lights||[];ls.forEach((o,i)=>{const k=.8+Math.sin(now*.0028+i*1.7)*.25;if(o.userData.baseScale)o.scale.copy(o.userData.baseScale).multiplyScalar(.9+.12*Math.sin(now*.0028+i*1.7));else o.scale.setScalar(k);if(o.userData.glowOpacity!==undefined)o.material.opacity=o.userData.glowOpacity*(.76+.24*Math.sin(now*.0028+i*1.7))});const villageTime=now*.001;villageSmoke.forEach(o=>o.parts.forEach((p,i)=>{const t=(villageTime*.42+o.phase+i*.34)%1;p.position.y=1.38+t*.72;p.position.x=-.3+Math.sin(t*4+o.phase)*.09;p.scale.setScalar(.65+t*.8);p.material.opacity=.25*(1-t)}));villageFirs.forEach(o=>{o.group.rotation.z=Math.sin(villageTime*.75+o.phase)*.018});villageLanterns.forEach(o=>{const base=o.light.userData.baseIntensity??1.4;o.light.intensity=base*(.9+Math.sin(villageTime*2.2+o.phase)*.1)});const cloud=treeRoot.userData.cloud;if(cloud)cloud.rotation.y=Math.sin(now*.00025)*.018;treeRenderer.render(treeScene,treeCamera)}if(treeRenderer&&(!reduceMotion||treeDrag)&&treeVisible)raf=requestAnimationFrame(animateTree)}
 document.addEventListener('visibilitychange',()=>{if(document.hidden){fpsStart=0;fpsFrames=0;slowWindows=0;cancelAnimationFrame(raf);cancelAnimationFrame(snowRaf)}else{cancelAnimationFrame(raf);raf=requestAnimationFrame(animateTree);if(snowOn)snowFrame()}});
 const ornamentGroups={
  christmas:['🎁','🔔','⭐','❄️','🦌','🎀','☃️','🕯️','🧦','🌟','🪽','🌲','🛷','✨','🎄','🎅','🤶','🧑‍🎄','⛄','🌨️','🌠','🎊','🎉','🧧','🏮','🪔','🎐','🎍','🎋','🎎'],
@@ -2072,7 +2134,7 @@ $('reportWish').onclick=()=>{const w=wishes.find(x=>x.id===currentId);if(!w)retu
 $('reportDetails').oninput=()=>$('reportCharCount').textContent=$('reportDetails').value.length+'/240';
 let sendingReport=false;
 $('reportForm').onsubmit=async e=>{e.preventDefault();if(sendingReport)return;const w=wishes.find(x=>x.id===currentId);if(!w||!cloudClient){toast('Không thể gửi báo cáo lúc này.');return;}const reason=$('reportReason').value,details=$('reportDetails').value.trim();if(!reason)return;const submit=$('reportForm').querySelector('button[type="submit"]');sendingReport=true;submit.disabled=true;submit.textContent='Đang gửi…';try{const {error}=await cloudClient.from('wish_reports').insert({wish_client_id:String(w.id),reason:(reason+(details?' — '+details:'' )).slice(0,240)});if(error){console.warn('Report failed:',error.message);toast('Chưa gửi được báo cáo. Bạn thử lại sau nhé.');return;}close('reportModal');toast('Cảm ơn bạn đã giúp giữ cây thông an toàn.');}catch(error){console.warn('Report interrupted:',error);toast('Chưa xác nhận được báo cáo. Bạn thử lại sau nhé.');}finally{sendingReport=false;submit.disabled=false;submit.textContent='Gửi báo cáo';}};
-$('copyBtn').onclick=()=>{if(navigator.clipboard){navigator.clipboard.writeText(location.href).then(()=>toast('Đã sao chép liên kết trang')).catch(()=>toast('Không thể sao chép liên kết'))}else toast('Trình duyệt chưa hỗ trợ sao chép')};$('lightBtn').onclick=()=>{lightMode=(lightMode+1)%3;const season=document.body.dataset.season;const sets={christmas:[[0xffd77a],[0xff7188,0x7bd8ff,0xa8efad,0xc7a0ff],[0xffe8bf,0xc4e6d2,0xd6d9f2]],newyear:[[0xffdf8c],[0x69d7ff,0x8b9cff,0xff77ad,0x7fffd4],[0xbdeaff,0xe0d8ff,0xffe7b0]],tet:[[0xffd45c,0xff5a45],[0xff4c3d,0xffd45c,0xff9d35,0xffe8a3],[0xffe5a1,0xffb3a0,0xffd8a8]],neutral:[[0xffe6b0],[0xa8d9a0,0xd5e9b5,0xf2d6bd,0xb8d8d0],[0xe8efce,0xcde0d2,0xf2e6d2]]};const names={christmas:['Ánh đèn vàng ấm','Ánh đèn lễ hội','Ánh sáng dịu nhẹ'],newyear:['Ánh vàng đón năm mới','Pháo hoa rực rỡ','Ánh sáng đêm giao thừa'],tet:['Sắc vàng may mắn','Sắc xuân rực rỡ','Ánh xuân dịu dàng'],neutral:['Ánh nắng ấm','Sắc xanh thiên nhiên','Ánh sáng thư thái']};const palette=sets[season][lightMode],ls=treeRoot?.userData.lights||[];ls.forEach((o,i)=>{const c=palette[i%palette.length];o.material.color.setHex(c);o.material.emissive.setHex(c);o.material.emissiveIntensity=lightMode===2?.65:1.5});if(treeRenderer&&treeScene)treeRenderer.render(treeScene,treeCamera);if($('tree2D'))drawTree2D();$('lightBtn').setAttribute('aria-label',names[season][lightMode]);$('lightBtn').textContent='✧ '+names[season][lightMode];toast('Đã bật '+names[season][lightMode].toLocaleLowerCase('vi'));};$('resetBtn').onclick=()=>{if(treeRoot)treeRoot.rotation.set(0,0,0);if(treeCamera){treeCamera.position.set(0,4.2,14.5);treeCamera.lookAt(0,3.7,0)}treeAutoRotate=!reduceMotion;treeCanvas.style.transform='';if(treeRenderer&&treeScene)treeRenderer.render(treeScene,treeCamera);toast('Đã đưa cây thông về góc nhìn ban đầu ✦')};$('snowBtn').onclick=()=>{snowOn=!snowOn;$('snowBtn').textContent=snowOn?'❄':'☼';$('tree2D')?.classList.toggle('lite-no-snow',!snowOn);if(snowOn)snowFrame();else{cancelAnimationFrame(snowRaf);snowCtx.clearRect(0,0,innerWidth,innerHeight)}};
+$('copyBtn').onclick=()=>{if(navigator.clipboard){navigator.clipboard.writeText(location.href).then(()=>toast('Đã sao chép liên kết trang')).catch(()=>toast('Không thể sao chép liên kết'))}else toast('Trình duyệt chưa hỗ trợ sao chép')};$('lightBtn').onclick=()=>{lightMode=(lightMode+1)%3;const season=document.body.dataset.season;const sets={christmas:[[0xffd77a],[0xff7188,0x7bd8ff,0xa8efad,0xc7a0ff],[0xffe8bf,0xc4e6d2,0xd6d9f2]],newyear:[[0xffdf8c],[0x69d7ff,0x8b9cff,0xff77ad,0x7fffd4],[0xbdeaff,0xe0d8ff,0xffe7b0]],tet:[[0xffd45c,0xff5a45],[0xff4c3d,0xffd45c,0xff9d35,0xffe8a3],[0xffe5a1,0xffb3a0,0xffd8a8]],neutral:[[0xffe6b0],[0xa8d9a0,0xd5e9b5,0xf2d6bd,0xb8d8d0],[0xe8efce,0xcde0d2,0xf2e6d2]]};const names={christmas:['Ánh đèn vàng ấm','Ánh đèn lễ hội','Ánh sáng dịu nhẹ'],newyear:['Ánh vàng đón năm mới','Pháo hoa rực rỡ','Ánh sáng đêm giao thừa'],tet:['Sắc vàng may mắn','Sắc xuân rực rỡ','Ánh xuân dịu dàng'],neutral:['Ánh nắng ấm','Sắc xanh thiên nhiên','Ánh sáng thư thái']};const palette=sets[season][lightMode],ls=treeRoot?.userData.lights||[];ls.forEach((o,i)=>{const c=palette[i%palette.length];o.material?.color?.setHex(c);if(o.material?.emissive){o.material.emissive.setHex(c);o.material.emissiveIntensity=lightMode===2?.65:1.5}});(treeRoot?.userData.blenderBulbMaterials||[]).forEach((m,i)=>{const c=palette[i%palette.length];m.color?.setHex(c);m.emissive?.setHex(c);m.emissiveIntensity=lightMode===2?1.5:5});if(treeRenderer&&treeScene)treeRenderer.render(treeScene,treeCamera);if($('tree2D'))drawTree2D();$('lightBtn').setAttribute('aria-label',names[season][lightMode]);$('lightBtn').textContent='✧ '+names[season][lightMode];toast('Đã bật '+names[season][lightMode].toLocaleLowerCase('vi'));};$('resetBtn').onclick=()=>{if(treeRoot)treeRoot.rotation.set(0,0,0);if(treeCamera){treeCamera.position.set(0,4.2,14.5);treeCamera.lookAt(0,3.7,0)}treeAutoRotate=!reduceMotion;treeCanvas.style.transform='';if(treeRenderer&&treeScene)treeRenderer.render(treeScene,treeCamera);toast('Đã đưa cây thông về góc nhìn ban đầu ✦')};$('snowBtn').onclick=()=>{snowOn=!snowOn;$('snowBtn').textContent=snowOn?'❄':'☼';$('tree2D')?.classList.toggle('lite-no-snow',!snowOn);if(snowOn)snowFrame();else{cancelAnimationFrame(snowRaf);snowCtx.clearRect(0,0,innerWidth,innerHeight)}};
 // Holiday push notifications: browser/device notifications, explicitly enabled by each visitor.
  const PUSH_PUBLIC_KEY='BCJmqqG70XHN2W7xDcsDc77Omv08TYMk8sVKEeQXFWRvuxsQ0yama_H6-P55tITOUbL_D7-mRoRCB9f33fXj0nQ';
  const PUSH_API='https://zdknwexdfcntvjycargk.supabase.co/functions/v1/holiday-push';
