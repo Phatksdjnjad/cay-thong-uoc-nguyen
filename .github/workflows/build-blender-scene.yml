@@ -1,0 +1,96 @@
+name: Build Blender web scene
+
+on:
+  push:
+    branches: ['upgrade/2.2-blender-scene']
+    paths:
+      - 'blender/**'
+      - 'index.html'
+      - 'scripts/test-blender-*.py'
+      - '.github/workflows/build-blender-scene.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: blender-web-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    if: github.ref == 'refs/heads/upgrade/2.2-blender-scene'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Download and verify official Blender 4.2 LTS
+        run: |
+          set -euo pipefail
+          base=https://download.blender.org/release/Blender4.2
+          version=4.2.22
+          archive=blender-$version-linux-x64.tar.xz
+          cd "$RUNNER_TEMP"
+          curl -fL --retry 3 "$base/$archive" -o "$archive"
+          curl -fL --retry 3 "$base/blender-$version.sha256" -o blender.sha256
+          grep -F "$archive" blender.sha256 | sha256sum -c -
+          tar -xf "$archive"
+          echo "$RUNNER_TEMP/blender-$version-linux-x64" >> "$GITHUB_PATH"
+      - name: Build and validate GLB
+        run: |
+          blender --background --factory-startup --python-exit-code 1 --python blender/build_web_scene.py
+          python scripts/test-blender-glb.py
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Install isolated browser dependencies
+        run: |
+          npm install --prefix "$RUNNER_TEMP/three-test" --ignore-scripts three@0.160.0
+          python -m pip install playwright==1.51.0
+          python -m playwright install --with-deps chromium
+      - name: Test Ultra rendering and existing Lite experience
+        env:
+          THREE_PACKAGE_DIR: ${{ runner.temp }}/three-test/node_modules/three
+        run: |
+          python scripts/test-blender-browser.py
+          python scripts/test-browser.py
+          node scripts/test-calendar.mjs
+      - name: Save tested model and preview
+        uses: actions/upload-artifact@v4
+        with:
+          name: blender-web-preview
+          path: |
+            wishtree_ultra.glb
+            blender-preview.png
+          if-no-files-found: error
+  publish-preview-branch:
+    if: github.event_name == 'push' && github.ref == 'refs/heads/upgrade/2.2-blender-scene'
+    needs: build
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.ref_name }}
+      - uses: actions/download-artifact@v4
+        with:
+          name: blender-web-preview
+          path: preview
+      - name: Commit validated GLB to development branch only
+        env:
+          EXPECTED_SHA: ${{ github.sha }}
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = "$EXPECTED_SHA"
+          python scripts/test-blender-glb.py preview/wishtree_ultra.glb
+          cp preview/wishtree_ultra.glb wishtree_ultra.glb
+          git add wishtree_ultra.glb
+          if git diff --cached --quiet; then exit 0; fi
+          git -c user.name="github-actions[bot]" -c user.email="41898282+github-actions[bot]@users.noreply.github.com" commit -m "Add validated Blender Ultra scene"
+          git push origin HEAD:refs/heads/upgrade/2.2-blender-scene
