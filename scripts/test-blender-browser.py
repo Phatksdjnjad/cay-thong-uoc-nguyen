@@ -39,7 +39,10 @@ try:
         canvas = page.locator("#treeCanvas")
         expect(canvas).to_have_attribute("data-blender-model","full-scene",timeout=90000)
         canvas.scroll_into_view_if_needed()
-        page.locator("#lightBtn").click(timeout=30000)
+        page.locator("#layoutExtras > summary").click(timeout=60000)
+        expect(page.locator("#lightBtn")).to_be_visible(timeout=30000)
+        page.locator("#lightBtn").click(timeout=60000)
+        expect(page.locator("#lightBtn")).to_have_text("✧ Ánh đèn lễ hội", timeout=30000)
         assert not errors, errors
         canvas.screenshot(path=str(ROOT / "blender-preview.png"), timeout=60000)
         print("PASS: full exported scene loaded and light control works in software WebGL")
