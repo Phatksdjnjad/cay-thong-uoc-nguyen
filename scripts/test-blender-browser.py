@@ -17,7 +17,7 @@ cdn = "https://cdn.jsdelivr.net/npm/three@0.160.0/"
 try:
     with sync_playwright() as p:
         browser = p.chromium.launch(args=["--use-gl=angle", "--use-angle=swiftshader", "--enable-unsafe-swiftshader"])
-        context = browser.new_context(viewport={"width":1280,"height":900}, timezone_id="Asia/Ho_Chi_Minh", service_workers="block")
+        context = browser.new_context(viewport={"width":1280,"height":900}, timezone_id="Asia/Ho_Chi_Minh", service_workers="block", reduced_motion="reduce", device_scale_factor=1)
         def route_request(route):
             url = route.request.url
             if url.startswith(origin + "/"):
@@ -44,7 +44,9 @@ try:
         page.locator("#lightBtn").click(timeout=60000)
         expect(page.locator("#lightBtn")).to_have_text("✧ Ánh đèn lễ hội", timeout=30000)
         assert not errors, errors
-        canvas.screenshot(path=str(ROOT / "blender-preview.png"), timeout=60000)
+        canvas.scroll_into_view_if_needed(timeout=60000)
+        canvas.screenshot(path=str(ROOT / "blender-preview.png"), animations="disabled", timeout=120000)
+        assert not errors, errors
         print("PASS: full exported scene loaded and light control works in software WebGL")
         browser.close()
 finally:
